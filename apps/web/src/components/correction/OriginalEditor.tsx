@@ -103,6 +103,10 @@ export function OriginalEditor({
     const input = inputRef.current
     if (!input) return
     const resize = () => {
+      if (!isCompact) {
+        input.style.height = ''
+        return
+      }
       input.style.height = 'auto'
       input.style.height = `${input.scrollHeight}px`
     }
@@ -113,7 +117,7 @@ export function OriginalEditor({
       window.removeEventListener('resize', resize)
       document.fonts.removeEventListener('loadingdone', resize)
     }
-  }, [text, inputRef])
+  }, [text, inputRef, isCompact])
 
   useEffect(() => {
     if (isCompact) return

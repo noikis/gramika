@@ -12,7 +12,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 0 3px 20px;
+    margin: 0 3px 14px;
   }
 
   .mobile-page-heading h1 {
@@ -21,7 +21,7 @@
     gap: 10px;
     min-width: 0;
     margin: 0;
-    font: 750 20px/1.25 var(--font-sans);
+    font: 750 18px/1.2 var(--font-sans);
     letter-spacing: -0.025em;
   }
 
@@ -43,7 +43,7 @@
   }
 
   .mobile-original-editor {
-    padding: 18px;
+    padding: 14px;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 20px;
@@ -51,19 +51,19 @@
   }
 
   .mobile-original-editor .editor-heading {
-    margin: 0 0 20px;
-    min-height: 42px;
+    margin: 0 0 12px;
+    min-height: 36px;
     flex-wrap: nowrap;
     gap: 6px;
   }
 
   .mobile-original-editor .editor-heading button {
-    min-height: 42px;
+    min-height: 36px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 10px;
-    font-size: 13px;
+    padding: 5px 8px;
+    font-size: 12px;
     white-space: nowrap;
   }
 
@@ -74,8 +74,8 @@
   }
 
   .mobile-original-editor .editor-heading button:first-of-type svg {
-    width: 21px;
-    height: 21px;
+    width: 18px;
+    height: 18px;
   }
 
   .mobile-original-editor .editor-heading button:last-child {
@@ -85,13 +85,15 @@
   }
 
   .mobile-original-editor .editor-input {
-    min-height: clamp(215px, 32dvh, 330px);
-    max-height: 50dvh;
-    padding: 2px 0 12px;
+    min-height: clamp(155px, 22dvh, 220px);
+    max-height: 36dvh;
+    padding: 0 0 8px;
     font-family: var(--font-writing);
-    font-size: clamp(19px, 5.2vw, 23px);
-    line-height: 1.65;
+    font-size: clamp(18px, 4.8vw, 21px);
+    line-height: 1.5;
     color: var(--text);
+    overflow-y: auto;
+    transition: height 220ms ease;
   }
 
   .mobile-original-editor .clipboard-feedback {
@@ -101,14 +103,14 @@
 
   .mobile-editor-language-actions {
     border-top: 1px solid var(--line);
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: 10px;
+    padding-top: 8px;
   }
 
   .mobile-editor-language-actions .speech-row {
     justify-content: space-around;
-    gap: 12px;
-    min-height: 55px;
+    gap: 8px;
+    min-height: 46px;
     margin: 0;
     padding: 0;
   }
@@ -118,17 +120,17 @@
     align-items: center;
     flex-direction: column;
     justify-content: center;
-    gap: 5px;
+    gap: 3px;
     flex: 1;
-    padding: 6px 12px;
-    min-height: 60px;
+    padding: 4px 8px;
+    min-height: 46px;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .mobile-editor-language-actions svg {
-    width: 22px;
-    height: 22px;
+    width: 19px;
+    height: 19px;
   }
 
   .mobile-original-editor.is-compact {
@@ -143,7 +145,7 @@
 
   .mobile-original-editor.is-compact .editor-input {
     min-height: 0;
-    max-height: 180px;
+    max-height: var(--editor-height-mobile);
     padding: 0;
     overflow-y: auto;
     resize: none;
@@ -151,19 +153,19 @@
   }
 
   .mobile-mode-actions {
-    margin-top: 26px;
+    margin-top: 18px;
   }
 
   .mobile-mode-actions .model-control {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 7px;
   }
 
   .mobile-mode-title {
     margin: 0;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
   }
 
@@ -171,7 +173,7 @@
     display: flex;
     gap: 4px;
     width: 100%;
-    padding: 5px;
+    padding: 4px;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -179,10 +181,10 @@
   }
 
   .mobile-mode-actions .mode-switch label {
-    min-height: 48px;
+    min-height: 44px;
     flex: 1 1 0;
     gap: 6px;
-    padding: 10px 6px;
+    padding: 8px 6px;
     border-radius: 12px;
     font-size: clamp(12px, 3.4vw, 15px);
     white-space: nowrap;
@@ -202,7 +204,7 @@
   .mobile-mode-hint {
     margin: 0 2px;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.45;
   }
 
@@ -210,22 +212,22 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 11px;
+    gap: 8px;
     width: 100%;
-    min-height: 54px;
-    margin-top: 22px;
+    min-height: 48px;
+    margin-top: 14px;
     border: 0;
     border-radius: 14px;
     background: var(--accent);
     color: var(--accent-ink);
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 750;
     box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 18%, transparent);
   }
 
   .mobile-check-button svg {
-    width: 22px;
-    height: 22px;
+    width: 19px;
+    height: 19px;
   }
 
   .mobile-check-button:disabled {
@@ -807,6 +809,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .mobile-original-editor .editor-input {
+      transition: none;
+    }
+
     .mobile-button-spinner {
       animation-duration: 2s;
     }

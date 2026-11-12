@@ -59,7 +59,7 @@
   padding: 12px 0;
   background: transparent;
   resize: none;
-  overflow-y: hidden;
+  overflow-y: auto;
 }
 .shell .original-editor #original:focus {
   outline: none;
@@ -244,6 +244,33 @@
   *::before,
   *::after {
     scroll-behavior: auto !important;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 700px) {
+  .shell {
+    --editor-height: 7rem;
+  }
+
+  main {
+    padding-top: var(--space-5);
+  }
+
+  .workspace-intro {
+    margin-bottom: var(--space-3);
+  }
+
+  .original-editor {
+    padding: var(--space-4);
+  }
+
+  .original-editor .editor-heading {
+    min-height: var(--control);
+    margin-bottom: var(--space-2);
+  }
+
+  .editor-actions {
+    padding-top: var(--space-2);
   }
 }
 @media (max-width: 400px) {

@@ -124,11 +124,6 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
             <ResultHeading correction={correction} />
             {activeEntry && activeResult && (
               <div className="workspace-result" key={activeResult.requestId}>
-                {activeResult.isCached && (
-                  <p className="clipboard-feedback" role="status">
-                    {t('savedResult')}
-                  </p>
-                )}
                 <ResultView
                   result={activeResult}
                   view={activeEntry.view}

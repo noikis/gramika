@@ -21,6 +21,12 @@
 .history-page .editor-input {
   field-sizing: content;
 }
+.history-page .result-content .result-box,
+.history-page .result-content .editor-input {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 .history-request {
   margin-top: var(--space-4);
 }
@@ -595,15 +601,27 @@
     line-height: 1.7;
   }
   .history-page .result-content .speech-row {
-    min-height: 40px;
-    padding: 8px 16px;
-    border-top: 1px solid var(--line);
+    min-height: 44px;
+    margin: 0;
+    padding: 0 8px;
+    border: 0;
+  }
+  .history-page .result-content .speech-row > button {
+    width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .request-sheet,
   .request-sheet::backdrop {
     transition: none;
+  }
+}
+@media (max-width: 360px) {
+  .history-page .request-actions {
+    flex-wrap: wrap;
   }
 }
 .history-request-caption,
