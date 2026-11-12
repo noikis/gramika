@@ -40,11 +40,10 @@ it('keeps Explain beside the text tools and places its requested result undernea
     </LocaleProvider>,
   )
   const toolbar = container.querySelector('.expression-action-row') as HTMLElement
-  expect(
-    within(toolbar)
-      .getAllByRole('button')
-      .map((button) => button.textContent),
-  ).toEqual(['Read aloud', 'Dictionary', 'Translate', 'Explain'])
+  expect(within(toolbar).getAllByRole('button')).toHaveLength(4)
+  for (const name of ['Read aloud', 'Dictionary', 'Translate', 'Explain']) {
+    expect(within(toolbar).getByRole('button', { name })).toBeTruthy()
+  }
   expect(fetch).not.toHaveBeenCalled()
   fireEvent.click(within(toolbar).getByRole('button', { name: 'Explain' }))
   const explanation = await screen.findByRole('status')

@@ -648,6 +648,48 @@
   }
 }
 @media (min-width: 721px) {
+  .correction-workspace {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'original result'
+      'opinion opinion';
+    gap: var(--space-5);
+  }
+
+  .correction-workspace .result-editor {
+    align-self: stretch;
+    position: relative;
+  }
+
+  .correction-workspace .result-heading {
+    position: absolute;
+    inset: -44px 0 auto;
+    margin: 0;
+  }
+
+  .correction-workspace .result-content .result-text {
+    font-family: var(--font-writing);
+    font-size: 21px;
+    line-height: var(--line-height);
+  }
+
+  .correction-workspace .result-content .result-changes {
+    font-family: var(--font-writing);
+    font-size: 21px;
+    line-height: var(--line-height);
+  }
+
+  .correction-workspace .result-editor:not(:has(.workspace-result)) {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .correction-workspace .result-editor:not(:has(.workspace-result)) .result-box {
+    display: grid;
+    place-items: center;
+    height: 100%;
+  }
+
   .translation-stage {
     align-items: flex-start;
   }
@@ -675,7 +717,7 @@
   }
   .correction-workspace .workspace-result-card {
     display: block;
-    padding: 24px;
+    padding: 84px 24px 24px;
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: 0 14px 45px #363f3012;
@@ -688,6 +730,17 @@
   .workspace-result-card .result-content .result-text,
   .workspace-result-card .result-content .result-changes {
     padding: 12px 0;
+    height: var(--editor-height);
+    min-height: var(--editor-height);
+    max-height: none;
+    overflow-y: auto;
+    text-align: start;
+  }
+  .workspace-result-card .result-content .result-text {
+    resize: none;
+  }
+  .workspace-result-card .result-content .speech-row {
+    min-height: 52px;
   }
   .workspace-result-card .result-content .speech-row {
     margin-top: 12px;
@@ -713,6 +766,20 @@
   }
   .correction-workspace .regenerate-action {
     align-self: end;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 700px) {
+  .correction-workspace .workspace-result-card {
+    padding: calc(var(--space-4) + var(--control) + var(--space-2)) var(--space-4)
+      var(--space-4);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 899px) {
+  .correction-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'original' 'result' 'opinion';
   }
 }
 @media (prefers-reduced-motion: reduce) {

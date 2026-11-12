@@ -7,6 +7,13 @@ import { WORKSPACE_STORAGE_KEY } from '../../src/lib/workspace-storage'
 import { ResultView } from '../../src/components/results/ResultView'
 import type { DictionaryState } from '../../src/hooks/use-dictionary'
 
+vi.mock('../../src/auth-client', () => ({
+  authClient: {
+    useSession: () => ({ data: { user: { id: 'workspace-test' } }, isPending: false }),
+    signOut: vi.fn(),
+  },
+}))
+
 // Exercise the real desktop shell and application lifecycle without sheet animation or speech.
 vi.mock('react-modal-sheet', () => ({
   Sheet: Object.assign(() => null, {
@@ -59,6 +66,21 @@ function selectWord() {
   return original
 }
 
+function toolPanel() {
+  return document.querySelector('[data-language-tools="desktop"]') as HTMLElement
+}
+
+function openTool(name: string) {
+  if (name === 'Dictionary') {
+    const original = document.querySelector('#original') as HTMLTextAreaElement
+    original.setSelectionRange(0, original.value.length)
+    fireEvent.select(original)
+  }
+  fireEvent.click(
+    within(document.querySelector('.original-editor') as HTMLElement).getByRole('button', { name }),
+  )
+}
+
 it('mounts only the active responsive drawer and retains dictionary state across resizing', async () => {
   let isMobile = false
   const listeners = new Set<() => void>()
@@ -99,8 +121,8 @@ it('mounts only the active responsive drawer and retains dictionary state across
     isMobile = false
     listeners.forEach((listener) => listener())
   })
-  expect(within(screen.getByRole('tabpanel')).getByText('слово')).toBeTruthy()
-  expect(screen.getAllByRole('tabpanel')).toHaveLength(1)
+  expect(within(toolPanel()).getByText('слово')).toBeTruthy()
+  expect(document.querySelectorAll('[data-language-tools="desktop"]')).toHaveLength(1)
 })
 
 it('looks up Original before correction, renders one tool panel and preserves the lookup during edits', async () => {
@@ -115,29 +137,29 @@ it('looks up Original before correction, renders one tool panel and preserves th
     )
   start(fetch)
   const original = selectWord()
-  const panel = screen.getByRole('tabpanel')
+  const panel = toolPanel()
   await within(panel).findByText('No definitions found. Dictionary coverage may be incomplete.')
-  expect(screen.getAllByRole('tabpanel')).toHaveLength(1)
+  expect(document.querySelectorAll('[data-language-tools="desktop"]')).toHaveLength(1)
   expect(within(panel).queryByRole('textbox')).toBeNull()
   fireEvent.change(original, { target: { value: 'другое' } })
-  expect(within(screen.getByRole('tabpanel')).getByText('слово')).toBeTruthy()
-  fireEvent.click(screen.getByRole('tab', { name: 'Translation' }))
-  expect(within(screen.getByRole('tabpanel')).getAllByRole('textbox')).toHaveLength(2)
+  expect(within(toolPanel()).getByText('слово')).toBeTruthy()
+  openTool('Translate')
+  expect(within(toolPanel()).getAllByRole('textbox')).toHaveLength(2)
   expect(
     (
-      within(screen.getByRole('tabpanel')).getByRole('textbox', {
+      within(toolPanel()).getByRole('textbox', {
         name: 'Русский',
       }) as HTMLTextAreaElement
     ).value,
   ).toBe('другое')
   expect(
-    screen.queryByText('No definitions found. Dictionary coverage may be incomplete.'),
+    within(toolPanel()).queryByText('No definitions found. Dictionary coverage may be incomplete.'),
   ).toBeNull()
-  fireEvent.click(screen.getByRole('tab', { name: 'Dictionary' }))
+  openTool('Dictionary')
   expect(
-    screen.getByText('No definitions found. Dictionary coverage may be incomplete.'),
+    await screen.findByText('No definitions found. Dictionary coverage may be incomplete.'),
   ).toBeTruthy()
-  expect(fetch.mock.calls.filter(([url]) => String(url).includes('dictionary'))).toHaveLength(1)
+  expect(fetch.mock.calls.filter(([url]) => String(url).includes('dictionary'))).toHaveLength(2)
   expect(localStorage.getItem(WORKSPACE_STORAGE_KEY)).not.toContain('dictionary')
 })
 
@@ -216,17 +238,15 @@ it.each(['new', 'clear'])(
     expect(screen.getByText('Looking up definitions…')).toBeTruthy()
     if (operation === 'new') fireEvent.click(screen.getByRole('button', { name: 'New correction' }))
     else {
-      fireEvent.click(screen.getByLabelText('Settings'))
+      fireEvent.click(screen.getByLabelText('Account'))
       fireEvent.click(screen.getByRole('button', { name: 'Clear local data' }))
     }
     expect(signal.aborted).toBe(true)
     expect(original.value).toBe('')
     await act(async () => finish(new Response(JSON.stringify({ query: 'слово', results: [] }))))
-    expect(screen.queryByRole('tabpanel')).toBeNull()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Translation' })[0])
-    fireEvent.click(screen.getByRole('tab', { name: 'Dictionary' }))
+    expect(document.querySelector('[data-language-tools="desktop"]')).toBeNull()
     expect(
-      screen.getByText('Select a Russian word in the workspace, then choose Dictionary.'),
-    ).toBeTruthy()
+      screen.queryByText('No definitions found. Dictionary coverage may be incomplete.'),
+    ).toBeNull()
   },
 )

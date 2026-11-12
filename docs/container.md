@@ -19,6 +19,10 @@ and keys must never enter the frontend bundle, image layers, Git or logs.
 | `OPENROUTER_PROXY_URL` | HTTP(S) proxy required in production; ignored in development. |
 | `DICTIONARY_BASE_URL` | Optional server-only HTTP(S) dictionary URL; defaults to `https://dictionary.noikis.ru`. Invalid URLs disable lookup with `DICTIONARY_FAILED`. Compose forwards it through the existing `.env` file. |
 | `SQLITE_PATH` | Optional native-server path, relative to `apps/server` unless absolute; default `data/gramota.sqlite`. Compose retains the default path in its volume. |
+| `BETTER_AUTH_SECRET` | Stable Better Auth signing secret; never commit. |
+| `BETTER_AUTH_URL` | Canonical public auth origin, for example `https://gramika.noikis.ru`. |
+| `WEB_ORIGIN` | Browser origin trusted for auth, usually the same production origin. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth web-client credentials. |
 
 ## Local development
 
@@ -48,7 +52,8 @@ Manager, forward to scheme `http`, hostname `gramota`, port `3000`.
 Compose also publishes `${GRAMOTA_PORT:-3000}:3000` on all host interfaces,
 subject to the host firewall. The host port serves both the web interface and
 API; changing it does not change Nginx Proxy Manager's internal target port.
-Application authentication is not implemented. Domain, TLS and access restrictions
+Authentication uses the Better Auth settings above. Email verification and SMTP
+password recovery remain deferred. Domain, TLS and access restrictions
 are deployment settings; browser clipboard use needs a suitable secure context
 and retains a manual-copy fallback.
 

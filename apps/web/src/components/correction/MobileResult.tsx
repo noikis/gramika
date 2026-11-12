@@ -1,7 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
 import type { CorrectionResult, ExpressionExplanationInput } from '@gramota/contracts'
-import { RussianWord } from '@gramota/contracts'
 import type { ChangeGroup } from '@gramota/text-diff'
 import { diffText } from '../../lib/text-diff'
 import { useLocale } from '../../i18n/use-locale'
@@ -10,8 +9,9 @@ import { Textarea } from '../ui/textarea'
 import { ResultChanges } from '../results/ResultChanges'
 import { ResultViewToggle } from '../results/ResultViewToggle'
 import { SpeechButton } from '../ui/speech-button'
-import { Icon } from '../ui/icon'
 import type { ResultViewMode } from '../results/types'
+import { locateWord } from '../../lib/locate-word'
+import { SelectionPopover } from './SelectionPopover'
 
 export type MobileSelection = {
   text: string
@@ -19,92 +19,14 @@ export type MobileSelection = {
   x: number
   y: number
   isWord: boolean
-}
-
-function locateWord(text: string, position: number) {
-  const words = text.matchAll(/[\p{L}\p{M}]+(?:[-’'][\p{L}\p{M}]+)*/gu)
-  for (const match of words) {
-    const start = match.index
-    const end = start + match[0].length
-    if (position >= start && position <= end)
-      return { text: match[0], start, end }
-  }
-  return null
-}
-
-function withinViewport(x: number, y: number, actionCount: number) {
-  const width = Math.min(actionCount * 94 + 10, window.innerWidth - 24)
-  return {
-    x: Math.max(12, Math.min(x - width / 2, window.innerWidth - width - 12)),
-    y: Math.max(12, Math.min(y + 12, window.innerHeight - 94)),
-  }
+  source?: 'original' | 'result'
 }
 
 function correctionForRange(groups: ChangeGroup[], start: number, end: number) {
   const matches = groups.filter(
-    (group) =>
-      group.correctedRange.start < end && group.correctedRange.end > start,
+    (group) => group.correctedRange.start < end && group.correctedRange.end > start,
   )
   return matches.length === 1 ? matches[0] : null
-}
-
-function SelectionPopover({
-  selection,
-  correction,
-  correctedText,
-  onDismiss,
-  onExplain,
-}: {
-  selection: MobileSelection
-  correction: Correction
-  correctedText: string
-  onDismiss: () => void
-  onExplain: (group: ChangeGroup) => void
-}) {
-  const { t } = useLocale()
-  const parsedWord = selection.isWord ? RussianWord.safeParse(selection.text.trim()) : null
-  const validWord = parsedWord?.success ? parsedWord.data : null
-  const position = withinViewport(
-    selection.x,
-    selection.y,
-    1 + Number(Boolean(validWord)) + Number(Boolean(selection.group)),
-  )
-
-  return (
-    <div
-      className="mobile-context-popover"
-      style={{ left: position.x, top: position.y }}
-      role="group"
-      aria-label={selection.text}
-      onPointerDown={(event) => event.stopPropagation()}
-    >
-      {validWord && (
-        <button type="button" onClick={() => {
-          onDismiss()
-          void correction.dictionary.lookup(validWord)
-        }}>
-          <Icon name="book" />
-          <span>{t('dictionary')}</span>
-        </button>
-      )}
-      <button type="button" onClick={() => {
-        onDismiss()
-        correction.translation.translate('result', correctedText, selection.text)
-      }}>
-        <Icon name="translate" />
-        <span>{t('translate')}</span>
-      </button>
-      {selection.group && (
-        <button type="button" onClick={() => {
-          onDismiss()
-          onExplain(selection.group!)
-        }}>
-          <Icon name="star4" />
-          <span>{t('explain')}</span>
-        </button>
-      )}
-    </div>
-  )
 }
 
 export function MobileResult({
@@ -113,12 +35,18 @@ export function MobileResult({
   onViewChange,
   correction,
   onExplain,
+  desktop = false,
+  onToolAction,
+  actions,
 }: {
   result: CorrectionResult
   view: ResultViewMode
   onViewChange: (view: ResultViewMode) => void
   correction: Correction
   onExplain: (group: ChangeGroup) => void
+  desktop?: boolean
+  onToolAction?: () => void
+  actions?: import('react').ReactNode
 }) {
   const { t } = useLocale()
   const diff = useMemo(
@@ -132,38 +60,26 @@ export function MobileResult({
   const textRef = useRef<HTMLTextAreaElement>(null)
   const panelId = `mobile-result-${result.requestId}-details`
 
-  useEffect(() => {
-    if (!popover) return
-    function dismiss(event: globalThis.PointerEvent) {
-      if (!(event.target as Element).closest('.mobile-context-popover')) setPopover(null)
-    }
-    function close(event: KeyboardEvent) {
-      if (event.key === 'Escape') setPopover(null)
-    }
-    document.addEventListener('pointerdown', dismiss)
-    document.addEventListener('keydown', close)
-    return () => {
-      document.removeEventListener('pointerdown', dismiss)
-      document.removeEventListener('keydown', close)
-    }
-  }, [popover])
-
   useLayoutEffect(() => {
-    if (view !== 'text' || !textRef.current) return
+    if (desktop || view !== 'text' || !textRef.current) return
     textRef.current.style.height = 'auto'
     textRef.current.style.height = `${textRef.current.scrollHeight}px`
-  }, [view, result.correctedText])
+  }, [view, result.correctedText, desktop])
 
   function showSelection(text: string, start: number, end: number, x: number, y: number) {
     const value = text.trim()
     if (!value) return
-    setPopover({
+    publishSelection({
       text: value,
       group: correctionForRange(diff.groups, start, end),
       x,
       y,
       isWord: !/\s/u.test(value),
     })
+  }
+
+  function publishSelection(selection: MobileSelection) {
+    setPopover(selection)
   }
 
   function fromDomSelection() {
@@ -179,11 +95,12 @@ export function MobileResult({
       .filter((element) => range.intersectsNode(element))
       .map((element) => element.dataset.change)
     const groupIds = new Set(matching)
-    const group = groupIds.size === 1
-      ? diff.groups.find((item) => item.id === [...groupIds][0]) ?? null
-      : null
+    const group =
+      groupIds.size === 1
+        ? (diff.groups.find((item) => item.id === [...groupIds][0]) ?? null)
+        : null
     const rect = range.getBoundingClientRect()
-    setPopover({
+    publishSelection({
       text,
       group,
       x: rect.left + rect.width / 2,
@@ -208,8 +125,8 @@ export function MobileResult({
     selection?.removeAllRanges()
     selection?.addRange(range)
     const groupId = node.parentElement?.closest<HTMLElement>('[data-change]')?.dataset.change
-    const group = groupId ? diff.groups.find((item) => item.id === groupId) ?? null : null
-    setPopover({
+    const group = groupId ? (diff.groups.find((item) => item.id === groupId) ?? null) : null
+    publishSelection({
       text: word.text,
       group,
       x: event.clientX,
@@ -240,9 +157,11 @@ export function MobileResult({
   }
 
   return (
-    <div className="mobile-result-card">
+    <div className={desktop ? 'workspace-result-card desktop-flow-result' : 'mobile-result-card'}>
       <div ref={contentRef} className="mobile-result-reading">
-        <span id={panelId} className="sr-only">{t('changes')}</span>
+        <span id={panelId} className="sr-only">
+          {t('changes')}
+        </span>
         {view === 'text' ? (
           <Textarea
             ref={textRef}
@@ -254,11 +173,26 @@ export function MobileResult({
             aria-label={t('result')}
             onPointerUp={onCleanPointerUp}
             onClick={onCleanClick}
+            onKeyUp={(event) => {
+              if (!desktop) return
+              const input = event.currentTarget
+              const bounds = input.getBoundingClientRect()
+              showSelection(
+                result.correctedText.slice(input.selectionStart, input.selectionEnd),
+                input.selectionStart,
+                input.selectionEnd,
+                bounds.left + bounds.width / 2,
+                bounds.bottom,
+              )
+            }}
           />
         ) : (
           <div
             onClick={onChangesClick}
             onMouseUp={fromDomSelection}
+            onKeyUp={() => {
+              if (desktop) fromDomSelection()
+            }}
             onTouchEnd={() => requestAnimationFrame(fromDomSelection)}
           >
             <ResultChanges
@@ -266,7 +200,27 @@ export function MobileResult({
               diff={diff}
               selected={selected}
               panelId={panelId}
-              onSelect={setSelected}
+              onSelect={(index, element) => {
+                setSelected(index)
+                if (desktop && diff.groups[index]) {
+                  const group = diff.groups[index]
+                  const text =
+                    result.correctedText.slice(
+                      group.correctedRange.start,
+                      group.correctedRange.end,
+                    ) ||
+                    result.originalText.slice(group.originalRange.start, group.originalRange.end)
+                  const bounds =
+                    element?.getBoundingClientRect() ?? contentRef.current?.getBoundingClientRect()
+                  publishSelection({
+                    text,
+                    group,
+                    x: bounds ? bounds.left + bounds.width / 2 : 12,
+                    y: bounds?.bottom ?? 12,
+                    isWord: !/\s/u.test(text),
+                  })
+                }
+              }}
               onManualSelection={setManualSelection}
               manualSelection={manualSelection}
               showExplanation={false}
@@ -274,7 +228,7 @@ export function MobileResult({
           </div>
         )}
       </div>
-      <div className="mobile-result-footer">
+      <div className={desktop ? 'speech-row desktop-result-footer' : 'mobile-result-footer'}>
         <SpeechButton
           showLabel
           sourceId={`mobile-result-${result.requestId}`}
@@ -291,12 +245,16 @@ export function MobileResult({
           }}
         />
       </div>
+      {desktop && <div className="result-actions">{actions}</div>}
       {popover && (
         <SelectionPopover
           selection={popover}
-          correctedText={result.correctedText}
+          sourceText={result.correctedText}
           correction={correction}
-          onDismiss={() => setPopover(null)}
+          onDismiss={() => {
+            setPopover(null)
+            if (desktop) onToolAction?.()
+          }}
           onExplain={onExplain}
         />
       )}
