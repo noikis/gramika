@@ -301,3 +301,25 @@ h2 {
 .mobile-bottom-nav {
   display: none;
 }
+@media (min-width: 721px) {
+  .shell .app-header {
+    gap: 12px;
+    padding-block: 6px;
+  }
+  .shell .app-header .brand {
+    font-size: 24px;
+  }
+  .shell .app-header .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .shell .app-header nav button,
+  .shell .app-header .install-trigger {
+    min-height: 44px;
+    height: 44px;
+    padding-block: 6px;
+  }
+  .shell > main {
+    padding-top: 20px;
+  }
+}

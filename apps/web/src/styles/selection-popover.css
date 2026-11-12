@@ -1,0 +1,44 @@
+.mobile-context-popover {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px #171f1a30;
+}
+.mobile-context-popover button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 82px;
+  min-height: 59px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+}
+.mobile-context-popover button + button {
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+}
+.mobile-context-popover button:hover {
+  background: var(--surface-raised);
+}
+.mobile-context-popover .material-symbols-rounded {
+  color: var(--accent);
+  font-size: 20px;
+}
+.mobile-context-popover button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

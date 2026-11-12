@@ -1,5 +1,11 @@
 const runs = /(?:\r\n)+| +|\t+|\n+|\r+|\u00a0+|\s/gu
 
+export function visibleFragment(text: string, empty: string) {
+  if (!text) return empty
+  const value = /^\s+$/u.test(text) ? text.replace(/ /gu, '·') : text
+  return value.replace(/\t/gu, '⇥').replace(/\n/gu, '↵\n')
+}
+
 function describeRun(run: string) {
   const crlf = run.startsWith('\r\n')
   const count = crlf ? run.length / 2 : Array.from(run).length

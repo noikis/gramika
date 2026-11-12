@@ -7,6 +7,7 @@ import { explanationSelection } from '../../lib/text-diff'
 import { useLocale } from '../../i18n/use-locale'
 import { Icon } from '../ui/icon'
 import { Button } from '../ui/button'
+import { visibleFragment } from '../../lib/whitespace-display'
 
 export type CorrectionSheetPage = 'variant' | 'corrections' | 'explain' | null
 
@@ -28,13 +29,7 @@ export type CorrectionSheetProps = {
   onExplain: (group: ChangeGroup) => void
 }
 
-function visibleFragment(text: string, empty: string) {
-  if (!text) return empty
-  const value = /^\s+$/u.test(text) ? text.replace(/ /gu, '·') : text
-  return value.replace(/\t/gu, '⇥').replace(/\n/gu, '↵\n')
-}
-
-function CorrectionExplanation({
+export function CorrectionExplanation({
   requestId,
   group,
   originalText,
@@ -70,8 +65,7 @@ function CorrectionExplanation({
           setState({
             isLoading: false,
             text: null,
-            error:
-              cause instanceof ExplanationApiError ? cause.message : t('explanationFailed'),
+            error: cause instanceof ExplanationApiError ? cause.message : t('explanationFailed'),
           })
       }
     }
@@ -94,18 +88,31 @@ function CorrectionExplanation({
   return (
     <div className="mobile-explanation" aria-busy={state.isLoading}>
       <p className="mobile-explanation-change">
-        <span>{original}</span> <span aria-hidden="true">→</span>{' '}
-        <strong>{corrected}</strong>
+        <span>{original}</span> <span aria-hidden="true">→</span> <strong>{corrected}</strong>
       </p>
-      {state.isLoading && <p className="mobile-sheet-loading" role="status">{t('loading')}</p>}
-      {state.text && <p className="mobile-explanation-text" role="status">{state.text}</p>}
+      {state.isLoading && (
+        <p className="mobile-sheet-loading" role="status">
+          {t('loading')}
+        </p>
+      )}
+      {state.text && (
+        <p className="mobile-explanation-text" role="status">
+          {state.text}
+        </p>
+      )}
       {state.error && (
         <div className="mobile-explanation-error">
           <p role="alert">{state.error}</p>
-          <Button variant="secondary" type="button" onClick={() => {
-            setState({ isLoading: true, text: null, error: null })
-            setAttempt((count) => count + 1)
-          }}>{t('retry')}</Button>
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => {
+              setState({ isLoading: true, text: null, error: null })
+              setAttempt((count) => count + 1)
+            }}
+          >
+            {t('retry')}
+          </Button>
         </div>
       )}
     </div>
@@ -171,7 +178,12 @@ export function CorrectionSheet({
           <Sheet.DragIndicator className="correction-sheet-grab" />
           <div className="correction-sheet-heading">
             {page === 'explain' && canGoBack && (
-              <button type="button" className="correction-sheet-back" onClick={onBack} aria-label={t('previous')}>
+              <button
+                type="button"
+                className="correction-sheet-back"
+                onClick={onBack}
+                aria-label={t('previous')}
+              >
                 <Icon name="chevronLeft" />
               </button>
             )}
@@ -228,14 +240,18 @@ export function CorrectionSheet({
                     {visibleFragment(
                       originalText.slice(group.originalRange.start, group.originalRange.end),
                       t('noOriginalText'),
-                    )}
-                    {' '}→{' '}
+                    )}{' '}
+                    →{' '}
                     {visibleFragment(
                       correctedText.slice(group.correctedRange.start, group.correctedRange.end),
                       t('removedText'),
                     )}
                   </p>
-                  <button type="button" className="mobile-correction-explain" onClick={() => onExplain(group)}>
+                  <button
+                    type="button"
+                    className="mobile-correction-explain"
+                    onClick={() => onExplain(group)}
+                  >
                     <Icon name="star4" /> {t('explain')}
                   </button>
                 </li>

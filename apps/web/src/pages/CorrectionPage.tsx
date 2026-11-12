@@ -1,14 +1,23 @@
-import { useEffect, useState } from 'react'
-import { DEFAULT_MODEL_ID } from '@gramota/contracts'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ChangeGroup } from '@gramota/text-diff'
 import { Button } from '../components/ui/button'
 import { Icon } from '../components/ui/icon'
 import { OriginalEditor } from '../components/correction/OriginalEditor'
-import { ResultHeading } from '../components/correction/ResultHeading'
-import { ResultView } from '../components/results/ResultView'
-import type { Correction, WorkspaceProps } from '../components/correction/types'
+import { MobileResult, type MobileSelection } from '../components/correction/MobileResult'
+import {
+  DesktopCorrectionSidebar,
+  type DesktopCorrectionPanel,
+} from '../components/correction/DesktopCorrectionSidebar'
+import type { WorkspaceProps } from '../components/correction/types'
 import { useLocale } from '../i18n/use-locale'
-import { LanguageToolsSidebar } from '../components/translation/LanguageToolsSidebar'
 import { MobileCorrectionPage } from './MobileCorrectionPage'
+import { diffText } from '../lib/text-diff'
+import { SelectionPopover } from '../components/correction/SelectionPopover'
+import {
+  DesktopVersionChoices,
+  DesktopCorrections,
+} from '../components/correction/DesktopResultActions'
+import '../styles/correction-desktop.css'
 
 export function CorrectionPage(props: WorkspaceProps) {
   const [isMobile, setIsMobile] = useState(
@@ -26,149 +35,170 @@ export function CorrectionPage(props: WorkspaceProps) {
   return isMobile ? <MobileCorrectionPage {...props} /> : <DesktopCorrectionPage {...props} />
 }
 
-function OpinionAction({ correction }: { correction: Correction }) {
-  const { t } = useLocale()
-  if (
-    !correction.results.length ||
-    correction.results.some(({ result }) => result.modelId !== DEFAULT_MODEL_ID)
-  )
-    return null
-  return (
-    <div className="opinion-action">
-      <Button
-        type="button"
-        variant="secondary"
-        disabled={!correction.canRequestOpinion}
-        onClick={correction.requestOpinion}
-        aria-describedby="opinion-cost"
-      >
-        <span>
-          {correction.isOpinionPending
-            ? t('requestingOpinion')
-            : correction.opinionError
-              ? t('retryOpinion')
-              : t('secondOpinion')}
-        </span>
-        <span id="opinion-cost" className="opinion-button-cost" aria-hidden="true">
-          {t('higherCost')}
-        </span>
-      </Button>
-      {correction.isModeChanged ? (
-        <p className="clipboard-feedback">
-          Correct in {correction.mode === 'strict' ? t('strictMode') : t('rewriteMode')} before
-          requesting another opinion.
-        </p>
-      ) : (
-        <>
-          {correction.isOpinionPending && <p role="status">{t('gettingOpinion')}</p>}
-          {correction.opinionError && (
-            <p role="alert">{correction.opinionError} Your Gemma result is still available.</p>
-          )}
-        </>
-      )}
-    </div>
-  )
-}
-
-function MobileRegenerateAction({ correction }: { correction: Correction }) {
-  const { t } = useLocale()
-  const result = correction.visibleResult
-  if (!result || !correction.canRegenerate(result.modelId)) return null
-  return (
-    <Button
-      className="mobile-regenerate-action"
-      type="button"
-      variant="secondary"
-      disabled={false}
-      onClick={() => correction.regenerate(result.modelId)}
-      aria-label={`Generate ${result.modelId === DEFAULT_MODEL_ID ? 'Gemma' : 'Gemini'} again. New paid request`}
-    >
-      <Icon name="sparkles" />
-      {correction.pendingModel === result.modelId ? t('loading') : t('generateAgain')}
-    </Button>
-  )
-}
-
 function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspaceProps) {
-  const { t } = useLocale()
-  const activeEntry = correction.visibleResult
-    ? correction.results.find(
-        ({ result }) => result.requestId === correction.visibleResult?.requestId,
-      )
-    : undefined
-  const activeResult = activeEntry?.result
+  const { t, message } = useLocale()
+  const [panel, setPanel] = useState<DesktopCorrectionPanel>(null)
+  const [selection, setSelection] = useState<MobileSelection | null>(null)
+  const [selectedGroup, setSelectedGroup] = useState<ChangeGroup | null>(null)
+  const [fromCorrections, setFromCorrections] = useState(false)
+  const trigger = useRef<HTMLElement | null>(null)
+  const [panelText, setPanelText] = useState(draft.text)
+  const currentPanel = panelText === draft.text ? panel : null
+  const currentSelection = panelText === draft.text ? selection : null
+  const result =
+    !correction.draftChanged && correction.visibleVariant?.originalText === draft.text.trim()
+      ? correction.visibleVariant
+      : null
+  const activeIndex = correction.variants.findIndex(
+    (entry) => entry.result.requestId === result?.requestId,
+  )
+  const activeEntry = correction.variants[activeIndex]
+  const diff = useMemo(
+    () => (result ? diffText(result.originalText, result.correctedText) : null),
+    [result],
+  )
+  const groups = diff?.groups ?? []
+
+  function openPanel(next: DesktopCorrectionPanel) {
+    setPanelText(draft.text)
+    correction.tools.close()
+    if (
+      document.activeElement instanceof HTMLElement &&
+      !document.activeElement.closest('[data-language-tools]')
+    )
+      trigger.current = document.activeElement
+    setPanel(next)
+  }
+  function closePanel() {
+    setPanel(null)
+    correction.tools.close()
+    if (trigger.current?.isConnected) trigger.current.focus({ preventScroll: true })
+  }
+  function openExplain(group: ChangeGroup, fromList = false) {
+    setSelectedGroup(group)
+    setFromCorrections(fromList)
+    openPanel('explain')
+  }
+  function openSelection(value: MobileSelection) {
+    setPanelText(draft.text)
+    setSelection(value)
+    setSelectedGroup(null)
+  }
+  function selectVariant(requestId: string) {
+    closePanel()
+    setSelection(null)
+    setSelectedGroup(null)
+    correction.selectVariant(requestId)
+  }
+  function newText() {
+    closePanel()
+    setSelection(null)
+    setSelectedGroup(null)
+    onNew()
+  }
+
   return (
     <>
-      <div className="workspace-intro">
-        <h1 className="sr-only">{t('correction')}</h1>
-        <p>{t('writeWithConfidence')}</p>
-      </div>
-      <div className={`translation-stage${correction.tools.isOpen ? ' has-translation' : ''}`}>
-        {correction.tools.isOpen && (
-          <button
-            type="button"
-            className="translation-backdrop"
-            aria-label={t('close')}
-            onClick={correction.tools.close}
-          />
+      <div className="workspace-intro desktop-flow-intro">
+        <h1>{result ? t('checkCompleted') : t('checkText')}</h1>
+        {result ? (
+          <p>{message('correctionsNumber', { count: groups.length })}</p>
+        ) : (
+          <p>{t('writeWithConfidence')}</p>
         )}
-        <LanguageToolsSidebar
-          translation={correction.translation}
-          dictionary={correction.dictionary}
-          tools={correction.tools}
-          onTranslationOpen={() => correction.translation.open('original', draft.text)}
+      </div>
+      <div className="translation-stage desktop-flow-stage">
+        <DesktopCorrectionSidebar
+          correction={correction}
+          result={result}
+          panel={currentPanel}
+          selectedGroup={panelText === draft.text ? selectedGroup : null}
+          canGoBack={fromCorrections}
+          onBack={closePanel}
+          onClose={closePanel}
         />
-        <div className="editors correction-workspace">
-          <OriginalEditor draft={draft} correction={correction} onNew={onNew} isBusy={isBusy} />
+        <div className="editors correction-workspace desktop-flow-workspace">
+          <div className="desktop-original-column">
+            <OriginalEditor
+              draft={draft}
+              correction={correction}
+              onNew={newText}
+              isBusy={isBusy}
+              onWordSelection={openSelection}
+            />
+            {result && <DesktopVersionChoices correction={correction} />}
+          </div>
           <section className="editor result-editor" aria-labelledby="result-title">
-            <ResultHeading correction={correction} />
-            {activeEntry && activeResult && (
-              <div className="workspace-result" key={activeResult.requestId}>
-                <ResultView
-                  result={activeResult}
-                  view={activeEntry.view}
-                  onViewChange={(next) => correction.setResultView(activeResult.requestId, next)}
-                  labelId={`result-${activeResult.requestId}`}
-                  title={`${activeResult.modelId === DEFAULT_MODEL_ID ? 'Gemma 4' : correction.opinionModelName} · ${activeResult.mode === 'strict' ? t('strictMode') : t('rewriteMode')}`}
-                  compact
-                  translation={correction.translation}
-                  dictionary={correction.dictionary}
-                  actions={
-                    <>
-                      <Button
-                        type="button"
-                        className="workspace-copy-action"
-                        disabled={correction.copying}
-                        onClick={correction.copy}
-                        aria-label={`Copy ${activeResult.modelId === DEFAULT_MODEL_ID ? 'Gemma' : 'Gemini'} result`}
-                      >
-                        <Icon name="copy" />
-                        {correction.copying ? t('copying') : t('copy')}
-                      </Button>
-                    </>
+            <div className="result-heading desktop-variant-heading">
+              {result && correction.variants.length > 1 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={activeIndex <= 0}
+                  aria-label={t('previous')}
+                  onClick={() =>
+                    selectVariant(correction.variants[activeIndex - 1].result.requestId)
                   }
-                  secondaryActions={
-                    correction.canRegenerate(activeResult.modelId) && (
-                      <Button
-                        type="button"
-                        className="regenerate-action desktop-regenerate-action"
-                        title="New paid request"
-                        variant="secondary"
-                        disabled={correction.pendingModel === activeResult.modelId}
-                        onClick={() => correction.regenerate(activeResult.modelId)}
-                        aria-label={`Generate ${activeResult.modelId === DEFAULT_MODEL_ID ? 'Gemma' : 'Gemini'} again. New paid request`}
-                      >
-                        <Icon name="sparkles" />
-                        {correction.pendingModel === activeResult.modelId
-                          ? t('loading')
-                          : t('generateAgain')}
-                      </Button>
-                    )
+                >
+                  <Icon name="chevronLeft" />
+                </Button>
+              )}
+              <h2 id="result-title" aria-live="polite">
+                {result ? (
+                  <>
+                    {message(correction.variants.length > 1 ? 'variantCounter' : 'resultCounter', {
+                      current: activeIndex + 1,
+                      total: correction.variants.length,
+                    })}{' '}
+                    · {t(result.mode === 'strict' ? 'strictMode' : 'rewriteMode')}
+                  </>
+                ) : (
+                  t('result')
+                )}
+              </h2>
+              {result && correction.variants.length > 1 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={activeIndex >= correction.variants.length - 1}
+                  aria-label={t('next')}
+                  onClick={() =>
+                    selectVariant(correction.variants[activeIndex + 1].result.requestId)
+                  }
+                >
+                  <Icon name="chevronRight" />
+                </Button>
+              )}
+            </div>
+            {result && activeEntry ? (
+              <div className="workspace-result" key={result.requestId}>
+                <MobileResult
+                  desktop
+                  result={result}
+                  view={activeEntry.view}
+                  onViewChange={(view) => correction.setResultView(result.requestId, view)}
+                  correction={correction}
+                  onToolAction={closePanel}
+                  onExplain={(group) => openExplain(group)}
+                  actions={
+                    <Button
+                      type="button"
+                      className="workspace-copy-action"
+                      disabled={correction.copying}
+                      onClick={correction.copy}
+                    >
+                      <Icon name="copy" />
+                      {correction.copying ? t('copying') : t('copy')}
+                    </Button>
                   }
                 />
+                <DesktopCorrections
+                  result={result}
+                  groups={groups}
+                  onExplain={(group) => openExplain(group, true)}
+                />
               </div>
-            )}
-            {!correction.visibleResult && (
+            ) : (
               <div className="result-box">
                 <p>
                   {correction.pending
@@ -179,40 +209,28 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
                 </p>
               </div>
             )}
-            <p
-              id="correction-status"
-              className="clipboard-feedback"
-              role="status"
-              aria-atomic="true"
-            >
-              {correction.availability ||
-                (correction.pending && !correction.isOpinionPending ? t('correcting') : '')}
+            <p id="correction-status" className="clipboard-feedback" role="status">
+              {correction.pending ? t('correcting') : correction.availability}
             </p>
-            {correction.error && (
+            {(correction.variantError || correction.error) && (
               <p className="clipboard-feedback" role="alert">
-                {correction.error}
+                {correction.variantError || correction.error}
               </p>
             )}
           </section>
-          <div className="workspace-opinion">
-            <MobileRegenerateAction correction={correction} />
-            <OpinionAction correction={correction} />
-          </div>
         </div>
       </div>
-      {correction.visibleResult && (
-        <>
-          {correction.results.length === 2 && correction.opinionError && (
-            <p role="alert">
-              {correction.opinionError} Your previous Gemini result is still available.
-            </p>
-          )}
-          <div className="mobile-copy-bar">
-            <Button type="button" disabled={correction.copying} onClick={correction.copy}>
-              <Icon name="copy" /> {correction.copying ? t('copying') : t('copyResult')}
-            </Button>
-          </div>
-        </>
+      {currentSelection && (
+        <SelectionPopover
+          selection={currentSelection}
+          correction={correction}
+          sourceText={draft.text}
+          onDismiss={() => {
+            setSelection(null)
+            closePanel()
+          }}
+          onExplain={(group) => openExplain(group)}
+        />
       )}
     </>
   )

@@ -1,0 +1,180 @@
+@media (min-width: 721px) {
+  .desktop-original-column {
+    grid-area: original;
+    min-width: 0;
+  }
+  .desktop-version-section,
+  .desktop-corrections-section {
+    margin-top: 20px;
+  }
+  .desktop-version-section > h2,
+  .desktop-corrections-section > h2 {
+    margin-bottom: 12px;
+    font: 600 14px/1.5 var(--font-sans);
+  }
+  .desktop-version-section > .metric-caption {
+    margin-top: 10px;
+  }
+  .desktop-flow-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    padding-right: 50%;
+  }
+  .desktop-flow-intro h1 {
+    font: 600 18px/1.5 var(--font-sans);
+  }
+  .desktop-flow-intro p {
+    font: 13px/1.5 var(--font-sans);
+  }
+  .desktop-variant-heading h2 {
+    font-size: 14px;
+  }
+  .desktop-variant-heading > button:last-child {
+    grid-column: 3;
+  }
+  .desktop-flow-result .mobile-result-reading {
+    min-width: 0;
+  }
+  .desktop-flow-result .mobile-result-reading .editor-input,
+  .desktop-flow-result .mobile-result-reading .result-changes {
+    display: block;
+    width: 100%;
+    height: var(--editor-height);
+    min-height: var(--editor-height);
+    max-height: none;
+    padding: 12px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: 21px/var(--line-height) var(--font-writing);
+    text-align: start;
+    resize: none;
+    overflow-y: auto;
+  }
+  .desktop-flow-result .desktop-result-footer {
+    display: flex;
+    justify-content: space-between;
+    min-height: 52px;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+  .desktop-result-footer > button {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .desktop-flow-stage .desktop-correction-sidebar {
+    position: fixed;
+    z-index: 60;
+    inset: 72px auto auto 24px;
+    width: min(440px, calc(50vw - 36px));
+    max-height: calc(100dvh - 88px);
+    height: auto;
+    margin: 0;
+    padding: 24px;
+    flex: none;
+    gap: 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 16px 48px #171f1a30;
+    opacity: 1;
+    overflow-y: auto;
+    transition: none;
+  }
+  .desktop-flow-stage .desktop-correction-sidebar.is-open {
+    width: min(440px, calc(50vw - 36px));
+    margin: 0;
+    flex: none;
+  }
+  .desktop-correction-sidebar .translation-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-bottom: 16px;
+    background: var(--surface);
+  }
+  .desktop-correction-sidebar h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font: 600 18px/1.5 var(--font-sans);
+  }
+  .desktop-variant-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .desktop-variant-choices > button {
+    justify-content: space-between;
+    padding: 12px;
+    text-align: start;
+    white-space: normal;
+  }
+  .desktop-variant-choices strong,
+  .desktop-variant-choices small {
+    display: block;
+  }
+  .desktop-variant-choices small {
+    margin-top: 4px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .desktop-corrections-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .desktop-corrections-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .desktop-corrections-list p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font: 17px/1.5 var(--font-writing);
+  }
+  .desktop-corrections-list button {
+    flex-shrink: 0;
+    min-width: 112px;
+    min-height: 44px;
+    height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .desktop-corrections-list button .material-symbols-rounded {
+    color: var(--accent);
+    font-size: 18px;
+  }
+  .desktop-correction-sidebar .mobile-explanation-text {
+    font: 18px/1.65 var(--font-writing);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .desktop-correction-sidebar .mobile-explanation-change {
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+    font: 18px/1.5 var(--font-writing);
+  }
+  .desktop-correction-sidebar .mobile-explanation-change strong {
+    color: var(--accent);
+  }
+}
+@media (min-width: 1440px) {
+  .shell > main:has(.desktop-flow-workspace) {
+    max-width: none;
+    width: 100%;
+  }
+}
+@media (min-width: 721px) and (max-width: 899px) {
+  .desktop-flow-workspace > .result-editor {
+    margin-top: 36px;
+  }
+}

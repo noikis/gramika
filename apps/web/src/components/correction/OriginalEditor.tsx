@@ -9,6 +9,9 @@ import { useLocale } from '../../i18n/use-locale'
 import { SpeechButton } from '../ui/speech-button'
 import { DictionaryAction } from '../dictionary/DictionaryAction'
 import { TranslationAction } from '../translation/TranslationAction'
+import { locateWord } from '../../lib/locate-word'
+import { diffText } from '../../lib/text-diff'
+import type { MobileSelection } from './MobileResult'
 import type { Correction, WorkspaceProps } from './types'
 
 function ModeControl({ correction, mobile = false }: { correction: Correction; mobile?: boolean }) {
@@ -53,19 +56,52 @@ export function OriginalEditor({
   onNew,
   isBusy,
   mobile = false,
-}: WorkspaceProps & { mobile?: boolean }) {
+  onWordSelection,
+}: WorkspaceProps & { mobile?: boolean; onWordSelection?: (selection: MobileSelection) => void }) {
   const { t } = useLocale()
   const { text, edit, paste, pending, inputRef } = draft
   const [manualSelection, setManualSelection] = useState<ExpressionExplanationInput | null>(null)
   const [speechSelection, setSpeechSelection] = useState('')
   const selectionRef = useRef<{ start: number; end: number } | null>(null)
   const translationInitialized = useRef(false)
-  const shownResult = mobile ? correction.visibleVariant : correction.visibleResult
+  const shownResult =
+    mobile || onWordSelection ? correction.visibleVariant : correction.visibleResult
   const result =
-    !correction.draftChanged && shownResult?.originalText === text.trim()
-      ? shownResult
-      : null
+    !correction.draftChanged && shownResult?.originalText === text.trim() ? shownResult : null
   const isCompact = mobile && Boolean(result)
+
+  function selectWord(
+    input: HTMLTextAreaElement,
+    isClick = false,
+    point?: { x: number; y: number },
+  ) {
+    if (!onWordSelection) return
+    let start = input.selectionStart
+    let end = input.selectionEnd
+    if (start === end && isClick) {
+      const word = locateWord(text, start)
+      if (!word) return
+      start = word.start
+      end = word.end
+      input.setSelectionRange(start, end)
+    }
+    const value = text.slice(start, end).trim()
+    if (!value) return
+    const matches = result
+      ? diffText(result.originalText, result.correctedText).groups.filter(
+          (group) => group.originalRange.start < end && group.originalRange.end > start,
+        )
+      : []
+    const bounds = input.getBoundingClientRect()
+    onWordSelection({
+      text: value,
+      group: matches.length === 1 ? matches[0] : null,
+      x: point?.x ?? bounds.left + bounds.width / 2,
+      y: point?.y ?? bounds.top + 32,
+      isWord: !/\s/u.test(value),
+      source: 'original',
+    })
+  }
 
   useEffect(() => {
     // The selection belongs to the current correction mode and request.
@@ -194,13 +230,23 @@ export function OriginalEditor({
         aria-invalid={Boolean(correction.validationMessage)}
         lang="ru"
         spellCheck={false}
+        onClick={(event) =>
+          selectWord(event.currentTarget, true, { x: event.clientX, y: event.clientY })
+        }
+        onMouseUp={(event) =>
+          selectWord(event.currentTarget, false, { x: event.clientX, y: event.clientY })
+        }
+        onKeyUp={(event) => {
+          if (event.shiftKey) selectWord(event.currentTarget)
+        }}
         onSelect={(event) => {
           const { selectionStart: start, selectionEnd: end } = event.currentTarget
           selectionRef.current = { start, end }
           setSpeechSelection(
             start !== end ? text.slice(Math.min(start, end), Math.max(start, end)) : '',
           )
-          selectOriginal(event.currentTarget.selectionStart, event.currentTarget.selectionEnd)
+          if (!onWordSelection)
+            selectOriginal(event.currentTarget.selectionStart, event.currentTarget.selectionEnd)
         }}
         onKeyDown={(event) => {
           if (
