@@ -1,3 +1,4 @@
+import { SegmentedControl } from '../ui/segmented-control'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ExpressionExplanationInput } from '@gramota/contracts'
 import { CorrectionMode } from '@gramota/contracts'
@@ -19,23 +20,19 @@ function ModeControl({ correction, mobile = false }: { correction: Correction; m
   return (
     <div className="model-control">
       {mobile && <p className="mobile-mode-title">{t('correctionMode')}</p>}
-      <fieldset className="mode-switch">
-        <legend className="sr-only">{t('correctionMode')}</legend>
-        {CorrectionMode.options.map((mode) => (
-          <label key={mode}>
-            <input
-              type="radio"
-              name="correction-mode"
-              value={mode}
-              checked={correction.mode === mode}
-              disabled={correction.pending}
-              onChange={() => correction.selectMode(mode)}
-            />
+      <SegmentedControl
+        label={t('correctionMode')}
+        value={correction.mode}
+        options={CorrectionMode.options}
+        disabled={correction.pending}
+        onChange={correction.selectMode}
+        renderLabel={(mode) => (
+          <>
             {mobile && mode === correction.mode && <Icon name="check" />}
             {mode === 'strict' ? t('strictMode') : t('rewriteMode')}
-          </label>
-        ))}
-      </fieldset>
+          </>
+        )}
+      />
       {mobile && (
         <p className="mobile-mode-hint">
           {correction.mode === 'strict' ? t('modeHintStrict') : t('modeHintRewrite')}

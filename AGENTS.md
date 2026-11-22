@@ -46,6 +46,8 @@ for disabled reasoning; application corrections display complete valid output
 normally even if reasoning is returned, logging the setting violation only.
 Never store or display internal reasoning. Manual benchmarks retain reported usage.
 
+For frontend work, use the [design system and component index](docs/DESIGN.md). Preview the shared components at `/design-system` on the local Vite server.
+
 ## Manual benchmarks
 
 Only the human user may invoke `npm run benchmark` or the benchmark entry point,
@@ -216,14 +218,16 @@ adapter folders so every supported tool stays aligned.
 
 ### Parallel work
 
-Blueprint supports parallel work through isolated Git checkouts, without a
-separate team mode. Give each developer or agent its own clone or Git worktree
-and one dedicated branch before starting `/feature` or `/fix`. The branch must
-use the configured prefix and the work item's lowercase kebab-case title. Each
-checkout keeps its own
-`blueprint/context/current-feature.md`, findings, and review state. Never run two
-active work items in the same working directory or replace another worker's
-active spec.
+Use the existing repository at `E:/Code/gramota` for project work. Before
+starting a new work item when `blueprint/context/current-feature.md` lists
+existing work, always ask the user whether that work is finished and wait for
+their answer. The spec's status alone can be stale.
+
+Never recreate the repository or create a separate clone, Git worktree, or
+project folder unless the user explicitly requests a separate checkout. If the
+user confirms the existing work is still active, ask how they want to proceed
+before starting another work item. Use the configured prefix and the lowercase
+kebab-case work item title when creating a branch.
 
 Parallel branches may both update `blueprint/build-plan.md`; resolve any normal
 Git conflict when the later branch lands. Use `git.landing: "pull-request"` when

@@ -9,6 +9,7 @@ export const LOCALES = Object.values(Locale)
 export type LocaleCode = `${Locale}`
 
 export type InterfaceCatalog = {
+  sortBy: string
   dictionary: string
   dictionaryPossibleForms: string
   dictionaryForms: string
@@ -192,6 +193,3 @@ export type Messages = InterfaceCatalog & {
   savedExplanation: string
   interruptedRequest: string
 }
-
-
-

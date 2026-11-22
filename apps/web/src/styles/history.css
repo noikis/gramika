@@ -39,9 +39,7 @@
   pointer-events: none;
 }
 .history-page .search-field input {
-  padding-left: 44px;
-  border-color: var(--line);
-  border-radius: var(--radius-pill);
+  padding-inline-start: 44px;
 }
 .history-page .filter-trigger {
   border-color: var(--border);
@@ -66,21 +64,22 @@
 }
 .history-field {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
   min-width: 0;
   color: var(--muted);
   font-size: var(--text-sm);
 }
-.history-field input {
+.history-field :is(input, select) {
   width: 100%;
   min-width: 0;
   min-height: var(--control);
-  padding: var(--space-2) var(--space-3);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
+  padding-block: var(--space-2);
+  padding-inline-start: var(--space-4);
+  border-radius: var(--radius-control);
   font: inherit;
+}
+.history-field input {
+  padding-inline-end: var(--space-4);
 }
 .history-field input::placeholder {
   color: var(--faint);
@@ -99,20 +98,13 @@
   grid-column: 1 / -1;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
-  gap: var(--space-3);
-  padding: 16px 0 8px;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
   background: transparent;
   border-radius: 0;
 }
 .filter-fields[hidden] {
   display: none;
-}
-.filter-fields .history-field input {
-  padding-inline: 2px;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
 }
 @media (forced-colors: active) {
   .history-page select {
@@ -359,7 +351,8 @@ body:has(dialog[open]) {
     flex-wrap: wrap;
   }
   .history-page .filter-fields {
-    padding: 12px 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: var(--space-4);
   }
   @starting-style {
     .request-sheet[open] {
@@ -368,3 +361,9 @@ body:has(dialog[open]) {
   }
 }
 
+
+@media (max-width: 400px) {
+  .history-page .filter-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

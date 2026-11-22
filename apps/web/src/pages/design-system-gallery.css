@@ -1,0 +1,60 @@
+.design-gallery {
+  width: min(100% - 2rem, 52rem);
+  margin: var(--space-6) auto;
+  display: grid;
+  gap: var(--space-5);
+}
+.design-gallery section {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  background: var(--surface);
+}
+.design-gallery h1 {
+  font-size: var(--text-title);
+}
+.design-gallery h2 {
+  font-size: var(--text-xl);
+}
+.gallery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.gallery-writing {
+  font: var(--text-lg)/var(--line-height) var(--font-writing);
+}
+.design-gallery ins {
+  background: var(--added-bg);
+  color: var(--added);
+}
+.design-gallery del {
+  background: var(--removed-bg);
+  color: var(--removed);
+}
+
+.gallery-tokens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-2);
+}
+.gallery-tokens li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.gallery-swatch {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+}
+.gallery-brand {
+  font:
+    italic 700 var(--text-xl)/1.2 Literata,
+    Georgia,
+    serif;
+}

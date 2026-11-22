@@ -1,3 +1,5 @@
+import { Input } from '../ui/input'
+import { Field } from '../ui/field'
 import { useId, useRef, useState } from 'react'
 import { MAX_INPUT_CHARACTERS, MODELS, type HistorySearchQuery } from '@gramota/contracts'
 import { shortModelName } from '../../lib/history-format'
@@ -46,7 +48,7 @@ export function HistoryFilters({
       <label className="history-field search-field">
         <span className="sr-only">{t('searchHistory')}</span>
         <Icon name="search" />
-        <input
+        <Input
           type="search"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
@@ -68,12 +70,12 @@ export function HistoryFilters({
           {activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>}
         </Button>
         {(activeFilters || search.trim()) && (
-          <Button type="reset" variant="secondary" aria-label="Reset filters" className="reset">
+          <Button type="reset" variant="secondary" aria-label={t('reset')} className="reset">
             <Icon name="reset" /> {t('reset')}
           </Button>
         )}
         <label className="history-field sort-field">
-          <span className="sr-only">Sort by</span>
+          <span className="sr-only">{t('sortBy')}</span>
           <Select
             value={filters.sort}
             onChange={(event) =>
@@ -115,24 +117,28 @@ export function HistoryFilters({
             <option value="pending">{t('pending')}</option>
           </Select>
         </label>
-        <label className="history-field">
-          {t('from')}
-          <input
-            type="date"
-            value={filters.from}
-            max={filters.to || undefined}
-            onChange={(event) => onUpdate({ from: event.target.value })}
-          />
-        </label>
-        <label className="history-field">
-          {t('to')}
-          <input
-            type="date"
-            value={filters.to}
-            min={filters.from || undefined}
-            onChange={(event) => onUpdate({ to: event.target.value })}
-          />
-        </label>
+        <Field className="history-field" label={t('from')}>
+          {(control) => (
+            <Input
+              {...control}
+              type="date"
+              value={filters.from}
+              max={filters.to || undefined}
+              onChange={(event) => onUpdate({ from: event.target.value })}
+            />
+          )}
+        </Field>
+        <Field className="history-field" label={t('to')}>
+          {(control) => (
+            <Input
+              {...control}
+              type="date"
+              value={filters.to}
+              min={filters.from || undefined}
+              onChange={(event) => onUpdate({ to: event.target.value })}
+            />
+          )}
+        </Field>
       </div>
     </form>
   )

@@ -1,7 +1,6 @@
 import type { LanguageToolsState, LanguageTool } from '../../hooks/use-language-tools'
 import { useLocale } from '../../i18n/use-locale'
-import { Button } from '../ui/button'
-import { Icon } from '../ui/icon'
+import { IconButton } from '../ui/icon-button'
 
 const TABS: LanguageTool[] = ['translation', 'dictionary']
 
@@ -45,15 +44,7 @@ export function TranslationHeading({
           </button>
         ))}
       </div>
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={tools.close}
-        aria-label={t('close')}
-        title={t('close')}
-      >
-        <Icon name="close" />
-      </Button>
+      <IconButton icon="close" label={t('close')} onClick={tools.close} />
     </div>
   )
 }

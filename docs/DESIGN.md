@@ -5,7 +5,7 @@ colors:
   light-canvas: "#f5f3ec"
   light-paper: "#fffefa"
   light-text: "#24332d"
-  light-muted: "#6f7b75"
+  light-muted: "#5b6861"
   light-line: "#dfe3dc"
   light-primary: "#176b4c"
   light-primary-hover: "#0e5038"
@@ -34,7 +34,61 @@ rounded:
   highlight: "5px"
 ---
 
-# Gramika design direction
+# Gramika frontend design system
+
+## Build a screen
+
+Use the React controls in `apps/web/src/components/ui/`. Start the Vite web workspace and open **/design-system** for an interactive development gallery. It includes the production history filter form, the writing toolbar and a punctuation comparison. The translation action echoes its input locally so you can check text selection. The remaining sections below record the approved visual direction and screen-specific decisions.
+
+| Need | Import from the UI directory | Usage |
+| --- | --- | --- |
+| Main action, supporting action, quiet toolbar action | `Button` from `button` | Use default, secondary, or ghost. Set the native button type inside forms. Keep Copy and Paste visibly labeled. Disable pending actions and use localized pending text. |
+| Icon or icon-only action | `Icon` from `icon`, `IconButton` from `icon-button` | Use a name from the Material Symbols Rounded map. Give IconButton a translated label describing the action. Its glyph is decorative. |
+| Text, email, password, date or search | `Input` from `input` | Keep native type, bounds, autocomplete, ref and event handling at the call site. |
+| Native picker or multiline editor | `Select` from `select`, `Textarea` from `textarea` | Use native options. Preserve read-only text selection and copying. OriginalEditor owns draft selection, focus and mobile resizing. |
+| Label, hint and validation error | `Field` from `field` | Spread the supplied control props onto one native input. Use hideLabel for a visually self-explanatory control. Translate accessible names in all three locales. |
+| Mutually exclusive visible choices | `SegmentedControl` from `segmented-control` | Supply the options, current value, group label, renderLabel and onChange. Native radios provide arrow navigation and a single Tab stop. |
+| Readable selectable text | `ReadableTextSurface` from `ReadableTextSurface` | Use for focusable output. For corrected passages use the existing results components to preserve change ranges, whitespace markers and selection. |
+| Mobile tool sheet | `MobileSheet` from `mobile-sheet` | Use correction or translation presentation, a localized title, header and children. The caller owns open state, close handling, navigation and requests. Desktop sidebars remain in the reading flow. Use the existing native dialog pattern for modal request details. |
+
+From a feature component next to the UI directory:
+
+```tsx
+import { Field } from '../ui/field'
+import { Select } from '../ui/select'
+import { IconButton } from '../ui/icon-button'
+
+<Field label={t('model')}>{control =>
+  <Select {...control} value={model} onChange={event => setModel(event.target.value)}>
+    {models.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+  </Select>
+}</Field>
+<IconButton icon="close" label={t('close')} onClick={close} />
+```
+
+### Icon delivery
+
+Serve every icon from the frontend origin. The shared Icon component uses the Material Symbols Rounded font bundled by Vite from the installed package. The native select chevron ships as a local SVG asset. Brand, favicon and install icons live in the web public directory. Use local files or the shared icon map when adding glyphs.
+
+### Buttons with icons
+
+Compose a labeled action with the shared Button and Icon. The icon inherits the button color, and the visible text supplies its accessible name. The gallery writing toolbar shows primary, secondary, ghost and icon-only actions together.
+
+```tsx
+<Button type="button" variant="secondary" onClick={paste}>
+  <Icon name="paste" /> {t('paste')}
+</Button>
+```
+
+Shared fields use a filled surface and a single inset focus indicator. Keep surrounding field wrappers free of extra strokes or focus shadows.
+
+### Styling and states
+
+The live token definitions and Tailwind aliases are in `apps/web/src/index.css`. Use `--surface` for paper, `--surface-raised` for grouped controls, `--line` for separators, and `--border` for control edges. Use `--accent` with `--accent-ink` for the main action. Use the added and removed foreground/background pairs for changes. Keep the whitespace marker and the deletion cue visible in either theme.
+
+Use the existing text and spacing scales. Group a label and control with space-1, adjacent actions with space-2, and sections with space-5 or space-6. Use radius-sm for controls, radius for panels, and the control token for standard touch targets. Use Manrope for interface text, Spectral for writing, and Literata Bold Italic for the wordmark. System appearance follows the OS until the user chooses a theme.
+
+Use native disabled and readOnly states. Preserve visible keyboard focus and stable labels during asynchronous actions. Put validation beside its field, recoverable request errors beside Retry, and transient copy confirmation in the existing notification helper. Preserve pointer-down selection capture in speech and translation actions. The filter disclosure restores focus on reset. Match the workspace switch at 720/721px and allow localized action labels to wrap.
 
 ## V2.8 branding
 
@@ -112,11 +166,11 @@ palette is not a claim that every exported color combination is accessible.
 
 ## Typography
 
-Use Manrope for the English interface: navigation, buttons, labels, headings,
+Use Manrope for the interface: navigation, buttons, labels, headings,
 model names, filters and request details. Use Spectral for writing content:
 original text, corrected text, comparisons, history previews and Russian
 explanations. Writing areas keep the same font for mixed-language messages.
-The interface remains English. Both families are self-hosted with their SIL
+The interface supports Russian, English and French. Both families are self-hosted with their SIL
 Open Font License notices included alongside the font files.
 
 Observed prototype sizes provide a starting point:

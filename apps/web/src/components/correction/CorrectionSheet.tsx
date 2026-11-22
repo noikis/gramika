@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Sheet } from 'react-modal-sheet'
+import { MobileSheet } from '../ui/mobile-sheet'
 import { CorrectionMode, type ExplanationInput } from '@gramota/contracts'
 import type { ChangeGroup } from '@gramota/text-diff'
 import { fetchExplanation, ExplanationApiError } from '../../api/explanations'
@@ -155,27 +155,13 @@ export function CorrectionSheet({
   }, [isOpen, onClose])
 
   return (
-    <Sheet
-      unstyled
+    <MobileSheet
+      variant="correction"
       isOpen={isOpen}
       onClose={onClose}
-      detent="content"
-      snapPoints={[0, 1]}
-      initialSnap={1}
-      dragCloseThreshold={0.4}
-      dragVelocityThreshold={500}
-      className="correction-sheet-root"
-      style={{ zIndex: 45 }}
-    >
-      <Sheet.Container
-        className="correction-sheet-container"
-        role="dialog"
-        aria-modal="true"
-        aria-hidden={!isOpen}
-        aria-label={title}
-      >
-        <Sheet.Header className="correction-sheet-header">
-          <Sheet.DragIndicator className="correction-sheet-grab" />
+      title={title}
+      heading={
+        <>
           <div className="correction-sheet-heading">
             {page === 'explain' && canGoBack && (
               <button
@@ -204,77 +190,75 @@ export function CorrectionSheet({
               {mode === CorrectionMode.enum.strict ? t('strictMode') : t('rewriteMode')}
             </p>
           )}
-        </Sheet.Header>
-        <Sheet.Content className="correction-sheet-content" disableDrag>
-          {page === 'variant' && (
-            <div className="correction-variant-choices">
-              {CorrectionMode.options.map((option) => (
-                <button
-                  type="button"
-                  key={option}
-                  className="correction-variant-choice"
-                  disabled={isPending}
-                  onClick={() => onRequestVariant(option)}
-                >
-                  <span className="correction-variant-symbol">
-                    <Icon name={option === 'strict' ? 'check' : 'pen'} />
-                  </span>
-                  <span className="correction-variant-text">
-                    <strong>{option === 'strict' ? t('strictMode') : t('rewriteMode')}</strong>
-                    <span>
-                      {option === 'strict' ? t('strictDescription') : t('rewriteDescription')}
-                    </span>
-                  </span>
-                  <Icon name="chevronRight" />
-                </button>
-              ))}
-              <p className="correction-variant-note">{t('keepVariants')}</p>
-            </div>
-          )}
-          {page === 'corrections' && (
-            <ol className="mobile-corrections-list">
-              {groups.map((group, index) => (
-                <li key={group.id} className="mobile-correction-item">
-                  <span className="mobile-correction-number">{index + 1}</span>
-                  <p className="mobile-correction-description">
-                    {visibleFragment(
-                      originalText.slice(group.originalRange.start, group.originalRange.end),
-                      t('noOriginalText'),
-                    )}{' '}
-                    →{' '}
-                    {visibleFragment(
-                      correctedText.slice(group.correctedRange.start, group.correctedRange.end),
-                      t('removedText'),
-                    )}
-                  </p>
-                  <button
-                    type="button"
-                    className="mobile-correction-explain"
-                    onClick={() => onExplain(group)}
-                  >
-                    <Icon name="star4" /> {t('explain')}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
-          {page === 'explain' && selectedGroup && requestId && (
-            <>
-              <CorrectionExplanation
-                key={`${requestId}-${selectedGroup.id}`}
-                requestId={requestId}
-                group={selectedGroup}
-                originalText={originalText}
-                correctedText={correctedText}
-              />
-              <button type="button" className="correction-sheet-done" onClick={onClose}>
-                {t('done')}
+        </>
+      }
+    >
+      {page === 'variant' && (
+        <div className="correction-variant-choices">
+          {CorrectionMode.options.map((option) => (
+            <button
+              type="button"
+              key={option}
+              className="correction-variant-choice"
+              disabled={isPending}
+              onClick={() => onRequestVariant(option)}
+            >
+              <span className="correction-variant-symbol">
+                <Icon name={option === 'strict' ? 'check' : 'pen'} />
+              </span>
+              <span className="correction-variant-text">
+                <strong>{option === 'strict' ? t('strictMode') : t('rewriteMode')}</strong>
+                <span>
+                  {option === 'strict' ? t('strictDescription') : t('rewriteDescription')}
+                </span>
+              </span>
+              <Icon name="chevronRight" />
+            </button>
+          ))}
+          <p className="correction-variant-note">{t('keepVariants')}</p>
+        </div>
+      )}
+      {page === 'corrections' && (
+        <ol className="mobile-corrections-list">
+          {groups.map((group, index) => (
+            <li key={group.id} className="mobile-correction-item">
+              <span className="mobile-correction-number">{index + 1}</span>
+              <p className="mobile-correction-description">
+                {visibleFragment(
+                  originalText.slice(group.originalRange.start, group.originalRange.end),
+                  t('noOriginalText'),
+                )}{' '}
+                →{' '}
+                {visibleFragment(
+                  correctedText.slice(group.correctedRange.start, group.correctedRange.end),
+                  t('removedText'),
+                )}
+              </p>
+              <button
+                type="button"
+                className="mobile-correction-explain"
+                onClick={() => onExplain(group)}
+              >
+                <Icon name="star4" /> {t('explain')}
               </button>
-            </>
-          )}
-        </Sheet.Content>
-      </Sheet.Container>
-      <Sheet.Backdrop className="correction-sheet-backdrop" onClick={onClose} />
-    </Sheet>
+            </li>
+          ))}
+        </ol>
+      )}
+      {page === 'explain' && selectedGroup && requestId && (
+        <>
+          <CorrectionExplanation
+            key={`${requestId}-${selectedGroup.id}`}
+            requestId={requestId}
+            group={selectedGroup}
+            originalText={originalText}
+            correctedText={correctedText}
+          />
+          <button type="button" className="correction-sheet-done" onClick={onClose}>
+            {t('done')}
+          </button>
+        </>
+      )}
+    </MobileSheet>
   )
 }
