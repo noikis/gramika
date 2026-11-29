@@ -98,8 +98,8 @@ function ResultContent({
 
   const languageActions = (
     <>
-      {speechAction}
-      {dictionary && (
+      {result.language === 'ru' && speechAction}
+      {result.language === 'ru' && dictionary && (
         <DictionaryAction
           dictionary={dictionary}
           getSelection={() => {
@@ -117,6 +117,7 @@ function ResultContent({
       {translation && (
         <TranslationAction
           scope="result"
+          sourceLanguage={result.language === 'en' ? 'en' : undefined}
           getText={() => result.correctedText}
           getSelection={() => {
             const range = textSelection.current
@@ -162,7 +163,7 @@ function ResultContent({
               readOnly
               aria-labelledby={labelId}
               value={result.correctedText}
-              lang="ru"
+              lang={result.language}
               spellCheck={false}
               onSelect={(event) => {
                 const start = event.currentTarget.selectionStart
@@ -207,6 +208,7 @@ function ResultContent({
             <ExpressionExplanationPanel
               key={JSON.stringify(manualSelection)}
               selection={manualSelection}
+              language={result.language}
               translation={translation}
               actions={languageActions}
             />
@@ -220,6 +222,7 @@ function ResultContent({
             <ExpressionExplanationPanel
               key={JSON.stringify(manualSelection)}
               selection={manualSelection}
+              language={result.language}
               translation={translation}
             />
           </div>

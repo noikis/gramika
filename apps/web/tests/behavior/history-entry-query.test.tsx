@@ -11,6 +11,7 @@ const item = {
   id,
   createdAt: '2026-01-01T00:00:00.000Z',
   lastUsedAt: '2026-01-01T00:00:00.000Z',
+  language: 'ru' as const,
   preview: 'Привет мир',
   models: [DEFAULT_MODEL_ID],
 }

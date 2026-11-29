@@ -47,6 +47,7 @@ function seed(
 ) {
   const ids = { correctionId: randomUUID(), requestId: randomUUID() }
   db.corrections.beginAttempt({
+    language: 'ru',
     ids,
     originalText,
     modelId,
@@ -510,7 +511,13 @@ test('additive migration preserves existing data and is applied once', () => {
         raw.prepare(`SELECT * FROM ${table}`).all(),
       ),
       before.map((rows, index) =>
-        index === 0 ? rows.map((row) => ({ ...(row as object), last_used_at: at })) : rows,
+        index === 1
+          ? rows
+          : rows.map((row) => ({
+              ...(row as object),
+              user_id: null,
+              ...(index === 0 ? { last_used_at: at } : {}),
+            })),
       ),
     )
     assert.deepEqual(raw.prepare('SELECT * FROM explanations').all(), [])
@@ -575,6 +582,7 @@ for (const mode of ['strict', 'gentle-rewrite'] as const) {
 test('unknown saved modes are rejected for lookup and generation without a model call', async () => {
   const source = {
     originalText: 'Текст',
+    language: 'ru' as const,
     correctedText: 'Текст!',
     modelId: DEFAULT_MODEL_ID,
     mode: 'unsupported',
@@ -785,7 +793,7 @@ test('multi-span migration soft-deletes saved content once and preserves missing
     raw.exec(
       'CREATE TABLE __drizzle_migrations (id SERIAL PRIMARY KEY, hash TEXT NOT NULL, created_at NUMERIC)',
     )
-    for (const migration of migrations.slice(0, -1)) {
+    for (const migration of migrations.slice(0, 6)) {
       raw.transaction(() => {
         for (const statement of migration.sql) raw.exec(statement)
         raw

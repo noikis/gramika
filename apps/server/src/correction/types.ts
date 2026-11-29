@@ -1,4 +1,4 @@
-import type { CorrectionMode, ErrorCode } from '@gramota/contracts'
+import type { CorrectionLanguage, CorrectionMode, ErrorCode } from '@gramota/contracts'
 import { z } from 'zod'
 
 export const MessageRole = z.enum(['system', 'user', 'assistant'])
@@ -38,6 +38,7 @@ export type StartAttempt = {
   userId?: string
   ids: Attempt
   originalText: string
+  language: CorrectionLanguage
   modelId: string
   mode?: CorrectionMode
   promptVersion: string
@@ -50,6 +51,7 @@ export interface CorrectionRepository {
   findReusable(input: {
     userId?: string
     originalText: string
+    language: CorrectionLanguage
     modelId: string
     mode: CorrectionMode
     promptVersion: string

@@ -1,6 +1,7 @@
+import type { WorkspaceResult } from '../../lib/workspace-storage'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
-import type { CorrectionResult, ExpressionExplanationInput } from '@gramota/contracts'
+import type { ExpressionExplanationInput } from '@gramota/contracts'
 import type { ChangeGroup } from '@gramota/text-diff'
 import { diffText } from '../../lib/text-diff'
 import { useLocale } from '../../i18n/use-locale'
@@ -12,6 +13,7 @@ import { SpeechButton } from '../ui/speech-button'
 import type { ResultViewMode } from '../results/types'
 import { locateWord } from '../../lib/locate-word'
 import { SelectionPopover } from './SelectionPopover'
+import { ExpressionExplanationPanel } from '../explanations/ExpressionExplanationPanel'
 
 export type MobileSelection = {
   text: string
@@ -39,7 +41,7 @@ export function MobileResult({
   onToolAction,
   actions,
 }: {
-  result: CorrectionResult
+  result: WorkspaceResult
   view: ResultViewMode
   onViewChange: (view: ResultViewMode) => void
   correction: Correction
@@ -69,6 +71,7 @@ export function MobileResult({
   function showSelection(text: string, start: number, end: number, x: number, y: number) {
     const value = text.trim()
     if (!value) return
+    selectExpression(start, end)
     publishSelection({
       text: value,
       group: correctionForRange(diff.groups, start, end),
@@ -76,6 +79,23 @@ export function MobileResult({
       y,
       isWord: !/\s/u.test(value),
     })
+  }
+
+  function selectExpression(start: number, end: number) {
+    const value = result.correctedText.slice(start, end)
+    setManualSelection(
+      value.trim()
+        ? {
+            version: 3,
+            requestId: result.requestId,
+            kind: 'expression',
+            mode: result.mode,
+            source: 'edited',
+            correctedRange: { start, end },
+            value,
+          }
+        : null,
+    )
   }
 
   function publishSelection(selection: MobileSelection) {
@@ -121,6 +141,11 @@ export function MobileResult({
     const range = document.createRange()
     range.setStart(node, word.start)
     range.setEnd(node, word.end)
+    const part = node.parentElement?.closest<HTMLElement>('[data-range-start]')
+    if (part && !node.parentElement?.closest('[aria-hidden="true"]')) {
+      const offset = Number(part.dataset.rangeStart)
+      selectExpression(offset + word.start, offset + word.end)
+    }
     const selection = window.getSelection()
     selection?.removeAllRanges()
     selection?.addRange(range)
@@ -157,7 +182,7 @@ export function MobileResult({
   }
 
   return (
-    <div className={desktop ? 'workspace-result-card desktop-flow-result' : 'mobile-result-card'}>
+    <div className={desktop ? 'desktop-flow-result' : 'mobile-result-content'}>
       <div ref={contentRef} className="mobile-result-reading">
         <span id={panelId} className="sr-only">
           {t('changes')}
@@ -168,9 +193,13 @@ export function MobileResult({
             readOnly
             className="editor-input result-text mobile-result-text"
             value={result.correctedText}
-            lang="ru"
+            lang={result.language}
             spellCheck={false}
             aria-label={t('result')}
+            onSelect={(event) => {
+              const { selectionStart, selectionEnd } = event.currentTarget
+              selectExpression(selectionStart, selectionEnd)
+            }}
             onPointerUp={onCleanPointerUp}
             onClick={onCleanClick}
             onKeyUp={(event) => {
@@ -228,24 +257,40 @@ export function MobileResult({
           </div>
         )}
       </div>
-      <div className={desktop ? 'speech-row desktop-result-footer' : 'mobile-result-footer'}>
-        <SpeechButton
-          showLabel
-          sourceId={`mobile-result-${result.requestId}`}
-          getText={() => result.correctedText}
-          getSelection={() => popover?.text ?? null}
-          lang="ru-RU"
-        />
+      <div
+        className={desktop ? 'desktop-writing-tools desktop-result-footer' : 'mobile-result-footer'}
+      >
+        {result.language === 'ru' && (
+          <SpeechButton
+            showLabel
+            sourceId={`mobile-result-${result.requestId}`}
+            getText={() => result.correctedText}
+            getSelection={() => popover?.text ?? null}
+            lang="ru-RU"
+          />
+        )}
         <ResultViewToggle
           title={t('result')}
           view={view}
           onViewChange={(next) => {
             setPopover(null)
+            setManualSelection(null)
             onViewChange(next)
           }}
         />
       </div>
-      {desktop && <div className="result-actions">{actions}</div>}
+      {desktop && <div className="desktop-writing-action">{actions}</div>}
+      {manualSelection && (
+        <div className={desktop ? 'desktop-writing-extra' : undefined}>
+          <ExpressionExplanationPanel
+            key={JSON.stringify(manualSelection)}
+            selection={manualSelection}
+            language={result.language}
+            translation={correction.translation}
+            label={t('explainExpression')}
+          />
+        </div>
+      )}
       {popover && (
         <SelectionPopover
           selection={popover}

@@ -75,10 +75,14 @@ test('mode migration preserves every old request field, status and relation tran
     )
     assert.deepEqual(raw.prepare('SELECT * FROM corrections').get(), {
       ...group,
+      user_id: null,
       deleted_at: null,
       last_used_at: group!.created_at,
     })
-    assert.deepEqual(raw.prepare('SELECT * FROM model_preference').get(), preference)
+    assert.deepEqual(raw.prepare('SELECT * FROM model_preference').get(), {
+      ...(preference as object),
+      user_id: null,
+    })
     assert.deepEqual(raw.pragma('foreign_key_check'), [])
     assert.equal(raw.pragma('foreign_keys', { simple: true }), 1)
     assert.equal(

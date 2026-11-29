@@ -140,13 +140,14 @@ export function ResultChanges({
         className="result-box result-changes"
         role="region"
         tabIndex={0}
-        lang="ru"
+        lang={result.language}
         ref={(element) => {
           container.current = element
           if (selectionSurfaceRef) selectionSurfaceRef.current = element
         }}
         aria-labelledby={panelId}
         onMouseUp={readDomSelection}
+        onTouchEnd={() => requestAnimationFrame(readDomSelection)}
         onKeyUp={readDomSelection}
       >
         {parts.map((part, index) => {
@@ -185,6 +186,8 @@ export function ResultChanges({
             <span
               key={index}
               data-change={group.id}
+              data-range-start={part.start}
+              data-range-end={part.end}
               role="button"
               tabIndex={0}
               className={`correction-highlight${part.marker ? ' correction-deletion' : ''}${/^\s+$/u.test(text) ? ' correction-whitespace' : ''}${spacing ? ' correction-spacing-only' : ''}${isRemovedWhitespace ? ' correction-removed-whitespace' : ''}`}
@@ -215,6 +218,7 @@ export function ResultChanges({
         <ExpressionExplanationPanel
           key={JSON.stringify(manualSelection)}
           selection={manualSelection}
+          language={result.language}
           translation={translation}
         />
       )}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeGroup } from '@gramota/text-diff'
 import { Button } from '../components/ui/button'
 import { Icon } from '../components/ui/icon'
+import { CorrectionLanguageSelect } from '../components/correction/CorrectionLanguageSelect'
 import { OriginalEditor } from '../components/correction/OriginalEditor'
 import { MobileResult, type MobileSelection } from '../components/correction/MobileResult'
 import {
@@ -12,6 +13,7 @@ import type { WorkspaceProps } from '../components/correction/types'
 import { useLocale } from '../i18n/use-locale'
 import { MobileCorrectionPage } from './MobileCorrectionPage'
 import { diffText } from '../lib/text-diff'
+import { modelName } from '../lib/history-format'
 import { SelectionPopover } from '../components/correction/SelectionPopover'
 import {
   DesktopVersionChoices,
@@ -46,7 +48,7 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
   const currentPanel = panelText === draft.text ? panel : null
   const currentSelection = panelText === draft.text ? selection : null
   const result =
-    !correction.draftChanged && correction.visibleVariant?.originalText === draft.text.trim()
+    !correction.draftChanged && correction.visibleVariant?.language === correction.language
       ? correction.visibleVariant
       : null
   const activeIndex = correction.variants.findIndex(
@@ -126,97 +128,126 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
               isBusy={isBusy}
               onWordSelection={openSelection}
             />
-            {result && <DesktopVersionChoices correction={correction} />}
+            <div className="desktop-original-details">
+              <p id="input-feedback" className="clipboard-feedback" role="status">
+                {correction.validationMessage}
+              </p>
+              {result && <DesktopVersionChoices correction={correction} />}
+            </div>
           </div>
           <section className="editor result-editor" aria-labelledby="result-title">
-            <div className="result-heading desktop-variant-heading">
-              {result && correction.variants.length > 1 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={activeIndex <= 0}
-                  aria-label={t('previous')}
-                  onClick={() =>
-                    selectVariant(correction.variants[activeIndex - 1].result.requestId)
-                  }
-                >
-                  <Icon name="chevronLeft" />
-                </Button>
-              )}
-              <h2 id="result-title" aria-live="polite">
-                {result ? (
-                  <>
-                    {message(correction.variants.length > 1 ? 'variantCounter' : 'resultCounter', {
-                      current: activeIndex + 1,
-                      total: correction.variants.length,
-                    })}{' '}
-                    · {t(result.mode === 'strict' ? 'strictMode' : 'rewriteMode')}
-                  </>
-                ) : (
-                  t('result')
-                )}
-              </h2>
-              {result && correction.variants.length > 1 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  disabled={activeIndex >= correction.variants.length - 1}
-                  aria-label={t('next')}
-                  onClick={() =>
-                    selectVariant(correction.variants[activeIndex + 1].result.requestId)
-                  }
-                >
-                  <Icon name="chevronRight" />
-                </Button>
-              )}
-            </div>
-            {result && activeEntry ? (
-              <div className="workspace-result" key={result.requestId}>
-                <MobileResult
-                  desktop
-                  result={result}
-                  view={activeEntry.view}
-                  onViewChange={(view) => correction.setResultView(result.requestId, view)}
-                  correction={correction}
-                  onToolAction={closePanel}
-                  onExplain={(group) => openExplain(group)}
-                  actions={
+            <div className="desktop-writing-card desktop-result-card">
+              <div className="desktop-result-toolbar">
+                <div className="result-heading desktop-variant-heading">
+                  {result && correction.variants.length > 1 && (
                     <Button
                       type="button"
-                      className="workspace-copy-action"
-                      disabled={correction.copying}
-                      onClick={correction.copy}
+                      variant="ghost"
+                      disabled={activeIndex <= 0}
+                      aria-label={t('previous')}
+                      onClick={() =>
+                        selectVariant(correction.variants[activeIndex - 1].result.requestId)
+                      }
                     >
-                      <Icon name="copy" />
-                      {correction.copying ? t('copying') : t('copy')}
+                      <Icon name="chevronLeft" />
                     </Button>
-                  }
+                  )}
+                  <h2 id="result-title" aria-live="polite">
+                    {result ? (
+                      <>
+                        {message(
+                          correction.variants.length > 1 ? 'variantCounter' : 'resultCounter',
+                          {
+                            current: activeIndex + 1,
+                            total: correction.variants.length,
+                          },
+                        )}{' '}
+                        · {t(result.mode === 'strict' ? 'strictMode' : 'rewriteMode')}
+                        <span className="desktop-result-model">{modelName(result.modelId)}</span>
+                      </>
+                    ) : (
+                      t('result')
+                    )}
+                  </h2>
+                  {result && correction.variants.length > 1 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={activeIndex >= correction.variants.length - 1}
+                      aria-label={t('next')}
+                      onClick={() =>
+                        selectVariant(correction.variants[activeIndex + 1].result.requestId)
+                      }
+                    >
+                      <Icon name="chevronRight" />
+                    </Button>
+                  )}
+                </div>
+                <CorrectionLanguageSelect
+                  language={correction.language}
+                  pending={correction.pending}
+                  onChange={(value) => {
+                    setPanel(null)
+                    setSelection(null)
+                    setSelectedGroup(null)
+                    setFromCorrections(false)
+                    trigger.current = null
+                    correction.selectLanguage(value)
+                  }}
                 />
+              </div>
+              {result && activeEntry ? (
+                <div className="workspace-result" key={result.requestId}>
+                  <MobileResult
+                    desktop
+                    result={result}
+                    view={activeEntry.view}
+                    onViewChange={(view) => correction.setResultView(result.requestId, view)}
+                    correction={correction}
+                    onToolAction={closePanel}
+                    onExplain={(group) => openExplain(group)}
+                    actions={
+                      <Button
+                        type="button"
+                        className="workspace-copy-action"
+                        disabled={correction.copying}
+                        onClick={correction.copy}
+                      >
+                        <Icon name="copy" />
+                        {correction.copying ? t('copying') : t('copy')}
+                      </Button>
+                    }
+                  />
+                </div>
+              ) : (
+                <div className="desktop-empty-result">
+                  <p>
+                    {correction.pending
+                      ? t('correcting')
+                      : correction.draftChanged
+                        ? t('originalChanged')
+                        : t('noResultYet')}
+                  </p>
+                </div>
+              )}
+            </div>
+            <div className="desktop-result-details">
+              <p id="correction-status" className="clipboard-feedback" role="status">
+                {correction.pending ? t('correcting') : correction.availability}
+              </p>
+              {(correction.variantError || correction.error) && (
+                <p className="clipboard-feedback" role="alert">
+                  {correction.variantError || correction.error}
+                </p>
+              )}
+              {result && (
                 <DesktopCorrections
                   result={result}
                   groups={groups}
                   onExplain={(group) => openExplain(group, true)}
                 />
-              </div>
-            ) : (
-              <div className="result-box">
-                <p>
-                  {correction.pending
-                    ? t('correcting')
-                    : correction.draftChanged
-                      ? t('originalChanged')
-                      : t('noResultYet')}
-                </p>
-              </div>
-            )}
-            <p id="correction-status" className="clipboard-feedback" role="status">
-              {correction.pending ? t('correcting') : correction.availability}
-            </p>
-            {(correction.variantError || correction.error) && (
-              <p className="clipboard-feedback" role="alert">
-                {correction.variantError || correction.error}
-              </p>
-            )}
+              )}
+            </div>
           </section>
         </div>
       </div>

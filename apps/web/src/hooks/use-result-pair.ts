@@ -1,19 +1,42 @@
 import { useState } from 'react'
-import { CorrectionMode, type CorrectionResult } from '@gramota/contracts'
+import { CorrectionMode, type CorrectionLanguage, type CorrectionResult } from '@gramota/contracts'
 import type { ResultViewMode } from '../components/results/types'
 import type { CorrectionWorkspaceState, SavedResult } from '../lib/workspace-storage'
 
-type ResultHistory = { revision: number; results: SavedResult[] }
+type ResultHistory = {
+  revision: number
+  originalText: string
+  language: CorrectionLanguage
+  results: SavedResult[]
+}
 
-export function useResultPair(draftRevision: number, initial?: CorrectionWorkspaceState | null) {
+export function useResultPair(
+  text: string,
+  language: CorrectionLanguage,
+  draftRevision: number,
+  initial?: CorrectionWorkspaceState | null,
+) {
   const [mode, setMode] = useState(initial?.mode ?? CorrectionMode.enum.strict)
-  const [history, setHistory] = useState<ResultHistory | null>(
-    initial?.results.length ? { revision: 0, results: initial.results } : null,
-  )
+  const [history, setHistory] = useState<ResultHistory | null>(() => {
+    const first = initial?.results[0]?.result
+    return initial && first
+      ? {
+          revision: 0,
+          originalText: first.originalText,
+          language: first.language,
+          results: initial.results,
+        }
+      : null
+  })
   const [activeRequestId, setActiveRequestId] = useState<string | null>(
     initial?.activeRequestId ?? initial?.results.at(-1)?.result.requestId ?? null,
   )
-  const visibleHistory = history?.revision === draftRevision ? history : null
+  const visibleHistory =
+    history?.revision === draftRevision &&
+    (history.originalText === text || history.originalText === text.trim()) &&
+    history.language === language
+      ? history
+      : null
   const allResults = visibleHistory?.results ?? []
   const results = allResults.filter((entry) => entry.result.mode === mode)
   const visibleVariant =
@@ -28,8 +51,14 @@ export function useResultPair(draftRevision: number, initial?: CorrectionWorkspa
   function receive(result: CorrectionResult, revision: number) {
     const saved: SavedResult = { result, view: 'changes' }
     setHistory((current) =>
-      current?.revision !== revision
-        ? { revision, results: [saved] }
+      current?.revision !== revision ||
+      current.results[0]?.result.correctionId !== result.correctionId
+        ? {
+            revision,
+            originalText: result.originalText,
+            language: result.language,
+            results: [saved],
+          }
         : current.results.some((entry) => entry.result.requestId === result.requestId)
           ? current
           : { ...current, results: [...current.results, saved] },
@@ -66,22 +95,16 @@ export function useResultPair(draftRevision: number, initial?: CorrectionWorkspa
     })
   }
 
-  function reset() {
+  function reset(resetMode = false) {
+    if (resetMode) setMode(CorrectionMode.enum.strict)
     setHistory(null)
     setActiveRequestId(null)
   }
 
-  function clear() {
-    setHistory(null)
-    setActiveRequestId(null)
-  }
-
-  function resetMode() {
-    setMode(CorrectionMode.enum.strict)
-    const latest = allResults
-      .filter((entry) => entry.result.mode === CorrectionMode.enum.strict)
-      .at(-1)
-    setActiveRequestId(latest?.result.requestId ?? null)
+  function restore(entry: ResultHistory, mode: CorrectionMode) {
+    setHistory(entry)
+    setActiveRequestId(entry.results.at(-1)?.result.requestId ?? null)
+    setMode(mode)
   }
 
   const firstResult = results[0]?.result
@@ -96,14 +119,13 @@ export function useResultPair(draftRevision: number, initial?: CorrectionWorkspa
     allResults,
     correctionId: firstResult?.correctionId,
     isModeChanged: allResults.length > 0 && results.length === 0,
-    draftChanged: history !== null && visibleHistory === null,
+    draftChanged: Boolean(history?.results.length) && visibleHistory === null,
     receive,
     selectMode,
     selectResult,
     selectVariant,
     setResultView,
     reset,
-    clear,
-    resetMode,
+    restore,
   }
 }

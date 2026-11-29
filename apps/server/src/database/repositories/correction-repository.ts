@@ -1,7 +1,11 @@
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { isDeepStrictEqual } from 'node:util'
 import { DEFAULT_MODEL_ID } from '@gramota/contracts'
-import { InvalidCorrectionReference, type CorrectionRepository } from '../../correction'
+import {
+  InvalidCorrectionReference,
+  type CorrectionRepository,
+  type StartAttempt,
+} from '../../correction'
 import type { DatabaseClient } from '../sqlite-database'
 import { corrections, modelRequests } from '../schema'
 
@@ -18,18 +22,36 @@ export function recoverInterruptedAttempts(db: DatabaseClient, endedAt: string) 
 }
 
 export function createCorrectionRepository(db: DatabaseClient): CorrectionRepository {
+  function parentMatches(
+    input: {
+      userId?: string
+      originalText: string
+      language: StartAttempt['language']
+    },
+    id: string,
+  ) {
+    return and(
+      eq(corrections.id, id),
+      isNull(corrections.deletedAt),
+      input.userId === undefined
+        ? isNull(corrections.userId)
+        : eq(corrections.userId, input.userId),
+      eq(corrections.originalText, input.originalText),
+      eq(corrections.language, input.language),
+    )
+  }
+
   return {
     findReusable(input) {
       return db.transaction(
         (tx) => {
           if (input.correctionId) {
             const parent = tx
-              .select()
+              .select({ id: corrections.id })
               .from(corrections)
-              .where(and(eq(corrections.id, input.correctionId), isNull(corrections.deletedAt)))
+              .where(parentMatches(input, input.correctionId))
               .get()
-            if (!parent || parent.originalText !== input.originalText)
-              throw new InvalidCorrectionReference()
+            if (!parent) throw new InvalidCorrectionReference()
           }
           if (input.forceRefresh) return null
           const candidates = tx
@@ -39,8 +61,11 @@ export function createCorrectionRepository(db: DatabaseClient): CorrectionReposi
             .where(
               and(
                 isNull(corrections.deletedAt),
-                input.userId ? eq(corrections.userId, input.userId) : undefined,
+                input.userId === undefined
+                  ? isNull(corrections.userId)
+                  : eq(corrections.userId, input.userId),
                 eq(corrections.originalText, input.originalText),
+                eq(corrections.language, input.language),
                 eq(modelRequests.requestedModel, input.modelId),
                 eq(modelRequests.mode, input.mode),
                 eq(modelRequests.promptVersion, input.promptVersion),
@@ -77,6 +102,7 @@ export function createCorrectionRepository(db: DatabaseClient): CorrectionReposi
       userId,
       ids,
       originalText,
+      language,
       modelId,
       mode = 'strict',
       promptVersion,
@@ -88,11 +114,11 @@ export function createCorrectionRepository(db: DatabaseClient): CorrectionReposi
         (tx) => {
           if (isRepeat) {
             const row = tx
-              .select({ originalText: corrections.originalText })
+              .select({ id: corrections.id })
               .from(corrections)
-              .where(and(eq(corrections.id, ids.correctionId), isNull(corrections.deletedAt)))
+              .where(parentMatches({ userId, originalText, language }, ids.correctionId))
               .get()
-            if (!row || row.originalText !== originalText) throw new InvalidCorrectionReference()
+            if (!row) throw new InvalidCorrectionReference()
             tx.update(corrections)
               .set({ lastUsedAt: startedAt })
               .where(eq(corrections.id, ids.correctionId))
@@ -105,7 +131,7 @@ export function createCorrectionRepository(db: DatabaseClient): CorrectionReposi
                 createdAt: startedAt,
                 lastUsedAt: startedAt,
                 originalText,
-                language: 'ru',
+                language,
               })
               .run()
           }

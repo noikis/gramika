@@ -145,6 +145,7 @@ test('Gemma searches globally but validates references; Gemini stays with its di
   await assert.rejects(f.correct(original, MODELS[1].id, first.correctionId))
   assert.equal(
     db.corrections.findReusable({
+      language: 'ru',
       originalText: original,
       modelId: MODELS[1].id,
       mode: 'strict',
@@ -164,6 +165,7 @@ test('lookup identity is exact and ignores failed, pending, deleted and incompat
   const initial = await f.correct(original)
   const lookup = (changes = {}) =>
     db.corrections.findReusable({
+      language: 'ru',
       originalText: original,
       modelId: DEFAULT_MODEL_ID,
       mode: 'strict',
@@ -199,6 +201,7 @@ test('lookup identity is exact and ignores failed, pending, deleted and incompat
   assert.equal(lookup(), null)
   const pending = { correctionId: randomUUID(), requestId: randomUUID() }
   db.corrections.beginAttempt({
+    language: 'ru',
     ids: pending,
     originalText: original,
     modelId: DEFAULT_MODEL_ID,
@@ -239,7 +242,7 @@ test('API validates cache controls and storage lookup failures never call transp
     app.inject({
       method: 'POST',
       url: '/api/corrections',
-      payload: { text: original, modelId: DEFAULT_MODEL_ID, ...extra },
+      payload: { language: 'ru', text: original, modelId: DEFAULT_MODEL_ID, ...extra },
     })
   assert.equal((await post({ forceRefresh: 'true' })).statusCode, 400)
   const first = (await post()).json()

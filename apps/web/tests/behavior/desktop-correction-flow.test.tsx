@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { CorrectionPage } from '../../src/pages/CorrectionPage'
 import { useDraft } from '../../src/hooks/use-draft'
 import { useWritingSession } from '../../src/hooks/use-writing-session'
+import { useServiceConfig } from '../../src/hooks/use-service-config'
 import { useTranslation } from '../../src/hooks/use-translation'
 import { useDictionary } from '../../src/hooks/use-dictionary'
 import { LocaleProvider } from '../../src/i18n/use-locale'
@@ -39,13 +40,26 @@ beforeEach(() => {
 
 function Harness({ initial }: { initial?: CorrectionWorkspaceState }) {
   const draft = useDraft(original)
-  const session = useWritingSession(draft.text, draft.revision, initial)
+  const config = useServiceConfig()
+  const session = useWritingSession(
+    config,
+    initial?.language ?? 'ru',
+    draft.text,
+    draft.revision,
+    initial,
+  )
   const translation = useTranslation(null, 'en')
   const dictionary = useDictionary(() => translation.tools.open('dictionary'))
   return (
     <CorrectionPage
       draft={draft}
-      correction={{ ...session, translation, dictionary, tools: translation.tools }}
+      correction={{
+        ...session,
+        selectLanguage: () => null,
+        translation,
+        dictionary,
+        tools: translation.tools,
+      }}
       onNew={() => {
         session.reset()
         draft.edit('')
@@ -73,9 +87,7 @@ function start(
       <LocaleProvider>
         <Harness
           initial={{
-            version: 3,
-            text: original,
-            theme: 'light',
+            language: 'ru',
             mode: 'strict',
             activeRequestId: results.at(-1)?.requestId ?? null,
             results: results.map((result) => ({ result, view: 'changes' })),
@@ -99,8 +111,8 @@ it('browses and copies variants across modes, keeping their individual text view
   expect(screen.getByRole('heading', { name: /Version 1 of 2/ }).textContent).toContain('Strict')
   fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
   await waitFor(() => expect(writeText).toHaveBeenLastCalledWith(strict.correctedText))
-  expect(screen.queryByRole('button', { name: 'Second opinion' })).toBeNull()
-  expect(screen.queryByRole('button', { name: 'Generate again' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Second opinion' })).toBeInstanceOf(HTMLButtonElement)
+  expect(screen.getByRole('button', { name: 'Generate again' })).toBeInstanceOf(HTMLButtonElement)
 })
 
 it('requests Rewrite through More variant and retains the existing result while pending', async () => {

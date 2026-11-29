@@ -13,7 +13,8 @@ export {
   STRICT_PROMPT_VERSION,
   REWRITE_PROMPT_VERSION,
 } from './constants'
-export { STRICT_PROMPT } from './prompts/strict'
+export { STRICT_PROMPT } from './prompts/ru/strict'
+export { correctionPrompts } from './prompts'
 export { MessageRole } from './types'
 
-export { REWRITE_PROMPT } from './prompts/rewrite'
+export { REWRITE_PROMPT } from './prompts/ru/rewrite'

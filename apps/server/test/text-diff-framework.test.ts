@@ -181,8 +181,8 @@ test('changed-span union check permits regrouping but rejects lost, duplicated a
 
 test('renderer integration marks changed whitespace and retains ordinary context', () => {
   const html = renderResult('слово ,', 'слово,')
-  assert.match(html, /aria-label="space">␠<\/span><\/span>,<\/dd>/u)
-  assert.match(html, /<dt>Corrected<\/dt><dd>,<\/dd>/u)
+  assert.match(html, /aria-label="space">␠<\/span><\/span>,<\/div><\/dd>/u)
+  assert.match(html, /<dt>Corrected<\/dt><dd lang="ru"><div>,<\/div><\/dd>/u)
   assert.match(html, /Removed an extra space/u)
   assert(html.includes('␠'))
 })
@@ -210,15 +210,15 @@ test('removed whitespace uses one decorative dot while other deletions retain th
 })
 
 test('renderer integration shows empty-side labels, deletions and punctuation', () => {
-  assert.match(renderResult('', 'Привет'), /<dd>No original text<\/dd>/u)
+  assert.match(renderResult('', 'Привет'), /<dd lang="ru"><div>No original text<\/div><\/dd>/u)
   const deleted = renderResult('Привет', '')
-  assert.match(deleted, /<dd>Removed text<\/dd>/u)
+  assert.match(deleted, /<dd lang="ru"><div>Removed text<\/div><\/dd>/u)
   assert.match(deleted, /aria-hidden="true">−<\/span>/u)
   const punctuation = renderResult('Привет', 'Привет!')
   assert.match(punctuation, /data-range-start="0" data-range-end="6">Привет<\/span>/u)
   assert.match(
     punctuation,
-    /<dt>Corrected<\/dt><dd><span class="comparison-change">!<\/span><\/dd>/u,
+    /<dt>Corrected<\/dt><dd lang="ru"><div><span class="comparison-change">!<\/span><\/div><\/dd>/u,
   )
 })
 
@@ -268,7 +268,7 @@ for (const [original, corrected] of whitespaceCases)
     const selections = diff.groups.map((group) => explanationSelection('request', group))
     for (const variant of ['workspace', 'history', 'compact'] as const) {
       const html = renderResult(original, corrected, variant)
-      assert(!html.includes('<dd>Whitespace only</dd>'))
+      assert(!html.includes('<dd lang="ru"><div>Whitespace only</div></dd>'))
       if (diff.groups.length) {
         assert.match(html, /<dt>Original<\/dt>/u)
         assert.match(html, /<dt>Corrected<\/dt>/u)
@@ -278,7 +278,8 @@ for (const [original, corrected] of whitespaceCases)
           [corrected, group.correctedRange, group.correctedSpans],
         ] as const) {
           const excerpt = renderExcerpt(text, range, spans)
-          if (range.start !== range.end) assert(html.includes(`<dd>${excerpt}</dd>`))
+          if (range.start !== range.end)
+            assert(html.includes(`<dd lang="ru"><div>${excerpt}</div></dd>`))
           assert.equal((excerpt.match(/class="comparison-change"/gu) ?? []).length, spans.length)
           const changed = spans.map((span) => text.slice(span.start, span.end)).join('')
           assert.equal(
@@ -340,7 +341,7 @@ test('all user Step 2 examples render through shared workspace and History cards
       const html = renderResult(fixture.original, fixture.corrected, variant)
       assert.match(html, /class="correction-comparison"/u)
       assert.match(html, /class="comparison-change"/u)
-      assert(!html.includes('<dd>Whitespace only</dd>'))
+      assert(!html.includes('<dd lang="ru"><div>Whitespace only</div></dd>'))
     }
     for (const group of before.groups) {
       for (const [text, range, spans] of [

@@ -43,6 +43,24 @@ Read only documentation relevant to the current task.
 - Maintain responsive layouts, accessibility, and RU/EN/FR localization.
 - Follow the existing UI design system.
 
+## SQLite database and migration policy
+
+Gramika uses SQLite. Database design and migrations must account for SQLite's capabilities and limitations.
+
+- Prefer simple, additive, non-destructive schema migrations.
+- Prefer supported `ALTER TABLE` operations over table reconstruction.
+- Enforce evolving business and domain constraints through TypeScript and Zod rather than SQL CHECK constraints.
+- Do not hardcode supported languages, model identifiers, correction modes, or other evolving enumerations in database constraints.
+- Preserve essential database integrity constraints, including primary keys, foreign keys, uniqueness, and nullability.
+- Treat table reconstruction as a last resort and justify its necessity.
+- Preserve existing data, relationships, indexes, and migration history.
+- Keep Drizzle schemas, SQL migrations, snapshots, and migration journals synchronized.
+- Test migrations against both fresh and populated databases.
+- Never modify previously applied migrations.
+- Never disable foreign key enforcement without restoring it and verifying referential integrity.
+
+Avoid unnecessary database migrations when introducing new application-level functionality.
+
 ## External API and Cost Restrictions
 
 ### OpenRouter — Strictly Prohibited for Agents

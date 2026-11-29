@@ -40,6 +40,7 @@ test('model preference and history persist after reopening', (t) => {
   let database = new SqliteDatabase(file)
   const ids = { correctionId: randomUUID(), requestId: randomUUID() }
   database.corrections.beginAttempt({
+    language: 'ru',
     ids: ids,
     originalText: '  Fictional text 👋\n',
     modelId: 'old/model',
@@ -183,7 +184,7 @@ test('all models repeat one original with independent immutable outcomes and no 
     const response = await app.inject({
       method: 'POST',
       url: '/api/corrections',
-      payload: { text: original, modelId: model.id, correctionId },
+      payload: { language: 'ru', text: original, modelId: model.id, correctionId },
     })
     if (calls === 2) {
       assert.equal(response.statusCode, 502)
@@ -236,7 +237,8 @@ test('invalid models and repeat references make no paid calls or new records; ch
     },
   })
   t.after(() => app.close())
-  const run = (payload: object) => app.inject({ method: 'POST', url: '/api/corrections', payload })
+  const run = (payload: object) =>
+    app.inject({ method: 'POST', url: '/api/corrections', payload: { language: 'ru', ...payload } })
   const first = (await run({ text: 'Original', modelId: DEFAULT_MODEL_ID })).json()
   for (const payload of [
     { text: 'Original', modelId: 'unknown' },

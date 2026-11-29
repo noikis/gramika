@@ -19,6 +19,7 @@ const at = '2026-10-21T00:00:00.000Z'
 function begin(db: SqliteDatabase, correctionId = randomUUID(), isRepeat = false) {
   const requestId = randomUUID()
   db.corrections.beginAttempt({
+    language: 'ru',
     ids: { correctionId, requestId },
     originalText: 'Synthetic original',
     modelId: 'fictional/deleted-model',
@@ -230,6 +231,7 @@ test('soft-delete migration preserves populated V2.2 records and defaults to vis
     migrateDatabase(drizzle(raw))
     assert.deepEqual(raw.prepare('SELECT * FROM corrections').get(), {
       ...original,
+      user_id: null,
       last_used_at: at,
       deleted_at: null,
     })

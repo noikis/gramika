@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import type { TranslationScope } from '@gramota/contracts'
+import type { TranslationScope, TranslationSource } from '@gramota/contracts'
 import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
 import { useLocale } from '../../i18n/use-locale'
@@ -10,15 +10,22 @@ export function TranslationAction({
   getSelection,
   translation,
   showLabel = false,
+  sourceLanguage,
 }: {
   scope: TranslationScope
   getText: () => string
   getSelection?: () => string | null
   translation: {
     pending: boolean
-    translate: (scope: TranslationScope, text: string, selected?: string) => void
+    translate: (
+      scope: TranslationScope,
+      text: string,
+      selected?: string,
+      sourceLanguage?: TranslationSource,
+    ) => void
   }
   showLabel?: boolean
+  sourceLanguage?: TranslationSource
 }) {
   const { t } = useLocale()
   const captured = useRef<string | null>(null)
@@ -36,7 +43,8 @@ export function TranslationAction({
       onClick={() => {
         const selection = captured.current ?? getSelection?.() ?? undefined
         captured.current = null
-        translation.translate(scope, text, selection)
+        if (sourceLanguage) translation.translate(scope, text, selection, sourceLanguage)
+        else translation.translate(scope, text, selection)
       }}
     >
       <Icon name="translate" />

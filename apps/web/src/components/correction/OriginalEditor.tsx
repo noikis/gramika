@@ -15,7 +15,13 @@ import { diffText } from '../../lib/text-diff'
 import type { MobileSelection } from './MobileResult'
 import type { Correction, WorkspaceProps } from './types'
 
-function ModeControl({ correction, mobile = false }: { correction: Correction; mobile?: boolean }) {
+export function ModeControl({
+  correction,
+  mobile = false,
+}: {
+  correction: Correction
+  mobile?: boolean
+}) {
   const { t } = useLocale()
   return (
     <div className="model-control">
@@ -54,7 +60,10 @@ export function OriginalEditor({
   isBusy,
   mobile = false,
   onWordSelection,
-}: WorkspaceProps & { mobile?: boolean; onWordSelection?: (selection: MobileSelection) => void }) {
+}: WorkspaceProps & {
+  mobile?: boolean
+  onWordSelection?: (selection: MobileSelection) => void
+}) {
   const { t } = useLocale()
   const { text, edit, paste, pending, inputRef } = draft
   const [manualSelection, setManualSelection] = useState<ExpressionExplanationInput | null>(null)
@@ -64,7 +73,7 @@ export function OriginalEditor({
   const shownResult =
     mobile || onWordSelection ? correction.visibleVariant : correction.visibleResult
   const result =
-    !correction.draftChanged && shownResult?.originalText === text.trim() ? shownResult : null
+    !correction.draftChanged && shownResult?.language === correction.language ? shownResult : null
   const isCompact = mobile && Boolean(result)
 
   function selectWord(
@@ -110,13 +119,23 @@ export function OriginalEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [correction.mode, result?.requestId])
 
+  useEffect(() => {
+    selectionRef.current = null
+    const input = inputRef.current
+    if (input) input.setSelectionRange(input.selectionEnd, input.selectionEnd)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSpeechSelection('')
+  }, [correction.language, inputRef])
+
   function selectOriginal(start: number, end: number) {
-    if (!result || start === end || start < 0 || end > text.length) {
+    const leadingWhitespace =
+      result?.originalText === text ? 0 : text.length - text.trimStart().length
+    const range = { start: start - leadingWhitespace, end: end - leadingWhitespace }
+    if (!result || start === end || range.start < 0 || range.end > result.originalText.length) {
       setManualSelection(null)
       return
     }
-    const range = start < end ? { start, end } : { start: end, end: start }
-    const value = text.slice(range.start, range.end)
+    const value = result.originalText.slice(range.start, range.end)
     if (!value) {
       setManualSelection(null)
       return
@@ -153,28 +172,30 @@ export function OriginalEditor({
   }, [text, inputRef, isCompact])
 
   useEffect(() => {
-    if (isCompact) return
+    if (isCompact || document.activeElement?.closest('.correction-language-field')) return
     const frame = requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }))
     return () => cancelAnimationFrame(frame)
   }, [inputRef, isCompact])
   const languageActions = (
     <>
-      <SpeechButton
-        sourceId="original-editor"
-        showLabel={mobile}
-        lang="ru-RU"
-        getSelection={() => speechSelection || null}
-        getText={() => {
-          const selection = selectionRef.current
-          return selection && selection.start !== selection.end
-            ? text.slice(
-                Math.min(selection.start, selection.end),
-                Math.max(selection.start, selection.end),
-              )
-            : text
-        }}
-      />
-      {!mobile && (
+      {correction.language === 'ru' && (
+        <SpeechButton
+          sourceId="original-editor"
+          showLabel={mobile}
+          lang="ru-RU"
+          getSelection={() => speechSelection || null}
+          getText={() => {
+            const selection = selectionRef.current
+            return selection && selection.start !== selection.end
+              ? text.slice(
+                  Math.min(selection.start, selection.end),
+                  Math.max(selection.start, selection.end),
+                )
+              : text
+          }}
+        />
+      )}
+      {!mobile && correction.language === 'ru' && (
         <DictionaryAction
           getSelection={() => speechSelection || null}
           dictionary={correction.dictionary}
@@ -182,6 +203,7 @@ export function OriginalEditor({
       )}
       <TranslationAction
         scope="original"
+        sourceLanguage={correction.language === 'en' ? 'en' : undefined}
         getText={() => text}
         getSelection={() => speechSelection || null}
         translation={correction.translation}
@@ -225,7 +247,7 @@ export function OriginalEditor({
         placeholder={t('typeOrPaste')}
         aria-describedby="input-feedback"
         aria-invalid={Boolean(correction.validationMessage)}
-        lang="ru"
+        lang={correction.language}
         spellCheck={false}
         onClick={(event) =>
           selectWord(event.currentTarget, true, { x: event.clientX, y: event.clientY })
@@ -242,8 +264,7 @@ export function OriginalEditor({
           setSpeechSelection(
             start !== end ? text.slice(Math.min(start, end), Math.max(start, end)) : '',
           )
-          if (!onWordSelection)
-            selectOriginal(event.currentTarget.selectionStart, event.currentTarget.selectionEnd)
+          selectOriginal(start, end)
         }}
         onKeyDown={(event) => {
           if (
@@ -256,86 +277,70 @@ export function OriginalEditor({
           }
         }}
       />
-      <p id="input-feedback" className="clipboard-feedback" role="status">
-        {correction.validationMessage}
-      </p>
     </>
+  )
+
+  const feedback = (
+    <p id="input-feedback" className="clipboard-feedback" role="status">
+      {correction.validationMessage}
+    </p>
   )
 
   if (mobile)
     return (
-      <>
-        <section
-          className={`editor original-editor mobile-original-editor${isCompact ? ' is-compact' : ''}`}
-          aria-labelledby="original-title"
-        >
-          {editorBody}
-          {!isCompact && (
-            <div className="mobile-editor-language-actions">
-              <div className="speech-row">{languageActions}</div>
-            </div>
-          )}
-        </section>
-        {!isCompact && (
-          <div className="mobile-mode-actions">
-            <ModeControl correction={correction} mobile />
-            {correction.error && (
-              <p role="alert" className="mobile-error-banner">
-                <Icon name="error" /> {correction.error}
-              </p>
-            )}
-            <Button
-              type="button"
-              className="mobile-check-button"
-              disabled={!correction.canCorrect}
-              onClick={correction.correct}
-              aria-describedby="correction-status"
-            >
-              {correction.pending ? (
-                <span className="mobile-button-spinner" aria-hidden="true" />
-              ) : (
-                <Icon name={correction.error ? 'reset' : 'check'} />
-              )}
-              {correction.pending
-                ? t('checkingText')
-                : correction.error
-                  ? t('retry')
-                  : t('correct')}
-            </Button>
-            <p id="correction-status" className="clipboard-feedback" role="status">
-              {correction.availability}
-            </p>
-          </div>
-        )}
-      </>
-    )
-
-  return (
-    <section className="editor original-editor" aria-labelledby="original-title">
-      {editorBody}
-      <div className="original-editor-controls">
-        {manualSelection && result && !mobile ? (
+      <section
+        className={`editor original-editor mobile-original-editor${isCompact ? ' is-compact' : ''}`}
+        aria-labelledby="original-title"
+      >
+        {editorBody}
+        {feedback}
+        {manualSelection && result && (
           <ExpressionExplanationPanel
             key={JSON.stringify(manualSelection)}
             selection={manualSelection}
+            language={result.language}
             translation={correction.translation}
-            actions={languageActions}
+            label={t('explainExpression')}
           />
-        ) : (
-          <div className="speech-row">{languageActions}</div>
         )}
-        <div className="editor-actions">
-          <ModeControl correction={correction} />
-          <Button
-            type="button"
-            disabled={!correction.canCorrect}
-            onClick={correction.correct}
-            aria-describedby="correction-status"
-          >
-            {correction.pending && !correction.isOpinionPending ? t('correcting') : t('correct')}
-          </Button>
-        </div>
+        {!isCompact && (
+          <div className="mobile-editor-language-actions">
+            <div className="speech-row">{languageActions}</div>
+          </div>
+        )}
+      </section>
+    )
+
+  return (
+    <section
+      className="editor original-editor desktop-writing-card"
+      aria-labelledby="original-title"
+    >
+      {editorBody}
+      <div className="desktop-writing-tools desktop-original-tools">
+        <div className="speech-row">{languageActions}</div>
+        <ModeControl correction={correction} />
       </div>
+      <Button
+        type="button"
+        className="desktop-writing-action"
+        disabled={!correction.canCorrect}
+        onClick={correction.correct}
+        aria-describedby="correction-status"
+      >
+        {correction.pending && !correction.isOpinionPending ? t('correcting') : t('correct')}
+      </Button>
+      {manualSelection && result && (
+        <div className="desktop-writing-extra">
+          <ExpressionExplanationPanel
+            key={JSON.stringify(manualSelection)}
+            selection={manualSelection}
+            language={result.language}
+            label={t('explainExpression')}
+            translation={correction.translation}
+          />
+        </div>
+      )}
     </section>
   )
 }

@@ -1,13 +1,15 @@
 import {
+  type CorrectionLanguage,
   DEFAULT_MODEL_ID,
   MODELS,
   OriginalText,
   type CorrectionMode,
-  type ModelId,
+  ModelId,
+  type HistoryDetail,
 } from '@gramota/contracts'
 import { modelName } from '../lib/history-format'
-import type { CorrectionWorkspaceState } from '../lib/workspace-storage'
-import { useServiceConfig } from './use-service-config'
+import type { CorrectionWorkspaceState, SavedResult } from '../lib/workspace-storage'
+import type { useServiceConfig } from './use-service-config'
 import { useSubmission } from './use-submission'
 import { useResultPair } from './use-result-pair'
 import { useClipboardCopy } from './use-clipboard-copy'
@@ -15,103 +17,138 @@ import { useClipboardCopy } from './use-clipboard-copy'
 const SECOND_OPINION_MODEL_ID = MODELS[1].id
 
 export function useWritingSession(
+  config: ReturnType<typeof useServiceConfig>,
+  language: CorrectionLanguage,
   text: string,
   draftRevision: number,
   initial?: CorrectionWorkspaceState | null,
 ) {
-  const config = useServiceConfig()
-  const result = useResultPair(draftRevision, initial)
+  const result = useResultPair(text, language, draftRevision, initial)
   const request = useSubmission(draftRevision, initial, result.receive)
   const clipboard = useClipboardCopy(result.visibleVariant, (value) =>
     result.setResultView(value.requestId, 'text'),
   )
-  const validation = OriginalText.safeParse(text.trim())
+  const originalText = result.history?.originalText ?? text.trim()
+  const validation = OriginalText.safeParse(originalText)
   const pending = request.pendingModel !== null
   const canCorrect = config.config !== null && validation.success && !pending
+  const activeResult = result.visibleVariant
+  const activeModel = ModelId.safeParse(activeResult?.modelId)
+  const activeModeResults = result.variants.filter(
+    ({ result: variant }) => variant.mode === activeResult?.mode,
+  )
   const canRequestOpinion =
     canCorrect &&
-    result.results.length > 0 &&
-    !result.results.some((entry) => entry.result.modelId === SECOND_OPINION_MODEL_ID) &&
-    !result.isModeChanged
-  function canRegenerate(modelId: ModelId) {
-    return (
-      canCorrect &&
-      config.config?.available === true &&
-      !result.isModeChanged &&
-      result.results.filter((entry) => entry.result.modelId === modelId).length < 2
-    )
-  }
+    activeResult !== null &&
+    !activeModeResults.some(({ result: variant }) => variant.modelId === SECOND_OPINION_MODEL_ID)
+  const canRegenerate =
+    canCorrect &&
+    config.config?.available === true &&
+    activeModel.success &&
+    activeModeResults.filter(({ result: variant }) => variant.modelId === activeModel.data).length <
+      2
   const visibleError =
     request.error?.revision === draftRevision && request.error.mode === result.mode
       ? request.error
       : null
 
-  async function submit(modelId: ModelId, forceRefresh = false) {
-    const isOpinion = modelId === SECOND_OPINION_MODEL_ID
-    const prior = result.results.filter((entry) => entry.result.modelId === modelId).at(-1)?.result
-    if (
-      forceRefresh
-        ? !canRegenerate(modelId) || !prior
-        : isOpinion
-          ? !canRequestOpinion
-          : !canCorrect
-    )
-      return
+  function submit(
+    modelId: ModelId,
+    mode = result.mode,
+    forceRefresh = false,
+    correctionId = result.correctionId,
+  ) {
+    if (!canCorrect) return
     return request.submit({
-      text: text.trim(),
+      text: originalText,
+      language,
       modelId,
+      mode,
       forceRefresh,
-      mode: forceRefresh ? prior!.mode : isOpinion ? result.results[0].result.mode : result.mode,
-      correctionId: result.correctionId,
+      correctionId,
     })
   }
 
-  async function requestVariant(mode: CorrectionMode) {
-    if (
-      !canCorrect ||
-      !result.visibleVariant ||
-      result.visibleVariant.originalText !== text.trim()
-    )
-      return
-    return request.submit({
-      text: text.trim(),
-      modelId: DEFAULT_MODEL_ID,
-      forceRefresh: true,
-      mode,
-      correctionId: result.visibleVariant.correctionId,
-    })
+  function requestVariant(mode: CorrectionMode) {
+    if (activeResult) return submit(DEFAULT_MODEL_ID, mode, true, activeResult.correctionId)
+  }
+
+  function requestOpinion() {
+    if (canRequestOpinion && activeResult)
+      return submit(SECOND_OPINION_MODEL_ID, activeResult.mode, false, activeResult.correctionId)
+  }
+
+  function regenerate() {
+    if (canRegenerate && activeResult && activeModel.success)
+      return submit(activeModel.data, activeResult.mode, true, activeResult.correctionId)
   }
 
   function selectMode(value: string) {
     if (!request.isSending()) result.selectMode(value)
   }
 
+  function restoreHistory(detail: HistoryDetail, revision: number) {
+    if (detail.language !== language || !reset()) return false
+    const results: SavedResult[] = detail.requests.flatMap((saved) => {
+      if (saved.status !== 'succeeded' || !saved.correctedText) return []
+      return [
+        {
+          view: 'changes',
+          result: {
+            correctionId: detail.id,
+            requestId: saved.id,
+            originalText: detail.originalText,
+            correctedText: saved.correctedText,
+            language: detail.language,
+            modelId: saved.requestedModel,
+            mode: saved.mode,
+            isCached: false,
+          },
+        },
+      ]
+    })
+    result.restore(
+      { revision, originalText: detail.originalText, language: detail.language, results },
+      results.at(-1)?.result.mode ?? result.mode,
+    )
+    request.associate(revision, detail.id, detail.language)
+    return true
+  }
+
   function forgetHistoryEntry(id: string) {
     if (request.isAssociated(id) || result.correctionId === id) {
       request.invalidate()
-      result.clear()
+      result.reset()
     }
   }
 
-  function reset() {
+  function canReset() {
+    return !clipboard.isWriting() && !request.isSending()
+  }
+
+  function reset(resetMode = false) {
     if (clipboard.isWriting() || !request.reset()) return false
-    result.reset()
+    result.reset(resetMode)
     return true
   }
 
   return {
     hasCompletedCorrection: request.hasCompletedCorrection,
     reset,
-    resetMode: result.resetMode,
+    canReset,
+    isSending: request.isSending,
     interrupted: request.interrupted,
     dismissInterrupted: request.dismissInterrupted,
     workspace: {
+      language,
       mode: result.mode,
-      activeRequestId: result.activeRequestId,
+      activeRequestId: result.history ? result.activeRequestId : null,
       results: result.history?.results ?? [],
       isRequestPending: pending || request.interrupted,
     } satisfies CorrectionWorkspaceState,
     forgetHistoryEntry,
+    restoreHistory,
+    language,
     mode: result.mode,
     selectMode,
     configFailed: config.configFailed,
@@ -131,9 +168,9 @@ export function useWritingSession(
     canCorrect,
     canRequestOpinion,
     correct: () => submit(DEFAULT_MODEL_ID),
-    requestOpinion: () => submit(SECOND_OPINION_MODEL_ID),
+    requestOpinion,
     requestVariant,
-    regenerate: (modelId: ModelId) => submit(modelId, true),
+    regenerate,
     canRegenerate,
     opinionModelName: modelName(SECOND_OPINION_MODEL_ID),
     copy: clipboard.copy,

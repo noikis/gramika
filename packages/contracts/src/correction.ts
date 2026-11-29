@@ -20,11 +20,15 @@ export const OriginalText = z
     "Invalid Unicode text.",
   );
 
+export const CorrectionLanguage = z.enum(["ru", "en"]);
+export type CorrectionLanguage = z.infer<typeof CorrectionLanguage>;
+
 export const CorrectionMode = z.enum(["strict", "gentle-rewrite"]);
 export type CorrectionMode = z.infer<typeof CorrectionMode>;
 
 export const CorrectionInput = z.strictObject({
   text: OriginalText,
+  language: CorrectionLanguage,
   mode: CorrectionMode.default(CorrectionMode.enum.strict),
   modelId: ModelId,
   correctionId: z.uuid().optional(),
@@ -45,6 +49,7 @@ export const CorrectionSuccess = z.strictObject({
   correctionId: z.uuid(),
   requestId: z.uuid(),
   originalText: OriginalText,
+  language: CorrectionLanguage,
   mode: CorrectionMode,
   correctedText: z.string().refine((text) => text.trim().length > 0),
   modelId: ModelId,

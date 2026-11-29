@@ -23,7 +23,10 @@ export function SelectionPopover({
   const { t } = useLocale()
   const ref = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState({ x: selection.x, y: selection.y + 12 })
-  const parsed = selection.isWord ? RussianWord.safeParse(selection.text.trim()) : null
+  const parsed =
+    correction.language === 'ru' && selection.isWord
+      ? RussianWord.safeParse(selection.text.trim())
+      : null
   const word = parsed?.success ? parsed.data : null
 
   useLayoutEffect(() => {
@@ -81,7 +84,10 @@ export function SelectionPopover({
         type="button"
         onClick={() => {
           onDismiss()
-          correction.translation.translate(selection.source ?? 'result', sourceText, selection.text)
+          const scope = selection.source ?? 'result'
+          if (correction.language === 'en')
+            correction.translation.translate(scope, sourceText, selection.text, 'en')
+          else correction.translation.translate(scope, sourceText, selection.text)
         }}
       >
         <Icon name="translate" />

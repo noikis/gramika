@@ -71,6 +71,13 @@
       "when": 1793820518399,
       "tag": "0009_user_model_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795929388338,
+      "tag": "0010_correction-languages",
+      "breakpoints": true
     }
   ]
 }

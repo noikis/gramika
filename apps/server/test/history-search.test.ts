@@ -22,6 +22,7 @@ function record(
   const requestId = randomUUID()
   const status = options.status ?? 'succeeded'
   db.corrections.beginAttempt({
+    language: 'ru',
     ids: { correctionId, requestId },
     originalText: original,
     modelId: options.model ?? 'fictional/model-a',

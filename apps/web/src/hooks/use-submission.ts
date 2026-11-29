@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import {
   DEFAULT_MODEL_ID,
   ERROR_MESSAGES,
+  type CorrectionLanguage,
   type CorrectionMode,
   type CorrectionResult,
   type ModelId,
@@ -27,9 +28,17 @@ export function useSubmission(
   const sending = useRef(false)
   const latestRevision = useRef(draftRevision)
   const generation = useRef(0)
-  const association = useRef<{ revision: number; correctionId: string } | null>(
+  const association = useRef<{
+    revision: number
+    correctionId: string
+    language: CorrectionLanguage
+  } | null>(
     initial?.results[0]
-      ? { revision: 0, correctionId: initial.results[0].result.correctionId }
+      ? {
+          revision: 0,
+          correctionId: initial.results[0].result.correctionId,
+          language: initial.language,
+        }
       : null,
   )
 
@@ -43,7 +52,9 @@ export function useSubmission(
     const submittedGeneration = generation.current
     const correctionId =
       input.correctionId ??
-      (association.current?.revision === revision ? association.current.correctionId : undefined)
+      (association.current?.revision === revision && association.current.language === input.language
+        ? association.current.correctionId
+        : undefined)
     const isCurrent = () =>
       latestRevision.current === revision && generation.current === submittedGeneration
     const feedback = { revision, mode: input.mode, modelId: input.modelId }
@@ -58,12 +69,20 @@ export function useSubmission(
         const { failure } = response
         if (failure.error.code === 'INVALID_INPUT') association.current = null
         else if (failure.correctionId)
-          association.current = { revision, correctionId: failure.correctionId }
+          association.current = {
+            revision,
+            correctionId: failure.correctionId,
+            language: input.language,
+          }
         setError({ ...feedback, message: ERROR_MESSAGES[failure.error.code] })
         return
       }
       const result = response.result
-      association.current = { revision, correctionId: result.correctionId }
+      association.current = {
+        revision,
+        correctionId: result.correctionId,
+        language: result.language,
+      }
       onSuccess(result, revision)
       setHasCompletedCorrection(true)
       notify(
@@ -92,6 +111,10 @@ export function useSubmission(
     association.current = null
   }
 
+  function associate(revision: number, correctionId: string, language: CorrectionLanguage) {
+    association.current = { revision, correctionId, language }
+  }
+
   function reset() {
     if (sending.current) return false
     invalidate()
@@ -102,6 +125,7 @@ export function useSubmission(
 
   return {
     submit,
+    associate,
     reset,
     invalidate,
     pendingModel,

@@ -13,14 +13,7 @@ import {
 import { explanationSelection } from '@gramota/contracts/text-diff'
 import { diffText } from '@gramota/text-diff'
 import { CorrectionError, type CorrectionTransport } from '../correction'
-import {
-  EXPRESSION_EXPLANATION_PROMPT,
-  EXPRESSION_EXPLANATION_PROMPT_VERSION,
-  REWRITE_CHANGE_EXPLANATION_PROMPT,
-  REWRITE_CHANGE_EXPLANATION_PROMPT_VERSION,
-  STRICT_CHANGE_EXPLANATION_PROMPT,
-  STRICT_CHANGE_EXPLANATION_PROMPT_VERSION,
-} from './prompts'
+import { explanationPrompts } from './prompts'
 import type { ExplanationRepository } from './types'
 
 import { explanationRequestParameters, GEMINI_EXPLANATION_MODEL_ID } from './constants'
@@ -64,9 +57,10 @@ export function createExplanationService(deps: Dependencies) {
     const expression = 'kind' in selection && selection.kind === 'expression'
     const sourceText =
       expression && selection.source === 'original' ? source?.originalText : source?.correctedText
+    const mode = CorrectionMode.safeParse(source?.mode)
     const validSource =
       source &&
-      CorrectionMode.safeParse(source.mode).success &&
+      mode.success &&
       (expression
         ? sourceText !== undefined &&
           isValidRange(
@@ -100,12 +94,13 @@ export function createExplanationService(deps: Dependencies) {
       )
         throw new CorrectionError(ErrorCode.enum.INVALID_INPUT)
     }
-    return { selection, source, original, corrected, userId }
+    const prompt = explanationPrompts[source.language][expression ? 'expression' : mode.data]
+    return { selection, source, original, corrected, userId, prompt }
   }
 
   function lookup(input: unknown, userId?: string) {
-    const { selection } = read(input, userId)
-    const explanation = readStorage(() => deps.repository!.get(selection, userId))
+    const { selection, prompt } = read(input, userId)
+    const explanation = readStorage(() => deps.repository!.get(selection, userId, prompt.version))
     return { result: explanation === null ? null : { selection, explanation } }
   }
 
@@ -119,7 +114,7 @@ export function createExplanationService(deps: Dependencies) {
   }
 
   async function generate(value: ReturnType<typeof read>) {
-    const { selection, source, original, corrected } = value
+    const { selection, source, original, corrected, prompt } = value
     const expression = 'kind' in selection && selection.kind === 'expression'
     if (!deps.isAvailable || !deps.transport)
       throw new CorrectionError(ErrorCode.enum.NOT_CONFIGURED)
@@ -130,11 +125,7 @@ export function createExplanationService(deps: Dependencies) {
       id: randomUUID(),
       selection,
       requestedModel: source.modelId,
-      promptVersion: expression
-        ? EXPRESSION_EXPLANATION_PROMPT_VERSION
-        : source.mode === CorrectionMode.enum.strict
-          ? STRICT_CHANGE_EXPLANATION_PROMPT_VERSION
-          : REWRITE_CHANGE_EXPLANATION_PROMPT_VERSION,
+      promptVersion: prompt.version,
       parameters: explanationRequestParameters(source.modelId),
       status: 'pending',
       errorCode: null,
@@ -178,11 +169,7 @@ export function createExplanationService(deps: Dependencies) {
             messages: [
               {
                 role: 'system',
-                content: expression
-                  ? EXPRESSION_EXPLANATION_PROMPT
-                  : source.mode === CorrectionMode.enum.strict
-                    ? STRICT_CHANGE_EXPLANATION_PROMPT
-                    : REWRITE_CHANGE_EXPLANATION_PROMPT,
+                content: prompt.text,
               },
               {
                 role: 'user',
@@ -268,7 +255,7 @@ export function createExplanationService(deps: Dependencies) {
       // The user may delete the parent history entry while the model is running.
       read(selection, value.userId)
       const explanation = readStorage(() =>
-        deps.repository!.save(selection, response.correctedText!, value.userId),
+        deps.repository!.save(selection, response.correctedText!, value.userId, prompt.version),
       )
       attempt = { ...attempt, status: 'succeeded' }
       return explanation
@@ -293,10 +280,13 @@ export function createExplanationService(deps: Dependencies) {
 
   async function explain(input: unknown, userId?: string) {
     const value = read(input, userId)
-    const saved = readStorage(() => deps.repository!.get(value.selection, userId))
+    const saved = readStorage(() =>
+      deps.repository!.get(value.selection, userId, value.prompt.version),
+    )
     if (saved !== null) return { selection: value.selection, explanation: saved }
     const key = JSON.stringify([
       value.selection.requestId,
+      value.prompt.version,
       'kind' in value.selection && value.selection.kind === 'expression'
         ? expressionExplanationSelectionKey(value.selection)
         : explanationSelectionKey(value.selection),

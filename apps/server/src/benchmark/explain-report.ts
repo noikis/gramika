@@ -18,7 +18,7 @@ pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px
 .muted { color: #aebac1; } .failed { color: #ffb8bc; }
 @media(max-width:720px) { body { padding: 16px; } .pair { grid-template-columns: minmax(0,1fr); } }
 </style></head><body>
-<h1>Explain benchmark</h1><p id="status" role="status"></p>
+<h1>Explain benchmark</h1><p>Text language: ${run.language}</p><p id="status" role="status"></p>
 <p class="muted">Each detected change is explained separately. Missed errors are not evaluated. Judge accuracy, relevance, honesty and the five-sentence limit manually.</p>
 <p id="summary"></p><label for="result">Correction result<select id="result"></select></label>
 <section id="content"></section>

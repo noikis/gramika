@@ -1,20 +1,23 @@
 import {
+  CorrectionLanguage,
   CorrectionMode,
   CorrectionSuccess,
   TranslationScope,
   TranslationSource,
   TranslationTarget,
-  type CorrectionResult,
+  HistoryRequest,
 } from '@gramota/contracts'
 import type { ResultViewMode } from '../components/results/types'
 import type { MessageCatalog } from '../i18n/messages/types'
 
 export const WORKSPACE_STORAGE_KEY = 'gramota.workspace'
 const WORKSPACE_IDENTITY_KEY = 'gramota.workspace.identity'
-const WORKSPACE_VERSION = 3
+export const WORKSPACE_VERSION = 5
 export const THEMES = ['system', 'light', 'dark'] as const
 export type Theme = (typeof THEMES)[number]
-export type SavedResult = { result: CorrectionResult; view: ResultViewMode }
+const WorkspaceResult = CorrectionSuccess.extend({ modelId: HistoryRequest.shape.requestedModel })
+export type WorkspaceResult = ReturnType<typeof WorkspaceResult.parse>
+export type SavedResult = { result: WorkspaceResult; view: ResultViewMode }
 export type SavedTranslation = {
   scope: TranslationScope
   sourceText: string
@@ -24,27 +27,84 @@ export type SavedTranslation = {
 }
 
 export type CorrectionWorkspaceState = {
+  language: CorrectionLanguage
   mode: CorrectionMode
   activeRequestId: string | null
   results: SavedResult[]
   isRequestPending: boolean
 }
 
-export type LocalWorkspace = CorrectionWorkspaceState & {
+export type LanguageWorkspace = CorrectionWorkspaceState & { text: string }
+
+export type LocalWorkspace = {
   version: typeof WORKSPACE_VERSION
-  text: string
+  activeLanguage: CorrectionLanguage
   theme: Theme
+  workspaces: Record<CorrectionLanguage, LanguageWorkspace>
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function readResult(value: unknown): SavedResult {
+function readResult(value: unknown, isLegacy: boolean): SavedResult {
   if (!isRecord(value) || (value.view !== 'text' && value.view !== 'changes'))
     throw Error('Invalid saved result')
-  const result = CorrectionSuccess.parse(value.result)
+  const saved = value.result
+  const result = WorkspaceResult.parse(
+    isLegacy && isRecord(saved) && !('language' in saved) ? { ...saved, language: 'ru' } : saved,
+  )
   return { result, view: value.view }
+}
+
+function emptyWorkspace(language: CorrectionLanguage): LanguageWorkspace {
+  return {
+    language,
+    text: '',
+    mode: 'strict',
+    activeRequestId: null,
+    results: [],
+    isRequestPending: false,
+  }
+}
+
+function readLanguageWorkspace(
+  value: unknown,
+  language: CorrectionLanguage,
+  isLegacy = false,
+): LanguageWorkspace {
+  if (
+    !isRecord(value) ||
+    (value.language !== language && !(isLegacy && !('language' in value))) ||
+    typeof value.text !== 'string' ||
+    typeof value.isRequestPending !== 'boolean' ||
+    !Array.isArray(value.results) ||
+    (value.activeRequestId !== null && typeof value.activeRequestId !== 'string')
+  )
+    throw Error('Invalid language workspace')
+  const mode = CorrectionMode.parse(value.mode)
+  const results = value.results.map((result) => readResult(result, isLegacy))
+  const first = results[0]?.result
+  if (
+    (first && first.originalText !== value.text && first.originalText !== value.text.trim()) ||
+    results.some(
+      ({ result }) =>
+        result.language !== language ||
+        result.correctionId !== first?.correctionId ||
+        result.originalText !== first?.originalText,
+    ) ||
+    (value.activeRequestId !== null &&
+      !results.some(({ result }) => result.requestId === value.activeRequestId))
+  )
+    throw Error('Mismatched workspace results')
+  return {
+    language,
+    mode,
+    results,
+    text: value.text,
+    activeRequestId: value.activeRequestId,
+    isRequestPending: value.isRequestPending,
+  }
 }
 
 export function loadWorkspace(): {
@@ -63,40 +123,31 @@ export function loadWorkspace(): {
   if (raw === null) return { workspace: null, messageKey: null }
   try {
     const value: unknown = JSON.parse(raw)
-    if (
-      !isRecord(value) ||
-      (value.version !== WORKSPACE_VERSION && value.version !== 2) ||
-      typeof value.text !== 'string' ||
-      !THEMES.some((theme) => theme === value.theme) ||
-      typeof value.isRequestPending !== 'boolean' ||
-      !Array.isArray(value.results) ||
-      (value.activeRequestId !== null && typeof value.activeRequestId !== 'string')
-    )
+    if (!isRecord(value) || !THEMES.some((theme) => theme === value.theme))
       throw Error('Invalid workspace')
-    CorrectionMode.parse(value.mode)
-    const results = value.results.map(readResult)
-    const first = results[0]?.result
-    if (
-      (first && first.originalText !== value.text.trim()) ||
-      results.some(
-        ({ result }) =>
-          result.correctionId !== first?.correctionId ||
-          result.originalText !== first?.originalText,
-      ) ||
-      (value.activeRequestId !== null &&
-        !results.some(({ result }) => result.requestId === value.activeRequestId))
+    const theme = value.theme as Theme
+    if (value.version === WORKSPACE_VERSION) {
+      const activeLanguage = CorrectionLanguage.parse(value.activeLanguage)
+      if (!isRecord(value.workspaces)) throw Error('Missing language workspaces')
+      const workspaces = {
+        ru: readLanguageWorkspace(value.workspaces.ru, 'ru'),
+        en: readLanguageWorkspace(value.workspaces.en, 'en'),
+      }
+      return {
+        workspace: { version: WORKSPACE_VERSION, activeLanguage, theme, workspaces },
+        messageKey: null,
+      }
+    }
+    if (value.version !== 2 && value.version !== 3 && value.version !== 4)
+      throw Error('Unsupported workspace version')
+    const isLegacy = value.version !== 4
+    const activeLanguage = CorrectionLanguage.parse(
+      isLegacy && !('language' in value) ? 'ru' : value.language,
     )
-      throw Error('Mismatched workspace results')
+    const workspaces = { ru: emptyWorkspace('ru'), en: emptyWorkspace('en') }
+    workspaces[activeLanguage] = readLanguageWorkspace(value, activeLanguage, isLegacy)
     return {
-      workspace: {
-        version: WORKSPACE_VERSION,
-        text: value.text,
-        theme: value.theme as Theme,
-        mode: CorrectionMode.enum.strict,
-        results,
-        activeRequestId: value.activeRequestId,
-        isRequestPending: value.isRequestPending,
-      },
+      workspace: { version: WORKSPACE_VERSION, activeLanguage, theme, workspaces },
       messageKey: null,
     }
   } catch {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { HISTORY_PAGE_SIZE } from '@gramota/contracts'
+import { HISTORY_PAGE_SIZE, type HistoryDetail } from '@gramota/contracts'
 import { HistoryEntry } from '../components/history/HistoryEntry'
 import { HistoryFilters } from '../components/history/HistoryFilters'
 import {
@@ -24,9 +24,13 @@ function dateBoundary(value: string, nextDay = false) {
 
 export function HistoryPage({
   onDeleted,
+  onOpen,
+  isBusy,
   onCopyingChange,
 }: {
   onDeleted: (id: string) => void
+  onOpen: (detail: HistoryDetail) => void
+  isBusy: boolean
   onCopyingChange: (isCopying: boolean) => void
 }) {
   const { t, message } = useLocale()
@@ -125,6 +129,8 @@ export function HistoryPage({
                   <HistoryEntry
                     key={item.id}
                     item={item}
+                    onOpen={onOpen}
+                    isBusy={isBusy}
                     filters={filters}
                     rate={rate}
                     onCopyingChange={onCopyingChange}

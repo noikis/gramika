@@ -131,7 +131,7 @@ test('successful requests stay quiet; upstream failures log safe correlated diag
       cookie: 'synthetic-private-cookie',
       'x-request-id': 'synthetic-private-client-id',
     },
-    payload: { text: 'synthetic-private-original', modelId: DEFAULT_MODEL_ID },
+    payload: { language: 'ru', text: 'synthetic-private-original', modelId: DEFAULT_MODEL_ID },
   }
   assert.equal((await app.inject(request)).statusCode, 200)
   assert.equal((await app.inject('/api/history')).statusCode, 200)
@@ -200,7 +200,7 @@ test('storage failure diagnostics retain request correlation and safe operation 
   const response = await app.inject({
     method: 'POST',
     url: '/api/corrections',
-    payload: { text: 'synthetic-private-text', modelId: DEFAULT_MODEL_ID },
+    payload: { language: 'ru', text: 'synthetic-private-text', modelId: DEFAULT_MODEL_ID },
   })
   assert.equal(response.statusCode, 503)
   const events = lines.map((line) => JSON.parse(line))

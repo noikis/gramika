@@ -8,16 +8,19 @@ export function TranslationHeading({
   tools,
   prefix,
   onTabChange = tools.setActiveTab,
+  dictionaryAvailable = true,
 }: {
   tools: LanguageToolsState
   prefix: string
+  dictionaryAvailable?: boolean
   onTabChange?: (tab: LanguageTool) => void
 }) {
   const { t } = useLocale()
+  const tabs = dictionaryAvailable ? TABS : TABS.slice(0, 1)
   return (
     <div className="translation-heading">
       <div role="tablist" aria-label={t('language')} className="language-tools-tabs">
-        {TABS.map((tab, index) => (
+        {tabs.map((tab, index) => (
           <button
             type="button"
             role="tab"
@@ -30,9 +33,9 @@ export function TranslationHeading({
             onKeyDown={(event) => {
               let next: LanguageTool | undefined
               if (event.key === 'ArrowRight' || event.key === 'ArrowLeft')
-                next = TABS[(index + 1) % TABS.length]
-              if (event.key === 'Home') next = TABS[0]
-              if (event.key === 'End') next = TABS[TABS.length - 1]
+                next = tabs[(index + 1) % tabs.length]
+              if (event.key === 'Home') next = tabs[0]
+              if (event.key === 'End') next = tabs[tabs.length - 1]
               if (next) {
                 event.preventDefault()
                 onTabChange(next)

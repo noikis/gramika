@@ -9,11 +9,18 @@ import type { ExplanationRepository } from '../../explanation'
 import type { DatabaseClient } from '../sqlite-database'
 import { corrections, explanations, explanationAttempts, modelRequests } from '../schema'
 
-function columns(selection: ExplanationRequest) {
+// These versions were saved before the cache key included the prompt version.
+const unversionedPrompts = new Set(['explain-v1', 'explain-rewrite-v1', 'expression-explain-v1'])
+
+function columns(selection: ExplanationRequest, promptVersion?: string) {
   const originalRange =
     'originalRange' in selection ? selection.originalRange : { start: 0, end: 0 }
   const correctedRange =
     'correctedRange' in selection ? selection.correctedRange : { start: 0, end: 0 }
+  const key =
+    'kind' in selection && selection.kind === 'expression'
+      ? expressionExplanationSelectionKey(selection)
+      : explanationSelectionKey(selection)
   return {
     requestId: selection.requestId,
     originalStart: originalRange.start,
@@ -21,15 +28,15 @@ function columns(selection: ExplanationRequest) {
     correctedStart: correctedRange.start,
     correctedEnd: correctedRange.end,
     selectionKey:
-      'kind' in selection && selection.kind === 'expression'
-        ? expressionExplanationSelectionKey(selection)
-        : explanationSelectionKey(selection),
+      promptVersion && !unversionedPrompts.has(promptVersion)
+        ? JSON.stringify([promptVersion, key])
+        : key,
     selection,
   }
 }
 
-function matches(selection: ExplanationRequest) {
-  const value = columns(selection)
+function matches(selection: ExplanationRequest, promptVersion?: string) {
+  const value = columns(selection, promptVersion)
   return and(
     eq(explanations.requestId, value.requestId),
     eq(explanations.originalStart, value.originalStart),
@@ -93,6 +100,7 @@ export function createExplanationRepository(db: DatabaseClient): ExplanationRepo
       const row = db
         .select({
           originalText: corrections.originalText,
+          language: corrections.language,
           correctedText: modelRequests.correctedText,
           modelId: modelRequests.requestedModel,
           mode: modelRequests.mode,
@@ -110,20 +118,25 @@ export function createExplanationRepository(db: DatabaseClient): ExplanationRepo
         .get()
       return row?.correctedText ? { ...row, correctedText: row.correctedText } : null
     },
-    get(selection, userId) {
+    get(selection, userId, promptVersion) {
       return (
         db
           .select({ explanation: explanations.explanation })
           .from(explanations)
           .innerJoin(modelRequests, eq(modelRequests.id, explanations.requestId))
           .innerJoin(corrections, eq(corrections.id, modelRequests.correctionId))
-          .where(and(matches(selection), userId ? eq(corrections.userId, userId) : undefined))
+          .where(
+            and(
+              matches(selection, promptVersion),
+              userId ? eq(corrections.userId, userId) : undefined,
+            ),
+          )
           .get()?.explanation ?? null
       )
     },
-    save(selection, explanation, userId) {
+    save(selection, explanation, userId, promptVersion) {
       db.insert(explanations)
-        .values({ ...columns(selection), explanation })
+        .values({ ...columns(selection, promptVersion), explanation })
         .onConflictDoNothing()
         .run()
       return db
@@ -131,7 +144,12 @@ export function createExplanationRepository(db: DatabaseClient): ExplanationRepo
         .from(explanations)
         .innerJoin(modelRequests, eq(modelRequests.id, explanations.requestId))
         .innerJoin(corrections, eq(corrections.id, modelRequests.correctionId))
-        .where(and(matches(selection), userId ? eq(corrections.userId, userId) : undefined))
+        .where(
+          and(
+            matches(selection, promptVersion),
+            userId ? eq(corrections.userId, userId) : undefined,
+          ),
+        )
         .get()!.explanation
     },
   }

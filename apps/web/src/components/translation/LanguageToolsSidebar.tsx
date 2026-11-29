@@ -29,11 +29,13 @@ export function LanguageToolsSidebar({
   dictionary,
   tools,
   onTranslationOpen,
+  dictionaryAvailable = true,
 }: {
   translation: TranslationState
   dictionary: DictionaryState
   tools: LanguageToolsState
   onTranslationOpen: () => void
+  dictionaryAvailable?: boolean
 }) {
   const { message } = useLocale()
   const [copying, setCopying] = useState(false)
@@ -116,7 +118,7 @@ export function LanguageToolsSidebar({
         aria-labelledby={`${prefix}-${tools.activeTab}-tab`}
         tabIndex={0}
       >
-        {tools.activeTab === 'dictionary' ? (
+        {tools.activeTab === 'dictionary' && dictionaryAvailable ? (
           <DictionaryPanel dictionary={dictionary} />
         ) : (
           <TranslationFields
@@ -133,7 +135,12 @@ export function LanguageToolsSidebar({
     <MobileTranslationSheet
       tools={tools}
       heading={
-        <TranslationHeading tools={tools} prefix={`${id}-mobile`} onTabChange={activateTab} />
+        <TranslationHeading
+          tools={tools}
+          prefix={`${id}-mobile`}
+          onTabChange={activateTab}
+          dictionaryAvailable={dictionaryAvailable}
+        />
       }
     >
       {content('mobile')}
@@ -142,7 +149,12 @@ export function LanguageToolsSidebar({
     <DesktopTranslationSidebar
       tools={tools}
       heading={
-        <TranslationHeading tools={tools} prefix={`${id}-desktop`} onTabChange={activateTab} />
+        <TranslationHeading
+          tools={tools}
+          prefix={`${id}-desktop`}
+          onTabChange={activateTab}
+          dictionaryAvailable={dictionaryAvailable}
+        />
       }
     >
       {content('desktop')}

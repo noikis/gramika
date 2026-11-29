@@ -5,6 +5,7 @@ import {
   EXPLANATION_ERROR_MESSAGES,
   type RecordedExplanationSelection,
   type HistoryRequest,
+  type CorrectionLanguage,
 } from '@gramota/contracts'
 import { formatCost, formatDate, formatTime } from '../../lib/history-format'
 import { MetricFacts } from './RequestMetricFacts'
@@ -15,10 +16,12 @@ import { fetchExplanationMetrics } from '../../api/explanations'
 function SelectionFragments({
   selection,
   original,
+  language,
   corrected,
 }: {
   selection: RecordedExplanationSelection
   original: string
+  language: CorrectionLanguage
   corrected: string
 }) {
   const { message } = useLocale()
@@ -30,7 +33,7 @@ function SelectionFragments({
             {message('selectedExpression')} ·{' '}
             {'source' in selection && selection.source === 'original' ? 'original' : 'edited'} text
           </dt>
-          <dd lang="ru">{selection.value}</dd>
+          <dd lang={language}>{selection.value}</dd>
         </div>
       </dl>
     )
@@ -42,7 +45,7 @@ function SelectionFragments({
       {'version' in selection && (
         <div>
           <dt>{selection.kind === 'move' ? message('moved') : message('selectedChange')}</dt>
-          <dd lang="ru">
+          <dd lang={language}>
             {selection.originalSpans
               .map((range) => original.slice(range.start, range.end))
               .join(' · ') || message('nothing')}
@@ -55,11 +58,11 @@ function SelectionFragments({
       )}
       <div>
         <dt>Original</dt>
-        <dd lang="ru">{before || message('nothing')}</dd>
+        <dd lang={language}>{before || message('nothing')}</dd>
       </div>
       <div>
         <dt>Corrected</dt>
-        <dd lang="ru">{after || message('nothing')}</dd>
+        <dd lang={language}>{after || message('nothing')}</dd>
       </div>
     </dl>
   )
@@ -68,12 +71,14 @@ function SelectionFragments({
 export function ExplanationRequestMetrics({
   request,
   original,
+  language,
   rate,
   onLoaded,
   onError,
 }: {
   request: HistoryRequest
   original: string
+  language: CorrectionLanguage
   rate: number | null
   onLoaded: (metrics: ExplanationMetrics) => void
   onError: (isError: boolean) => void
@@ -153,6 +158,7 @@ export function ExplanationRequestMetrics({
               <SelectionFragments
                 selection={attempt.selection}
                 original={original}
+                language={language}
                 corrected={request.correctedText!}
               />
               {attempt.errorCode && (
@@ -174,6 +180,7 @@ export function ExplanationRequestMetrics({
               <SelectionFragments
                 selection={selection}
                 original={original}
+                language={language}
                 corrected={request.correctedText!}
               />
               <p className="metric-caption">{t('savedExplanation')}</p>

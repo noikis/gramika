@@ -1,7 +1,11 @@
 import { MetricFacts } from '../explanations/RequestMetricFacts'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
-import type { ExplanationMetrics, HistoryRequest as SavedRequest } from '@gramota/contracts'
+import type {
+  CorrectionLanguage,
+  ExplanationMetrics,
+  HistoryRequest as SavedRequest,
+} from '@gramota/contracts'
 import { formatDate, shortModelName } from '../../lib/history-format'
 import { writeClipboardText } from '../../lib/clipboard'
 import { notify } from '../../lib/notifications'
@@ -29,8 +33,10 @@ export function RequestMetrics({
   actions,
   entryAction,
   original,
+  language = 'ru',
 }: {
   original: string
+  language?: CorrectionLanguage
   request: SavedRequest
   rate: number | null
   actions?: ReactNode
@@ -154,6 +160,7 @@ export function RequestMetrics({
           <ExplanationRequestMetrics
             request={request}
             original={original}
+            language={language}
             rate={rate}
             onLoaded={setExplanationMetrics}
             onError={setMetricsError}
@@ -167,6 +174,7 @@ export function RequestMetrics({
 export function HistoryRequest({
   request,
   original,
+  language = 'ru',
   rate,
   onCopyingChange,
   entryAction,
@@ -174,6 +182,7 @@ export function HistoryRequest({
 }: {
   request: SavedRequest
   original: string
+  language?: CorrectionLanguage
   rate: number | null
   onCopyingChange: (isCopying: boolean) => void
   entryAction?: ReactNode
@@ -206,6 +215,7 @@ export function HistoryRequest({
     <RequestMetrics
       request={request}
       original={original}
+      language={language}
       rate={rate}
       entryAction={entryAction}
       actions={
@@ -232,6 +242,7 @@ export function HistoryRequest({
         <ResultView
           result={{
             originalText: original,
+            language,
             correctedText: request.correctedText!,
             requestId: request.id,
             mode: request.mode,

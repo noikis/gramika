@@ -13,12 +13,14 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { Script } from 'node:vm'
 import { MODELS } from '@gramota/contracts'
-import { runBenchmark, BenchmarkInputError } from '../src/benchmark'
+import { prepareBenchmark, runBenchmark, BenchmarkInputError } from '../src/benchmark'
 import { prepareExplanationBenchmark, runExplanationBenchmark } from '../src/benchmark/explain-run'
 import {
+  explanationPrompts,
   REWRITE_CHANGE_EXPLANATION_PROMPT,
   STRICT_CHANGE_EXPLANATION_PROMPT,
 } from '../src/explanation/prompts'
+import { correctionPrompts } from '../src/correction'
 import { mockOpenRouterTransport } from './mock-transport'
 
 function directory(t: TestContext) {
@@ -372,3 +374,65 @@ for (const mode of ['strict', 'gentle-rewrite'] as const) {
     }
   })
 }
+
+test('English benchmarks use production prompts and Explain derives the language from stored corrections', async (t) => {
+  const cases = JSON.parse(
+    readFileSync(join(__dirname, '../benchmark-fixtures/english-cases.json'), 'utf8'),
+  )
+  assert.equal(cases.length, 100)
+  const modelId = MODELS[0].id
+  assert.equal(prepareBenchmark(cases, [modelId], undefined, 'en').language, 'en')
+  assert.throws(() => prepareBenchmark(cases, [modelId], undefined, 'fr'), BenchmarkInputError)
+  const original = "She don't like coffee."
+  const prompts: string[] = []
+  const saved = await runBenchmark({
+    cases: [{ id: 'sample', text: original }],
+    variants: [
+      { modelId, mode: 'strict' },
+      { modelId, mode: 'gentle-rewrite' },
+    ],
+    language: 'en',
+    outputRoot: directory(t),
+    transport: {
+      async send(body) {
+        prompts.push((body as { messages: { content: string }[] }).messages[0].content)
+        return { correctedText: "She doesn't like coffee.", errorCode: null, details: {} }
+      },
+      async close() {},
+    },
+  })
+  assert.equal(saved.run.status, 'completed')
+  assert.equal(saved.run.language, 'en')
+  assert.deepEqual(saved.run.prompts, correctionPrompts.en)
+  assert.deepEqual(prompts, [
+    correctionPrompts.en.strict.text,
+    correctionPrompts.en['gentle-rewrite'].text,
+  ])
+  assert.match(readFileSync(join(saved.folder, 'report.html'), 'utf8'), /Text language: en/)
+
+  // Older version-2 artifacts have no language field. The database remains the source.
+  const manifest = join(saved.folder, 'run.json')
+  const meta = JSON.parse(readFileSync(manifest, 'utf8'))
+  delete meta.language
+  writeFileSync(manifest, JSON.stringify(meta))
+  const plan = prepareExplanationBenchmark(saved.folder, 'gentle-rewrite')
+  assert.equal(plan.language, 'en')
+  assert.ok(plan.maxRequests > 0)
+  const explained = await runExplanationBenchmark({
+    plan,
+    outputRoot: directory(t),
+    transport: {
+      async send(body) {
+        assert.equal(
+          (body as { messages: { content: string }[] }).messages[0].content,
+          explanationPrompts.en['gentle-rewrite'].text,
+        )
+        return { correctedText: 'This is a sample explanation.', errorCode: null, details: {} }
+      },
+      async close() {},
+    },
+  })
+  assert.equal(explained.run.status, 'completed')
+  assert.deepEqual(explained.run.prompt, explanationPrompts.en['gentle-rewrite'])
+  assert.match(readFileSync(join(explained.folder, 'report.html'), 'utf8'), /Text language: en/)
+})

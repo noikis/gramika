@@ -184,6 +184,7 @@ it.each(['text', 'changes'] as const)(
           compact
           result={{
             originalText: 'старый',
+            language: 'ru',
             correctedText: 'новый',
             requestId: 'test',
             mode: 'strict',

@@ -178,6 +178,7 @@ test('mocked library run sends identical sentences in order, reuses production p
     ordinary.modelPreferences.set(MODELS[1]!.id)
     const ordinaryId = randomUUID()
     ordinary.corrections.beginAttempt({
+      language: 'ru',
       ids: { correctionId: ordinaryId, requestId: randomUUID() },
       originalText: 'Обычная запись',
       modelId: MODELS[1]!.id,

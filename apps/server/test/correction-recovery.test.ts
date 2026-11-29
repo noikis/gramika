@@ -92,7 +92,7 @@ test('application returns normal success and logs metadata only for both models 
       const response = await app.inject({
         method: 'POST',
         url: '/api/corrections',
-        payload: { text: original, modelId: model.id, mode },
+        payload: { language: 'ru', text: original, modelId: model.id, mode },
       })
       assert.equal(response.statusCode, 200)
       const result = CorrectionSuccess.parse(response.json())

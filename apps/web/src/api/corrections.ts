@@ -24,6 +24,7 @@ export async function requestCorrection(input: CorrectionRequest) {
   const result = CorrectionSuccess.parse(payload)
   const isOpinion = submitted.modelId === MODELS[1].id
   if (
+    result.language !== submitted.language ||
     result.originalText !== submitted.text ||
     result.modelId !== submitted.modelId ||
     result.mode !== submitted.mode ||

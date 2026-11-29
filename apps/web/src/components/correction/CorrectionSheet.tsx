@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { MobileSheet } from '../ui/mobile-sheet'
-import { CorrectionMode, type ExplanationInput } from '@gramota/contracts'
+import { CorrectionMode, type CorrectionLanguage, type ExplanationInput } from '@gramota/contracts'
 import type { ChangeGroup } from '@gramota/text-diff'
 import { fetchExplanation, ExplanationApiError } from '../../api/explanations'
 import { explanationSelection } from '../../lib/text-diff'
@@ -16,11 +16,13 @@ export type CorrectionSheetProps = {
   onClose: () => void
   onBack: () => void
   canGoBack: boolean
+  modelActions?: ReactNode
   onRequestVariant: (mode: 'strict' | 'gentle-rewrite') => void
   isPending: boolean
   groups: ChangeGroup[]
   requestId: string | null
   originalText: string
+  language: CorrectionLanguage
   correctedText: string
   mode: 'strict' | 'gentle-rewrite'
   variantIndex: number
@@ -33,11 +35,13 @@ export function CorrectionExplanation({
   requestId,
   group,
   originalText,
+  language,
   correctedText,
 }: {
   requestId: string
   group: ChangeGroup
   originalText: string
+  language: CorrectionLanguage
   correctedText: string
 }) {
   const { t } = useLocale()
@@ -87,7 +91,7 @@ export function CorrectionExplanation({
 
   return (
     <div className="mobile-explanation" aria-busy={state.isLoading}>
-      <p className="mobile-explanation-change">
+      <p className="mobile-explanation-change" lang={language}>
         <span>{original}</span> <span aria-hidden="true">→</span> <strong>{corrected}</strong>
       </p>
       {state.isLoading && (
@@ -96,7 +100,7 @@ export function CorrectionExplanation({
         </p>
       )}
       {state.text && (
-        <p className="mobile-explanation-text" role="status">
+        <p className="mobile-explanation-text" lang={language} role="status">
           {state.text}
         </p>
       )}
@@ -125,10 +129,12 @@ export function CorrectionSheet({
   onBack,
   canGoBack,
   onRequestVariant,
+  modelActions,
   isPending,
   groups,
   requestId,
   originalText,
+  language,
   correctedText,
   mode,
   variantIndex,
@@ -215,6 +221,7 @@ export function CorrectionSheet({
               <Icon name="chevronRight" />
             </button>
           ))}
+          {modelActions}
           <p className="correction-variant-note">{t('keepVariants')}</p>
         </div>
       )}
@@ -223,7 +230,7 @@ export function CorrectionSheet({
           {groups.map((group, index) => (
             <li key={group.id} className="mobile-correction-item">
               <span className="mobile-correction-number">{index + 1}</span>
-              <p className="mobile-correction-description">
+              <p className="mobile-correction-description" lang={language}>
                 {visibleFragment(
                   originalText.slice(group.originalRange.start, group.originalRange.end),
                   t('noOriginalText'),
@@ -252,6 +259,7 @@ export function CorrectionSheet({
             requestId={requestId}
             group={selectedGroup}
             originalText={originalText}
+            language={language}
             correctedText={correctedText}
           />
           <button type="button" className="correction-sheet-done" onClick={onClose}>

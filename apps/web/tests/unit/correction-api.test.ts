@@ -13,6 +13,7 @@ describe('correction API', () => {
 
     const response = await requestCorrection({
       text: result.originalText,
+      language: result.language,
       mode: result.mode,
       modelId: DEFAULT_MODEL_ID,
       forceRefresh: false,
@@ -24,6 +25,7 @@ describe('correction API', () => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         text: result.originalText,
+        language: result.language,
         mode: result.mode,
         modelId: DEFAULT_MODEL_ID,
         forceRefresh: false,
@@ -46,6 +48,7 @@ describe('correction API', () => {
     await expect(
       requestCorrection({
         text: 'Привет мир',
+        language: 'ru',
         mode: 'strict',
         modelId: DEFAULT_MODEL_ID,
         correctionId: CORRECTION_ID,
@@ -53,4 +56,18 @@ describe('correction API', () => {
       }),
     ).resolves.toEqual({ success: false, failure })
   })
+})
+
+it('rejects a response in a different language even when the other fields match', async () => {
+  const result = correctionResult({ language: 'ru', originalText: 'OK', correctedText: 'OK' })
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(result)))
+  await expect(
+    requestCorrection({
+      text: 'OK',
+      language: 'en',
+      mode: 'strict',
+      modelId: DEFAULT_MODEL_ID,
+      forceRefresh: false,
+    }),
+  ).rejects.toThrow('Mismatched correction')
 })

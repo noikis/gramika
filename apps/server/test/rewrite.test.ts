@@ -25,10 +25,14 @@ const rewrite = 'gentle-rewrite'
 const environment = { NODE_ENV: 'development', OPENROUTER_API_KEY: 'fictional-test-key' }
 
 test('mode contract defaults only omitted input and rejects unknown modes', () => {
-  assert.equal(CorrectionInput.parse({ text: original, modelId: DEFAULT_MODEL_ID }).mode, 'strict')
+  assert.equal(
+    CorrectionInput.parse({ text: original, language: 'ru', modelId: DEFAULT_MODEL_ID }).mode,
+    'strict',
+  )
   for (const mode of [null, '', 'rewrite', 'STRICT', {}, 1])
     assert.equal(
-      CorrectionInput.safeParse({ text: original, modelId: DEFAULT_MODEL_ID, mode }).success,
+      CorrectionInput.safeParse({ text: original, language: 'ru', modelId: DEFAULT_MODEL_ID, mode })
+        .success,
       false,
     )
 })
@@ -73,7 +77,8 @@ test('mixed modes and models keep exact original, pending metadata and immutable
   }
   await application(app, { correction: { environment, database, transport } })
   t.after(() => app.close())
-  const run = (payload: object) => app.inject({ method: 'POST', url: '/api/corrections', payload })
+  const run = (payload: object) =>
+    app.inject({ method: 'POST', url: '/api/corrections', payload: { language: 'ru', ...payload } })
   const first = CorrectionSuccess.parse(
     (await run({ text: original, modelId: MODELS[0].id })).json(),
   )

@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import type { HistorySummary, HistorySearchQuery } from '@gramota/contracts'
+import type { HistoryDetail, HistorySummary, HistorySearchQuery } from '@gramota/contracts'
 import { fetchHistoryDetail } from '../../api/history'
 import { formatDate, shortModelName } from '../../lib/history-format'
 import { HistoryDelete } from './HistoryDelete'
@@ -11,12 +11,16 @@ import { useLocale } from '../../i18n/use-locale'
 
 export function HistoryEntry({
   item,
+  onOpen,
+  isBusy,
   rate,
   onDeleted,
   onCopyingChange,
   filters,
 }: {
   item: HistorySummary
+  onOpen?: (detail: HistoryDetail) => void
+  isBusy?: boolean
   rate: number | null
   onDeleted: (id: string) => void
   onCopyingChange: (isCopying: boolean) => void
@@ -75,13 +79,15 @@ export function HistoryEntry({
       <summary>
         <Icon name="history" className="history-entry-icon" />
         <span className="history-entry-summary">
-          <span className="history-preview" lang="ru">
+          <span className="history-preview" lang={item.language}>
             {item.preview}
           </span>
           <span className="history-meta">
             Last used <time dateTime={item.lastUsedAt}>{formatDate(item.lastUsedAt, locale)}</time>
             {' · '}
             {item.models.map(shortModelName).join(', ') || 'Unavailable'}
+            {' · '}
+            {t(item.language === 'ru' ? 'russian' : 'english')}
           </span>
         </span>
         <span className="expand-control" aria-hidden="true" />
@@ -107,12 +113,22 @@ export function HistoryEntry({
           <>
             <div className="editor-heading">
               <h2 id={originalId}>{t('original')}</h2>
+              {onOpen && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isBusy}
+                  onClick={() => onOpen(detail)}
+                >
+                  {t('openInEditor')}
+                </Button>
+              )}
             </div>
             <div
               className="history-original"
               role="region"
               aria-labelledby={originalId}
-              lang="ru"
+              lang={detail.language}
               tabIndex={0}
             >
               {detail.originalText}
@@ -122,6 +138,7 @@ export function HistoryEntry({
                 key={request.id}
                 request={request}
                 original={detail.originalText}
+                language={detail.language}
                 rate={rate}
                 onCopyingChange={onCopyingChange}
                 entryAction={
