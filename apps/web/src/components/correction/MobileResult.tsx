@@ -14,6 +14,8 @@ import type { ResultViewMode } from '../results/types'
 import { locateWord } from '../../lib/locate-word'
 import { SelectionPopover } from './SelectionPopover'
 import { ExpressionExplanationPanel } from '../explanations/ExpressionExplanationPanel'
+import { TranslationAction } from '../translation/TranslationAction'
+import type { ReactNode } from 'react'
 
 export type MobileSelection = {
   text: string
@@ -39,7 +41,8 @@ export function MobileResult({
   onExplain,
   desktop = false,
   onToolAction,
-  actions,
+  heading,
+  primaryAction,
 }: {
   result: WorkspaceResult
   view: ResultViewMode
@@ -48,7 +51,8 @@ export function MobileResult({
   onExplain: (group: ChangeGroup) => void
   desktop?: boolean
   onToolAction?: () => void
-  actions?: import('react').ReactNode
+  heading: ReactNode
+  primaryAction: ReactNode
 }) {
   const { t } = useLocale()
   const diff = useMemo(
@@ -181,8 +185,42 @@ export function MobileResult({
     showSelection(word.text, word.start, word.end, event.clientX, event.clientY)
   }
 
+  function updateDomSelection() {
+    if (!fromDomSelection() && !desktop) setPopover(null)
+  }
+
+  const viewToggle = (
+    <ResultViewToggle
+      title={t('result')}
+      view={view}
+      onViewChange={(next) => {
+        setPopover(null)
+        setManualSelection(null)
+        onViewChange(next)
+      }}
+    />
+  )
+  const selectionActions = popover && (
+    <SelectionPopover
+      selection={popover}
+      sourceText={result.correctedText}
+      correction={correction}
+      inlineAnchor={desktop ? undefined : contentRef}
+      onDismiss={() => {
+        setPopover(null)
+        if (desktop) onToolAction?.()
+      }}
+      onExplain={onExplain}
+    />
+  )
+
   return (
     <div className={desktop ? 'desktop-flow-result' : 'mobile-result-content'}>
+      <div className={desktop ? 'desktop-result-toolbar' : 'mobile-result-toolbar'}>
+        {heading}
+        {viewToggle}
+        {desktop && primaryAction}
+      </div>
       <div ref={contentRef} className="mobile-result-reading">
         <span id={panelId} className="sr-only">
           {t('changes')}
@@ -199,6 +237,7 @@ export function MobileResult({
             onSelect={(event) => {
               const { selectionStart, selectionEnd } = event.currentTarget
               selectExpression(selectionStart, selectionEnd)
+              if (!desktop && selectionStart === selectionEnd) setPopover(null)
             }}
             onPointerUp={onCleanPointerUp}
             onClick={onCleanClick}
@@ -218,11 +257,11 @@ export function MobileResult({
         ) : (
           <div
             onClick={onChangesClick}
-            onMouseUp={fromDomSelection}
+            onMouseUp={updateDomSelection}
             onKeyUp={() => {
               if (desktop) fromDomSelection()
             }}
-            onTouchEnd={() => requestAnimationFrame(fromDomSelection)}
+            onTouchEnd={() => requestAnimationFrame(updateDomSelection)}
           >
             <ResultChanges
               result={result}
@@ -257,6 +296,8 @@ export function MobileResult({
           </div>
         )}
       </div>
+      {!desktop && selectionActions}
+      {!desktop && primaryAction}
       <div
         className={desktop ? 'desktop-writing-tools desktop-result-footer' : 'mobile-result-footer'}
       >
@@ -269,17 +310,15 @@ export function MobileResult({
             lang="ru-RU"
           />
         )}
-        <ResultViewToggle
-          title={t('result')}
-          view={view}
-          onViewChange={(next) => {
-            setPopover(null)
-            setManualSelection(null)
-            onViewChange(next)
-          }}
+        <TranslationAction
+          scope="result"
+          getText={() => result.correctedText}
+          getSelection={() => popover?.text ?? null}
+          translation={correction.translation}
+          sourceLanguage={result.language}
+          showLabel
         />
       </div>
-      {desktop && <div className="desktop-writing-action">{actions}</div>}
       {manualSelection && (
         <div className={desktop ? 'desktop-writing-extra' : undefined}>
           <ExpressionExplanationPanel
@@ -291,18 +330,7 @@ export function MobileResult({
           />
         </div>
       )}
-      {popover && (
-        <SelectionPopover
-          selection={popover}
-          sourceText={result.correctedText}
-          correction={correction}
-          onDismiss={() => {
-            setPopover(null)
-            if (desktop) onToolAction?.()
-          }}
-          onExplain={onExplain}
-        />
-      )}
+      {desktop && selectionActions}
     </div>
   )
 }

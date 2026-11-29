@@ -78,7 +78,6 @@ describe('translation query caching', () => {
 
     act(() => result.current.open('original', ' Привет '))
 
-    expect(result.current.isOpen).toBe(true)
     expect(result.current.saved).toMatchObject({
       scope: 'original',
       sourceText: 'Привет',
@@ -102,7 +101,6 @@ describe('translation query caching', () => {
 
     act(() => result.current.open('original', ''))
 
-    expect(result.current.isOpen).toBe(true)
     expect(result.current.saved?.sourceText).toBe('')
     expect(fetchMock).not.toHaveBeenCalled()
   })

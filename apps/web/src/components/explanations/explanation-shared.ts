@@ -1,13 +1,4 @@
-import type { TranslationScope } from '@gramota/contracts'
-
-export type TranslationController = {
-  pending: boolean
-  translate: (scope: TranslationScope, text: string, selected?: string) => void
-  saved: { scope: string; target: string; translatedText: string } | null
-  isOpen: boolean
-  error: string
-  close: () => void
-}
+export type { TranslationActionState as TranslationController } from '../translation/TranslationAction'
 
 export function selectedTextWithin(element: HTMLElement | null) {
   if (typeof window === 'undefined') return null
@@ -18,4 +9,3 @@ export function selectedTextWithin(element: HTMLElement | null) {
   const value = selection.toString()
   return value.trim() ? value : null
 }
-

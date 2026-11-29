@@ -3,7 +3,7 @@ import type { ChangeGroup } from '@gramota/text-diff'
 import { Button } from '../components/ui/button'
 import { Icon } from '../components/ui/icon'
 import { CorrectionLanguageSelect } from '../components/correction/CorrectionLanguageSelect'
-import { OriginalEditor } from '../components/correction/OriginalEditor'
+import { ModeControl, OriginalEditor } from '../components/correction/OriginalEditor'
 import { MobileResult, type MobileSelection } from '../components/correction/MobileResult'
 import {
   DesktopCorrectionSidebar,
@@ -99,15 +99,27 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
     onNew()
   }
 
+  function selectLanguage(value: string) {
+    setPanel(null)
+    setSelection(null)
+    setSelectedGroup(null)
+    setFromCorrections(false)
+    trigger.current = null
+    correction.selectLanguage(value)
+  }
+
   return (
     <>
-      <div className="workspace-intro desktop-flow-intro">
-        <h1>{result ? t('checkCompleted') : t('checkText')}</h1>
-        {result ? (
-          <p>{message('correctionsNumber', { count: groups.length })}</p>
-        ) : (
-          <p>{t('writeWithConfidence')}</p>
-        )}
+      <div className={`workspace-intro desktop-flow-intro${result ? ' is-reviewing' : ''}`}>
+        <h1>{t('checkText')}</h1>
+        <div className="desktop-draft-settings">
+          <CorrectionLanguageSelect
+            language={correction.language}
+            pending={correction.pending}
+            onChange={selectLanguage}
+          />
+          <ModeControl correction={correction} />
+        </div>
       </div>
       <div className="translation-stage desktop-flow-stage">
         <DesktopCorrectionSidebar
@@ -119,7 +131,9 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
           onBack={closePanel}
           onClose={closePanel}
         />
-        <div className="editors correction-workspace desktop-flow-workspace">
+        <div
+          className={`editors correction-workspace desktop-flow-workspace${result ? '' : ' is-drafting'}`}
+        >
           <div className="desktop-original-column">
             <OriginalEditor
               draft={draft}
@@ -132,71 +146,26 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
               <p id="input-feedback" className="clipboard-feedback" role="status">
                 {correction.validationMessage}
               </p>
-              {result && <DesktopVersionChoices correction={correction} />}
+              {result && (
+                <DesktopCorrections
+                  result={result}
+                  groups={groups}
+                  onExplain={(group) => openExplain(group, true)}
+                />
+              )}
+              <p id="correction-status" className="clipboard-feedback" role="status">
+                {correction.pending ? t('correcting') : correction.availability}
+              </p>
+              {(correction.variantError || correction.error) && (
+                <p className="clipboard-feedback" role="alert">
+                  {correction.variantError || correction.error}
+                </p>
+              )}
             </div>
           </div>
-          <section className="editor result-editor" aria-labelledby="result-title">
-            <div className="desktop-writing-card desktop-result-card">
-              <div className="desktop-result-toolbar">
-                <div className="result-heading desktop-variant-heading">
-                  {result && correction.variants.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      disabled={activeIndex <= 0}
-                      aria-label={t('previous')}
-                      onClick={() =>
-                        selectVariant(correction.variants[activeIndex - 1].result.requestId)
-                      }
-                    >
-                      <Icon name="chevronLeft" />
-                    </Button>
-                  )}
-                  <h2 id="result-title" aria-live="polite">
-                    {result ? (
-                      <>
-                        {message(
-                          correction.variants.length > 1 ? 'variantCounter' : 'resultCounter',
-                          {
-                            current: activeIndex + 1,
-                            total: correction.variants.length,
-                          },
-                        )}{' '}
-                        · {t(result.mode === 'strict' ? 'strictMode' : 'rewriteMode')}
-                        <span className="desktop-result-model">{modelName(result.modelId)}</span>
-                      </>
-                    ) : (
-                      t('result')
-                    )}
-                  </h2>
-                  {result && correction.variants.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      disabled={activeIndex >= correction.variants.length - 1}
-                      aria-label={t('next')}
-                      onClick={() =>
-                        selectVariant(correction.variants[activeIndex + 1].result.requestId)
-                      }
-                    >
-                      <Icon name="chevronRight" />
-                    </Button>
-                  )}
-                </div>
-                <CorrectionLanguageSelect
-                  language={correction.language}
-                  pending={correction.pending}
-                  onChange={(value) => {
-                    setPanel(null)
-                    setSelection(null)
-                    setSelectedGroup(null)
-                    setFromCorrections(false)
-                    trigger.current = null
-                    correction.selectLanguage(value)
-                  }}
-                />
-              </div>
-              {result && activeEntry ? (
+          {result && activeEntry && (
+            <section className="editor result-editor" aria-label={t('result')}>
+              <div className="desktop-writing-card desktop-result-card">
                 <div className="workspace-result" key={result.requestId}>
                   <MobileResult
                     desktop
@@ -206,7 +175,49 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
                     correction={correction}
                     onToolAction={closePanel}
                     onExplain={(group) => openExplain(group)}
-                    actions={
+                    heading={
+                      <div className="result-heading desktop-variant-heading">
+                        {correction.variants.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            disabled={activeIndex <= 0}
+                            aria-label={t('previous')}
+                            onClick={() =>
+                              selectVariant(correction.variants[activeIndex - 1].result.requestId)
+                            }
+                          >
+                            <Icon name="chevronLeft" />
+                          </Button>
+                        )}
+                        <h2 id="result-title" aria-live="polite">
+                          {correction.variants.length > 1
+                            ? message('variantCounter', {
+                                current: activeIndex + 1,
+                                total: correction.variants.length,
+                              })
+                            : t('result')}
+                          <span className="desktop-result-model">
+                            {t(result.mode === 'strict' ? 'strictMode' : 'rewriteMode')} ·{' '}
+                            {modelName(result.modelId)}
+                          </span>
+                        </h2>
+                        {correction.variants.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            disabled={activeIndex >= correction.variants.length - 1}
+                            aria-label={t('next')}
+                            onClick={() =>
+                              selectVariant(correction.variants[activeIndex + 1].result.requestId)
+                            }
+                          >
+                            <Icon name="chevronRight" />
+                          </Button>
+                        )}
+                      </div>
+                    }
+                    primaryAction={
                       <Button
                         type="button"
                         className="workspace-copy-action"
@@ -219,36 +230,12 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
                     }
                   />
                 </div>
-              ) : (
-                <div className="desktop-empty-result">
-                  <p>
-                    {correction.pending
-                      ? t('correcting')
-                      : correction.draftChanged
-                        ? t('originalChanged')
-                        : t('noResultYet')}
-                  </p>
-                </div>
-              )}
-            </div>
-            <div className="desktop-result-details">
-              <p id="correction-status" className="clipboard-feedback" role="status">
-                {correction.pending ? t('correcting') : correction.availability}
-              </p>
-              {(correction.variantError || correction.error) && (
-                <p className="clipboard-feedback" role="alert">
-                  {correction.variantError || correction.error}
-                </p>
-              )}
-              {result && (
-                <DesktopCorrections
-                  result={result}
-                  groups={groups}
-                  onExplain={(group) => openExplain(group, true)}
-                />
-              )}
-            </div>
-          </section>
+              </div>
+              <div className="desktop-result-details">
+                <DesktopVersionChoices correction={correction} />
+              </div>
+            </section>
+          )}
         </div>
       </div>
       {currentSelection && (

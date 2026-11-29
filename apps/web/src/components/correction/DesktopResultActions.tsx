@@ -11,8 +11,12 @@ import { useLocale } from '../../i18n/use-locale'
 export function DesktopVersionChoices({ correction }: { correction: Correction }) {
   const { t } = useLocale()
   return (
-    <section className="desktop-version-section" aria-label={t('moreVariant')}>
-      <h2>{t('moreVariant')}</h2>
+    <details className="desktop-version-section correction-disclosure">
+      <summary>
+        <Icon name="plus" />
+        {t('moreVariant')}
+        <Icon name="chevronDown" />
+      </summary>
       <div className="desktop-variant-choices">
         {CorrectionMode.options.map((mode) => (
           <Button
@@ -32,7 +36,7 @@ export function DesktopVersionChoices({ correction }: { correction: Correction }
       </div>
       <VariantModelActions correction={correction} />
       <p className="metric-caption">{t('keepVariants')}</p>
-    </section>
+    </details>
   )
 }
 
@@ -47,10 +51,12 @@ export function DesktopCorrections({
 }) {
   const { t } = useLocale()
   return (
-    <section className="desktop-corrections-section" aria-label={t('correctionsList')}>
-      <h2>
+    <details className="desktop-corrections-section correction-disclosure">
+      <summary>
+        <Icon name="check" />
         {t('correctionsList')} ({groups.length})
-      </h2>
+        <Icon name="chevronDown" />
+      </summary>
       {groups.length ? (
         <ol className="desktop-corrections-list">
           {groups.map((group, index) => (
@@ -77,6 +83,6 @@ export function DesktopCorrections({
       ) : (
         <p className="metric-caption">{t('noChanges')}</p>
       )}
-    </section>
+    </details>
   )
 }

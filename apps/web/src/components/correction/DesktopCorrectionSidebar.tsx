@@ -1,15 +1,12 @@
 import type { WorkspaceResult } from '../../lib/workspace-storage'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { ChangeGroup } from '@gramota/text-diff'
 import type { Correction } from './types'
 import { CorrectionExplanation } from './CorrectionSheet'
 import { DictionaryPanel } from '../dictionary/DictionaryPanel'
-import { TranslationFields } from '../translation/TranslationFields'
 import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
 import { useLocale } from '../../i18n/use-locale'
-import { writeClipboardText } from '../../lib/clipboard'
-import { notify } from '../../lib/notifications'
 
 export type DesktopCorrectionPanel = 'explain' | null
 
@@ -30,12 +27,10 @@ export function DesktopCorrectionSidebar({
   canGoBack: boolean
   onBack: () => void
 }) {
-  const { t, message } = useLocale()
+  const { t } = useLocale()
   const heading = useRef<HTMLHeadingElement>(null)
-  const sourceRef = useRef<HTMLTextAreaElement>(null)
-  const [copying, setCopying] = useState(false)
   const isOpen = Boolean(panel) || correction.tools.isOpen
-  const active = correction.tools.isOpen ? correction.tools.activeTab : (panel ?? 'translation')
+  const active = correction.tools.isOpen ? 'dictionary' : panel
 
   useEffect(() => {
     if (isOpen) heading.current?.focus({ preventScroll: true })
@@ -50,19 +45,7 @@ export function DesktopCorrectionSidebar({
     return () => document.removeEventListener('keydown', close)
   }, [isOpen, onClose])
 
-  async function copyTranslation() {
-    const text = correction.translation.saved?.translatedText
-    if (!text || copying) return
-    setCopying(true)
-    try {
-      const outcome = await writeClipboardText(text)
-      notify(message(outcome.messageKey), outcome.success)
-    } finally {
-      setCopying(false)
-    }
-  }
-
-  if (!isOpen) return null
+  if (!active) return null
   const title = active === 'explain' ? t('explanation') : t(active)
 
   return (
@@ -87,14 +70,6 @@ export function DesktopCorrectionSidebar({
         </Button>
       </header>
       {active === 'dictionary' && <DictionaryPanel dictionary={correction.dictionary} />}
-      {active === 'translation' && (
-        <TranslationFields
-          translation={correction.translation}
-          sourceRef={sourceRef}
-          copying={copying}
-          onCopy={() => void copyTranslation()}
-        />
-      )}
       {active === 'explain' && result && selectedGroup && (
         <>
           <CorrectionExplanation

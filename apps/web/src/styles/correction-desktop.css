@@ -1,16 +1,61 @@
 @media (min-width: 721px) {
+  .writing-shell .app-header {
+    justify-content: flex-start;
+    gap: var(--space-4);
+  }
+  .writing-shell .app-header nav {
+    padding: 3px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  }
+  .writing-shell .app-header nav button {
+    min-height: 36px;
+    padding-block: 4px;
+    border-radius: inherit;
+  }
+  .writing-shell .app-header nav button .material-symbols-rounded,
+  .writing-shell .app-header nav [aria-current]::after {
+    display: none;
+  }
+  .writing-shell .app-header nav [aria-current] {
+    background: var(--surface-raised);
+  }
+  .writing-shell .header-actions {
+    margin-inline-start: auto;
+  }
   .desktop-original-column {
     grid-area: original;
     min-width: 0;
   }
-  .desktop-version-section,
-  .desktop-corrections-section {
-    margin-top: 20px;
+  .correction-disclosure {
+    margin-top: var(--space-4);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
   }
-  .desktop-version-section > h2,
-  .desktop-corrections-section > h2 {
-    margin-bottom: 12px;
-    font: 600 14px/1.5 var(--font-sans);
+  .correction-disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+    padding-block: var(--space-3);
+    min-height: var(--control);
+    cursor: pointer;
+    font: 650 var(--text-sm)/1.6 var(--font-sans);
+  }
+  .correction-disclosure > summary .material-symbols-rounded:last-child {
+    margin-inline-start: auto;
+  }
+  .correction-disclosure[open] > summary .material-symbols-rounded:last-child {
+    transform: rotate(180deg);
+  }
+  .correction-disclosure[open] {
+    padding-bottom: var(--space-3);
+  }
+  .correction-disclosure > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   .desktop-version-section > .metric-caption {
     margin-top: 10px;
@@ -19,30 +64,27 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px 16px;
-    padding-right: 50%;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    min-height: var(--control);
+    margin-bottom: var(--space-4);
   }
   .desktop-flow-intro h1 {
-    font: 600 18px/1.5 var(--font-sans);
+    font: 650 clamp(22px, 2.3vw, 32px)/1.25 var(--font-sans);
   }
-  .desktop-flow-intro p {
-    font: 13px/1.5 var(--font-sans);
+  .desktop-flow-intro.is-reviewing h1 {
+    font-size: clamp(20px, 1.9vw, 26px);
   }
   .editors.desktop-flow-workspace {
     --desktop-card-padding: var(--space-5);
+    --editor-height: clamp(9rem, 21.5dvh, 13rem);
     grid-template-areas: none;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    /* Share the five card rows so wrapped headers and extra controls stay aligned. */
-    grid-template-rows: auto var(--editor-height) auto auto auto auto;
-    row-gap: 0;
+    align-items: start;
   }
   .desktop-flow-workspace > .desktop-original-column,
   .desktop-flow-workspace > .result-editor {
-    display: grid;
-    grid-row: 1 / span 6;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: subgrid;
-    align-self: stretch;
+    display: block;
   }
   .desktop-flow-workspace > .desktop-original-column {
     grid-column: 1;
@@ -50,32 +92,51 @@
   .desktop-flow-workspace > .result-editor {
     grid-column: 2;
   }
+  .editors.desktop-flow-workspace.is-drafting {
+    --editor-height: clamp(15rem, 45dvh, 26rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desktop-flow-intro:not(.is-reviewing),
+  .desktop-flow-stage:has(.is-drafting) {
+    width: min(100%, 69rem);
+    margin-inline: auto;
+  }
   .desktop-flow-workspace .desktop-writing-card {
     display: grid;
-    grid-column: 1;
-    grid-row: 1 / span 5;
-    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto var(--editor-height) auto;
     min-width: 0;
     padding: var(--desktop-card-padding);
     border-radius: var(--radius);
     background: var(--surface);
-    box-shadow: 0 14px 45px #363f3012;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 5px #363f3008;
+  }
+  .is-drafting .desktop-writing-card {
+    border-top: 3px solid color-mix(in srgb, var(--accent) 26%, var(--line));
   }
   .desktop-writing-card > .editor-heading,
   .desktop-result-toolbar {
     grid-row: 1;
-    min-height: 52px;
+    min-height: calc(var(--control) + 4px);
     margin: 0 0 var(--space-3);
     align-self: center;
   }
   .desktop-writing-card > .editor-heading button {
-    min-height: 52px;
+    min-height: var(--control);
+  }
+  .desktop-writing-card > .editor-heading {
+    justify-content: flex-end;
+  }
+  .desktop-writing-card > .editor-heading h2 {
+    margin-inline-end: auto;
   }
   .desktop-result-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
+    flex-wrap: wrap;
   }
   .desktop-flow-workspace .desktop-result-toolbar .desktop-variant-heading {
     position: static;
@@ -87,6 +148,12 @@
   }
   .desktop-variant-heading:not(:has(button)) {
     display: block;
+  }
+  .desktop-flow-workspace .desktop-result-toolbar .workspace-copy-action {
+    width: auto;
+    margin-inline-start: auto;
+    min-height: var(--control);
+    padding-inline: var(--space-3);
   }
   .desktop-result-toolbar .desktop-variant-heading h2 {
     text-align: start;
@@ -111,8 +178,7 @@
     display: contents;
   }
   .desktop-writing-card > .editor-input,
-  .desktop-flow-result .mobile-result-reading,
-  .desktop-empty-result {
+  .desktop-flow-result .mobile-result-reading {
     grid-row: 2;
     min-width: 0;
   }
@@ -132,12 +198,6 @@
     resize: none;
     overflow-y: auto;
   }
-  .desktop-empty-result {
-    display: grid;
-    place-items: center;
-    color: var(--muted);
-    text-align: center;
-  }
   .desktop-writing-tools {
     grid-row: 3;
     display: flex;
@@ -146,36 +206,72 @@
     justify-content: space-between;
     gap: var(--space-2);
     min-height: var(--control);
-    margin: var(--space-3) 0 var(--space-4);
+    margin: var(--space-3) 0 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
     align-self: center;
   }
   .desktop-original-tools .speech-row {
     margin: 0;
     padding: 0;
   }
-  .desktop-result-footer .result-toggle {
+  .desktop-draft-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .desktop-draft-settings .mode-switch label {
+    min-height: 38px;
+    padding-block: 4px;
+  }
+  .desktop-flow-intro:not(.is-reviewing) .mode-switch label:has(input:checked) {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .desktop-draft-utilities,
+  .desktop-draft-submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+  .desktop-draft-submit {
     margin-inline-start: auto;
+    flex-wrap: nowrap;
+  }
+  .desktop-draft-submit kbd {
+    font-size: var(--text-xs);
+    color: var(--muted);
+  }
+  .is-drafting .desktop-draft-submit .desktop-writing-action {
+    min-width: 10rem;
+  }
+  .desktop-flow-workspace.is-drafting .desktop-original-tools {
+    background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+    margin-inline: calc(-1 * var(--desktop-card-padding));
+    margin-bottom: calc(-1 * var(--desktop-card-padding));
+    padding: var(--space-3) var(--desktop-card-padding);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .desktop-flow-workspace:not(.is-drafting) .desktop-draft-submit kbd {
+    display: none;
+  }
+  .desktop-flow-workspace:not(.is-drafting) button.desktop-writing-action {
+    background: var(--surface-raised);
+    color: var(--text);
+  }
+  .desktop-result-footer {
+    justify-content: flex-start;
   }
   .desktop-result-footer > button {
     gap: 6px;
     font-size: var(--text-xs);
   }
-  .desktop-writing-action {
-    grid-row: 4;
-    align-self: center;
-  }
-  .desktop-writing-action > button,
-  button.desktop-writing-action {
-    width: 100%;
-    min-height: 52px;
-  }
   .desktop-writing-extra {
-    grid-row: 5;
+    grid-row: 4;
     margin-top: var(--space-3);
-  }
-  .desktop-original-details,
-  .desktop-result-details {
-    grid-row: 6;
   }
   .desktop-flow-stage .desktop-correction-sidebar {
     position: fixed;
@@ -281,7 +377,7 @@
   }
 }
 @media (min-width: 900px) {
-  .shell > main:has(.desktop-flow-workspace) {
+  .shell > main:has(.desktop-flow-workspace, .translation-page-workspace) {
     max-width: none;
     width: 100%;
   }

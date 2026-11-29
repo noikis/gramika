@@ -1,7 +1,7 @@
 import { SegmentedControl } from '../ui/segmented-control'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ExpressionExplanationInput } from '@gramota/contracts'
-import { CorrectionMode } from '@gramota/contracts'
+import { CorrectionMode, MAX_INPUT_CHARACTERS } from '@gramota/contracts'
 import { Button } from '../ui/button'
 import { Textarea } from '../ui/textarea'
 import { ExpressionExplanationPanel } from '../explanations/ExpressionExplanationPanel'
@@ -14,6 +14,7 @@ import { locateWord } from '../../lib/locate-word'
 import { diffText } from '../../lib/text-diff'
 import type { MobileSelection } from './MobileResult'
 import type { Correction, WorkspaceProps } from './types'
+import type { ReactNode } from 'react'
 
 export function ModeControl({
   correction,
@@ -25,7 +26,6 @@ export function ModeControl({
   const { t } = useLocale()
   return (
     <div className="model-control">
-      {mobile && <p className="mobile-mode-title">{t('correctionMode')}</p>}
       <SegmentedControl
         label={t('correctionMode')}
         value={correction.mode}
@@ -40,7 +40,7 @@ export function ModeControl({
         )}
       />
       {mobile && (
-        <p className="mobile-mode-hint">
+        <p className="sr-only">
           {correction.mode === 'strict' ? t('modeHintStrict') : t('modeHintRewrite')}
         </p>
       )}
@@ -60,16 +60,19 @@ export function OriginalEditor({
   isBusy,
   mobile = false,
   onWordSelection,
+  footerAction,
+  collapsed = false,
 }: WorkspaceProps & {
   mobile?: boolean
   onWordSelection?: (selection: MobileSelection) => void
+  footerAction?: ReactNode
+  collapsed?: boolean
 }) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const { text, edit, paste, pending, inputRef } = draft
   const [manualSelection, setManualSelection] = useState<ExpressionExplanationInput | null>(null)
   const [speechSelection, setSpeechSelection] = useState('')
   const selectionRef = useRef<{ start: number; end: number } | null>(null)
-  const translationInitialized = useRef(false)
   const shownResult =
     mobile || onWordSelection ? correction.visibleVariant : correction.visibleResult
   const result =
@@ -113,10 +116,6 @@ export function OriginalEditor({
     // The selection belongs to the current correction mode and request.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setManualSelection(null)
-    if (translationInitialized.current) correction.translation.clear()
-    translationInitialized.current = true
-    // Translation is intentionally cleared only when the source result changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [correction.mode, result?.requestId])
 
   useEffect(() => {
@@ -153,7 +152,7 @@ export function OriginalEditor({
 
   useLayoutEffect(() => {
     const input = inputRef.current
-    if (!input) return
+    if (!input || collapsed) return
     const resize = () => {
       if (!isCompact) {
         input.style.height = ''
@@ -169,7 +168,7 @@ export function OriginalEditor({
       window.removeEventListener('resize', resize)
       document.fonts.removeEventListener('loadingdone', resize)
     }
-  }, [text, inputRef, isCompact])
+  }, [text, inputRef, isCompact, collapsed])
 
   useEffect(() => {
     if (isCompact || document.activeElement?.closest('.correction-language-field')) return
@@ -203,7 +202,7 @@ export function OriginalEditor({
       )}
       <TranslationAction
         scope="original"
-        sourceLanguage={correction.language === 'en' ? 'en' : undefined}
+        sourceLanguage={correction.language}
         getText={() => text}
         getSelection={() => speechSelection || null}
         translation={correction.translation}
@@ -215,9 +214,13 @@ export function OriginalEditor({
   const editorBody = (
     <>
       <div className="editor-heading">
-        <h2 id="original-title" className="sr-only">
+        <h2 id="original-title" className={mobile ? 'sr-only' : undefined}>
           <label htmlFor="original">{t('original')}</label>
         </h2>
+        <Button type="button" variant="ghost" onClick={paste} disabled={pending}>
+          <Icon name="paste" />
+          {pending ? t('pasting') : t('paste')}
+        </Button>
         <Button
           type="button"
           variant="ghost"
@@ -226,10 +229,6 @@ export function OriginalEditor({
           aria-label={mobile ? t('newText') : t('newCorrection')}
         >
           <Icon name="plus" /> {mobile ? t('newText') : t('newCorrection')}
-        </Button>
-        <Button type="button" variant="secondary" onClick={paste} disabled={pending}>
-          <Icon name="paste" />
-          {pending ? t('pasting') : t('paste')}
         </Button>
       </div>
       <Textarea
@@ -240,7 +239,6 @@ export function OriginalEditor({
           setManualSelection(null)
           setSpeechSelection('')
           selectionRef.current = null
-          correction.translation.clear()
           edit(event.target.value)
         }}
         ref={inputRef}
@@ -285,6 +283,11 @@ export function OriginalEditor({
       {correction.validationMessage}
     </p>
   )
+  const characterCount = (
+    <span className="draft-character-count">
+      {Array.from(text).length} <span>/ {MAX_INPUT_CHARACTERS.toLocaleString(locale)}</span>
+    </span>
+  )
 
   if (mobile)
     return (
@@ -303,11 +306,10 @@ export function OriginalEditor({
             label={t('explainExpression')}
           />
         )}
-        {!isCompact && (
-          <div className="mobile-editor-language-actions">
-            <div className="speech-row">{languageActions}</div>
-          </div>
-        )}
+        <div className="mobile-editor-language-actions">
+          <div className="speech-row">{languageActions}</div>
+        </div>
+        {footerAction}
       </section>
     )
 
@@ -318,18 +320,24 @@ export function OriginalEditor({
     >
       {editorBody}
       <div className="desktop-writing-tools desktop-original-tools">
-        <div className="speech-row">{languageActions}</div>
-        <ModeControl correction={correction} />
+        <div className="desktop-draft-utilities">
+          {characterCount}
+          <div className="speech-row">{languageActions}</div>
+        </div>
+        <div className="desktop-draft-submit">
+          <kbd>Ctrl / ⌘ + Enter</kbd>
+          <Button
+            type="button"
+            className="desktop-writing-action"
+            disabled={!correction.canCorrect}
+            onClick={correction.correct}
+            aria-describedby="correction-status"
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+          >
+            {correction.pending && !correction.isOpinionPending ? t('correcting') : t('correct')}
+          </Button>
+        </div>
       </div>
-      <Button
-        type="button"
-        className="desktop-writing-action"
-        disabled={!correction.canCorrect}
-        onClick={correction.correct}
-        aria-describedby="correction-status"
-      >
-        {correction.pending && !correction.isOpinionPending ? t('correcting') : t('correct')}
-      </Button>
       {manualSelection && result && (
         <div className="desktop-writing-extra">
           <ExpressionExplanationPanel

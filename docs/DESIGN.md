@@ -49,7 +49,9 @@ Use the React controls in `apps/web/src/components/ui/`. Start the Vite web work
 | Label, hint and validation error | `Field` from `field` | Spread the supplied control props onto one native input. Use hideLabel for a visually self-explanatory control. Translate accessible names in all three locales. |
 | Mutually exclusive visible choices | `SegmentedControl` from `segmented-control` | Supply the options, current value, group label, renderLabel and onChange. Native radios provide arrow navigation and a single Tab stop. |
 | Readable selectable text | `ReadableTextSurface` from `ReadableTextSurface` | Use for focusable output. For corrected passages use the existing results components to preserve change ranges, whitespace markers and selection. |
-| Mobile tool sheet | `MobileSheet` from `mobile-sheet` | Use correction or translation presentation, a localized title, header and children. The caller owns open state, close handling, navigation and requests. Desktop sidebars remain in the reading flow. Use the existing native dialog pattern for modal request details. |
+| Mobile tool sheet | `MobileSheet` from `mobile-sheet` | Use for correction details or the in-context dictionary. Supply a localized title, header and children. The caller owns open state, close handling, navigation and requests. Desktop sidebars remain in the reading flow. |
+
+Translation is a dedicated page. Keep the two language selects in the source header and the full-width Translate action in the result header. Place the panes side by side on desktop and stack them on mobile, where the result grows with the page. The Dictionary page adds a word search above the same dictionary entry used in the Corrections sidebar and sheet.
 
 From a feature component next to the UI directory:
 
@@ -186,8 +188,7 @@ Observed prototype sizes provide a starting point:
 These are reference measurements, not a requirement to reproduce the oversized
 desktop introduction. Retain readable writing text while reducing unnecessary
 travel between input and result. Keep labels and technical details readable.
-Following user review, the correction introduction is one short supporting
-sentence with a screen-reader heading, not a large visible hero. Keep the Result
+Use a compact visible heading for the correction workspace. Keep the result
 label and model name together in a compact interface heading. Original grows
 with its content instead of introducing an internal text scrollbar. Its border
 stays transparent on focus; use a neutral label cue for keyboard focus.
@@ -196,13 +197,12 @@ implementation detail, not approval to introduce a new external dependency.
 
 ## Layout
 
-Use the export's centered writing column and stacked input/result flow as the
-new visual baseline. Its desktop content width is 900px with 20px minimum side
-gutters; below 700px it uses 12px gutters and stacks controls. These dimensions
-are starting points to validate with the real app's larger history and details.
-Above 1440px viewport width, expand the content smoothly from 900px to a 1200px
-maximum and the outer shell from 1200px to 1440px. Preserve the existing widths
-on smaller screens.
+Corrections uses one editor while drafting. On desktop the result opens beside
+the draft, with Copy in the result header and corrections and versions available
+through disclosures. On mobile the original collapses to a compact disclosure
+above the result when a draft is first checked. Keep the original editable on expansion
+and respect the user's disclosure choice while they browse versions. Keep the
+text-language selector reachable in both states.
 
 In expanded history on desktop (1024px and wider), put Text/Changes on the left
 and Copy, Details and Delete on the right of one toolbar above the result text.

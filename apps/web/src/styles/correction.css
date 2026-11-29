@@ -15,6 +15,15 @@
 .editor {
   min-width: 0;
 }
+.draft-character-count {
+  color: var(--text);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.draft-character-count span {
+  color: var(--muted);
+}
 .original-editor {
   grid-area: original;
   background: var(--surface);
@@ -61,13 +70,15 @@
   resize: none;
   overflow-y: auto;
 }
-.shell .original-editor #original:focus {
+.shell .original-editor #original:focus,
+.shell .mobile-result-reading .mobile-result-text:focus {
   outline: none;
   border-color: transparent;
 }
-.original-editor:has(#original:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+.shell .original-editor:has(#original:focus-visible),
+.shell .desktop-result-card:has(.mobile-result-text:focus-visible),
+.shell .mobile-result-card:has(.mobile-result-text:focus-visible) {
+  border-color: var(--muted);
 }
 .editor-actions {
   display: flex;
@@ -347,7 +358,7 @@
   }
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     position: fixed;
     right: 0;
     bottom: 0;
@@ -360,6 +371,7 @@
     backdrop-filter: blur(14px);
   }
   .mobile-bottom-nav button {
+    min-width: 0;
     min-height: 52px;
     flex-direction: column;
     gap: 2px;
@@ -368,6 +380,8 @@
     color: var(--muted);
     font-size: 11px;
     line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .mobile-bottom-nav button svg {
     width: 19px;
@@ -394,18 +408,4 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-block-start: var(--space-2);
-}
-
-:root .correction-language-field .ui-select {
-  min-width: clamp(8.75rem, 12vw, 10rem);
-  min-height: 52px;
-  padding-inline: 16px 40px;
-  border: 1px solid color-mix(in srgb, var(--accent) 48%, var(--line));
-  background-color: color-mix(in srgb, var(--accent) 15%, var(--surface));
-  color: var(--accent);
-  font-weight: 750;
-}
-
-:root .correction-language-field .ui-select:enabled:hover {
-  background-color: color-mix(in srgb, var(--accent) 22%, var(--surface));
 }

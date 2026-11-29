@@ -29,6 +29,7 @@ export const materialNames = {
   dark: 'dark_mode',
   volume: 'volume_up',
   translate: 'translate',
+  swap: 'swap_horiz',
   pause: 'pause',
   play: 'play_arrow',
 } as const

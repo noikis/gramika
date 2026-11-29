@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "secondary-fixed-dim": "#bccac1",
+          "on-primary-container": "#9ae9c1",
+          "tertiary-fixed": "#ffdad8",
+          "primary": "#005137",
+          "on-surface-variant": "#3f4943",
+          "surface-container": "#ebefea",
+          "primary-container": "#dbeade",
+          "outline-variant": "#dfe3dc",
+          "surface-variant": "#e0e3df",
+          "on-primary": "#ffffff",
+          "secondary-container": "#d8e6dd",
+          "secondary-fixed": "#d8e6dd",
+          "tertiary-fixed-dim": "#ffb3b0",
+          "on-error": "#ffffff",
+          "on-secondary": "#ffffff",
+          "on-primary-fixed": "#002114",
+          "surface-container-low": "#f1f5f0",
+          "on-surface": "#24332d",
+          "on-tertiary": "#ffffff",
+          "surface": "#fffefa",
+          "background": "#f5f3ec",
+          "on-error-container": "#9b3539",
+          "on-tertiary-fixed": "#3c060a",
+          "surface-bright": "#f7faf5",
+          "tertiary": "#753131",
+          "surface-container-lowest": "#ffffff",
+          "on-secondary-container": "#5a6760",
+          "surface-tint": "#176b4c",
+          "inverse-surface": "#2d312e",
+          "primary-fixed-dim": "#88d6b0",
+          "inverse-on-surface": "#eef2ed",
+          "on-secondary-fixed": "#121e19",
+          "error-container": "#f5dfdc",
+          "inverse-primary": "#88d6b0",
+          "surface-container-highest": "#e0e3df",
+          "on-tertiary-fixed-variant": "#753131",
+          "on-background": "#181d1a",
+          "primary-fixed": "a4f3cb",
+          "on-secondary-fixed-variant": "#3d4a43",
+          "surface-dim": "#d7dbd6",
+          "on-tertiary-container": "#ffccca",
+          "on-primary-fixed-variant": "#005137",
+          "error": "#9b3539",
+          "outline": "#7d8d80",
+          "surface-container-high": "#e6e9e4",
+          "tertiary-container": "#924847",
+          "secondary": "#54615a"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "space-sm": "8px",
+          "space-lg": "24px",
+          "space-xl": "32px",
+          "gutter": "24px",
+          "space-md": "16px",
+          "space-xs": "4px",
+          "margin": "32px"
+        },
+        "fontFamily": {
+          "headline-lg": ["Manrope"],
+          "writing": ["\"Source Serif 4\""],
+          "label": ["Manrope"],
+          "body-sm": ["Manrope"],
+          "headline-md": ["Manrope"],
+          "headline-sm": ["Manrope"],
+          "body-base": ["Manrope"]
+        },
+        "fontSize": {
+          "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+          "writing": ["18px", {"lineHeight": "1.65", "fontWeight": "400"}],
+          "label": ["14px", {"lineHeight": "18px", "fontWeight": "600"}],
+          "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+          "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+          "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+          "body-base": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+        }
+      }
+    }
+  }</script></head><body class="bg-background font-body-base text-body-base text-on-surface min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-[1200px] mx-auto px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm select-none cursor-pointer"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-surface font-headline-md text-headline-sm leading-none pt-0.5">Г</div><span class="font-headline-md text-headline-sm tracking-tight text-on-surface font-semibold">Грамика</span></div><nav class="hidden md:flex items-center gap-space-xs bg-surface-container-low p-1 rounded-full" data-active-classes="bg-secondary-container text-on-secondary-fixed font-semibold rounded-full"><a class="px-space-md py-1.5 font-label text-label text-on-surface-variant hover:text-on-surface transition-colors rounded-full" data-path="corrections" href="#">Corrections</a><a aria-current="page" class="px-space-md py-1.5 transition-colors bg-secondary-container text-on-secondary-fixed font-semibold rounded-full" data-path="translation" href="#">Translation</a><a class="px-space-md py-1.5 font-label text-label text-on-surface-variant hover:text-on-surface transition-colors rounded-full" data-path="dictionary" href="#">Dictionary</a><a class="px-space-md py-1.5 font-label text-label text-on-surface-variant hover:text-on-surface transition-colors rounded-full" data-path="history" href="#">History</a></nav><div class="flex items-center gap-space-md"><button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-full bg-surface-container font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">download</span><span>Install</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center cursor-pointer"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16"><div class="max-w-[1200px] mx-auto px-gutter py-space-lg"><div class="flex flex-col w-full max-w-[1160px] mx-auto pb-12">
+<!-- Minimalist Utility Header -->
+<div class="flex items-baseline justify-between mb-6">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Translation</h1>
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-surface-tint opacity-60"></span>
+<span class="font-label text-label text-secondary font-medium tracking-normal">Direct Studio</span>
+</div>
+<div class="flex items-center gap-space-sm text-secondary font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+<span>Autosaved locally</span>
+</div>
+</div>
+<!-- Symmetrical Dual-Panel Workspace -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg relative items-stretch">
+<!-- Central Language Swap Floating Controller (Desktop absolute center) -->
+<div class="hidden lg:flex absolute left-1/2 top-7 -translate-x-1/2 -translate-y-1/2 z-20">
+<button class="w-10 h-10 rounded-full bg-surface text-secondary hover:text-primary shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 group" id="swap-languages-btn" title="Swap languages" type="button">
+<span class="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover:rotate-180">swap_horiz</span>
+</button>
+</div>
+<!-- 1. LEFT PANEL: Source Input -->
+<div class="flex flex-col rounded-xl bg-surface shadow-sm overflow-hidden min-h-[460px]">
+<!-- Source Panel Header -->
+<div class="px-space-lg pt-5 pb-3 flex items-center justify-between">
+<!-- Language Selector -->
+<div class="relative">
+<button class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label text-label transition-colors" id="source-lang-btn" type="button">
+<span id="source-lang-label">Russian</span>
+<span class="material-symbols-outlined text-[18px] text-secondary">expand_more</span>
+</button>
+<!-- Dropdown Menu -->
+<div class="hidden absolute left-0 top-full mt-1.5 w-36 py-1.5 bg-surface rounded-lg shadow-md z-30 font-label text-label" id="source-lang-menu">
+<button class="w-full text-left px-3.5 py-1.5 text-primary bg-primary-container/40 flex items-center justify-between" data-lang="Russian" type="button">
+              Russian <span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="w-full text-left px-3.5 py-1.5 text-on-surface-variant hover:bg-surface-container-low" data-lang="English" type="button">
+              English
+            </button>
+<button class="w-full text-left px-3.5 py-1.5 text-on-surface-variant hover:bg-surface-container-low" data-lang="French" type="button">
+              French
+            </button>
+</div>
+</div>
+<!-- Quick Helper Actions -->
+<div class="flex items-center gap-space-xs text-secondary">
+<button class="flex items-center gap-1 px-2.5 py-1 rounded-full font-label text-body-sm text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" id="paste-btn" title="Paste from clipboard" type="button">
+<span class="material-symbols-outlined text-[16px]">content_paste</span>
+<span>Paste</span>
+</button>
+<button class="flex items-center gap-1 px-2.5 py-1 rounded-full font-label text-body-sm text-secondary hover:text-error transition-colors" id="clear-btn" title="Clear workspace" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+<span>Clear</span>
+</button>
+</div>
+</div>
+<!-- Source Text Area -->
+<div class="flex-1 px-space-lg py-2 flex flex-col">
+<textarea class="w-full flex-1 bg-transparent resize-none border-0 outline-none p-0 font-writing text-writing text-on-surface placeholder:text-secondary/50 focus:ring-0 leading-[1.65]" id="source-textarea" placeholder="Type or enter source text here..." rows="8" spellcheck="false">Это просто Стамбул.</textarea>
+</div>
+<!-- Source Panel Footer -->
+<div class="px-space-lg py-4 bg-surface flex items-center justify-between mt-auto">
+<div class="flex items-center gap-space-md">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" id="speak-source" title="Listen source speech" type="button">
+<span class="material-symbols-outlined text-[20px]">volume_up</span>
+</button>
+<span class="font-label text-body-sm text-secondary tracking-tight" id="char-counter">19 / 5,000</span>
+<span class="hidden sm:inline-block text-secondary/60 text-body-sm font-label">• ⌘ + Enter</span>
+</div>
+<button class="flex items-center gap-2 px-space-lg py-2 rounded-xl bg-primary text-on-primary hover:bg-surface-tint font-label text-label shadow-sm transition-all duration-150 active:scale-[0.98]" id="translate-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">translate</span>
+<span>Translate</span>
+</button>
+</div>
+</div>
+<!-- 2. RIGHT PANEL: Translation Output -->
+<div class="flex flex-col rounded-xl bg-surface shadow-sm overflow-hidden min-h-[460px]">
+<!-- Output Panel Header -->
+<div class="px-space-lg pt-5 pb-3 flex items-center justify-between">
+<!-- Target Language Selector -->
+<div class="relative">
+<button class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label text-label transition-colors" id="target-lang-btn" type="button">
+<span id="target-lang-label">English</span>
+<span class="material-symbols-outlined text-[18px] text-secondary">expand_more</span>
+</button>
+<!-- Dropdown Menu -->
+<div class="hidden absolute left-0 top-full mt-1.5 w-36 py-1.5 bg-surface rounded-lg shadow-md z-30 font-label text-label" id="target-lang-menu">
+<button class="w-full text-left px-3.5 py-1.5 text-on-surface-variant hover:bg-surface-container-low" data-lang="Russian" type="button">
+              Russian
+            </button>
+<button class="w-full text-left px-3.5 py-1.5 text-primary bg-primary-container/40 flex items-center justify-between" data-lang="English" type="button">
+              English <span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="w-full text-left px-3.5 py-1.5 text-on-surface-variant hover:bg-surface-container-low" data-lang="French" type="button">
+              French
+            </button>
+</div>
+</div>
+<!-- Clean Status Indicator -->
+<div class="flex items-center gap-1.5 font-label text-body-sm text-secondary">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim" id="status-icon"></span>
+<span id="status-text">Translated</span>
+</div>
+</div>
+<!-- Output Text Area (Selectable, Read-only) -->
+<div class="flex-1 px-space-lg py-2 flex flex-col relative">
+<div class="w-full flex-1 font-writing text-writing text-on-surface selection:bg-secondary-container leading-[1.65] select-text outline-none focus:text-on-surface" id="target-output" tabindex="0">It’s just Istanbul.</div>
+<!-- Loading State Skeleton Overlay (hidden by default) -->
+<div class="hidden absolute inset-x-space-lg top-2 space-y-3 pointer-events-none" id="loading-state">
+<div class="h-5 bg-surface-container-high rounded animate-pulse w-3/4"></div>
+<div class="h-5 bg-surface-container-high rounded animate-pulse w-1/2"></div>
+</div>
+</div>
+<!-- Output Panel Footer -->
+<div class="px-space-lg py-4 bg-surface flex items-center justify-between mt-auto">
+<div class="flex items-center gap-space-md">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-on-surface hover:bg-surface-container-low transition-colors" id="speak-target" title="Listen translation" type="button">
+<span class="material-symbols-outlined text-[20px]">volume_up</span>
+</button>
+<span class="font-label text-body-sm text-secondary tracking-tight" id="target-char-counter">19 chars</span>
+</div>
+<button class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-label text-label transition-all active:scale-[0.98]" id="copy-btn" type="button">
+<span class="material-symbols-outlined text-[17px] text-secondary" id="copy-icon">content_copy</span>
+<span id="copy-text">Copy</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quiet Quick-Translation Dictionary Context Note -->
+<div class="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-xl bg-surface-container-low/70 gap-3">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-surface flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-[17px]">auto_stories</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">
+        Literary mode applies nuanced phrasing based on context and style conventions.
+      </p>
+</div>
+<div class="flex items-center gap-space-sm font-label text-body-sm text-secondary self-end sm:self-auto">
+<span>Tone:</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface text-on-surface">Literary Precision</span>
+</div>
+</div>
+</div>
+<script>
+  (function initGramikaTranslation() {
+    const sourceTextarea = document.getElementById('source-textarea');
+    const targetOutput = document.getElementById('target-output');
+    const charCounter = document.getElementById('char-counter');
+    const targetCharCounter = document.getElementById('target-char-counter');
+    const clearBtn = document.getElementById('clear-btn');
+    const copyBtn = document.getElementById('copy-btn');
+    const copyText = document.getElementById('copy-text');
+    const copyIcon = document.getElementById('copy-icon');
+    const pasteBtn = document.getElementById('paste-btn');
+    const translateBtn = document.getElementById('translate-btn');
+    const swapBtn = document.getElementById('swap-languages-btn');
+    const loadingState = document.getElementById('loading-state');
+    const statusText = document.getElementById('status-text');
+    const speakSource = document.getElementById('speak-source');
+    const speakTarget = document.getElementById('speak-target');
+
+    // Language buttons & menus
+    const sourceLangBtn = document.getElementById('source-lang-btn');
+    const sourceLangLabel = document.getElementById('source-lang-label');
+    const sourceLangMenu = document.getElementById('source-lang-menu');
+    const targetLangBtn = document.getElementById('target-lang-btn');
+    const targetLangLabel = document.getElementById('target-lang-label');
+    const targetLangMenu = document.getElementById('target-lang-menu');
+
+    // Simple dictionary for instant translation simulation
+    const phraseBook = {
+      "Это просто Стамбул.": {
+        "English": "It’s just Istanbul.",
+        "French": "C'est simplement Istanbul."
+      },
+      "It’s just Istanbul.": {
+        "Russian": "Это просто Стамбул.",
+        "French": "C'est simplement Istanbul."
+      },
+      "C'est simplement Istanbul.": {
+        "Russian": "Это просто Стамбул.",
+        "English": "It’s just Istanbul."
+      }
+    };
+
+    function updateMetrics() {
+      const srcLength = sourceTextarea.value.length;
+      charCounter.textContent = `${srcLength.toLocaleString()} / 5,000`;
+      
+      const tgtLength = targetOutput.innerText.trim().length;
+      targetCharCounter.textContent = `${tgtLength.toLocaleString()} chars`;
+    }
+
+    function triggerTranslation() {
+      const srcText = sourceTextarea.value.trim();
+      const targetLang = targetLangLabel.textContent.trim();
+
+      if (!srcText) {
+        targetOutput.innerText = "";
+        targetCharCounter.textContent = "0 chars";
+        statusText.textContent = "Idle";
+        return;
+      }
+
+      statusText.textContent = "Translating...";
+      targetOutput.classList.add('opacity-20');
+      loadingState.classList.remove('hidden');
+
+      setTimeout(() => {
+        loadingState.classList.add('hidden');
+        targetOutput.classList.remove('opacity-20');
+        statusText.textContent = "Translated";
+
+        if (phraseBook[srcText] && phraseBook[srcText][targetLang]) {
+          targetOutput.innerText = phraseBook[srcText][targetLang];
+        } else {
+          // Dynamic sensible mock translation
+          if (targetLang === "English") {
+            targetOutput.innerText = srcText.replace(/Это просто/g, "It's simply").replace(/Стамбул/g, "Istanbul");
+          } else if (targetLang === "French") {
+            targetOutput.innerText = "C'est simplement " + (srcText.includes("Стамбул") ? "Istanbul." : srcText);
+          } else {
+            targetOutput.innerText = "Это просто " + (srcText.includes("Istanbul") ? "Стамбул." : srcText);
+          }
+        }
+        updateMetrics();
+      }, 260);
+    }
+
+    // Input listening
+    sourceTextarea.addEventListener('input', () => {
+      updateMetrics();
+      if (!sourceTextarea.value.trim()) {
+        targetOutput.innerText = "";
+        targetCharCounter.textContent = "0 chars";
+        statusText.textContent = "Idle";
+      }
+    });
+
+    // Keyboard shortcut (⌘+Enter / Ctrl+Enter)
+    sourceTextarea.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        triggerTranslation();
+      }
+    });
+
+    translateBtn.addEventListener('click', triggerTranslation);
+
+    // Clear
+    clearBtn.addEventListener('click', () => {
+      sourceTextarea.value = '';
+      targetOutput.innerText = '';
+      sourceTextarea.focus();
+      updateMetrics();
+      statusText.textContent = "Idle";
+    });
+
+    // Paste
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          sourceTextarea.value = text;
+          updateMetrics();
+          triggerTranslation();
+        }
+      } catch (err) {
+        sourceTextarea.focus();
+      }
+    });
+
+    // Copy Output
+    copyBtn.addEventListener('click', async () => {
+      const text = targetOutput.innerText;
+      if (!text) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        copyText.textContent = "Copied";
+        copyIcon.textContent = "done";
+        setTimeout(() => {
+          copyText.textContent = "Copy";
+          copyIcon.textContent = "content_copy";
+        }, 1800);
+      } catch (e) {
+        // Fallback selection
+        const range = document.createRange();
+        range.selectNodeContents(targetOutput);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    });
+
+    // Swap Languages
+    swapBtn.addEventListener('click', () => {
+      const prevSource = sourceLangLabel.textContent;
+      const prevTarget = targetLangLabel.textContent;
+      sourceLangLabel.textContent = prevTarget;
+      targetLangLabel.textContent = prevSource;
+
+      const currentSrcText = sourceTextarea.value;
+      const currentTargetText = targetOutput.innerText;
+
+      if (currentTargetText && currentTargetText !== "") {
+        sourceTextarea.value = currentTargetText;
+        targetOutput.innerText = currentSrcText;
+      }
+      updateMetrics();
+    });
+
+    // Speech synthesis helper
+    function speak(text, lang) {
+      if ('speechSynthesis' in window && text) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.95;
+        if (lang === 'Russian') utterance.lang = 'ru-RU';
+        else if (lang === 'French') utterance.lang = 'fr-FR';
+        else utterance.lang = 'en-US';
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    speakSource.addEventListener('click', () => {
+      speak(sourceTextarea.value, sourceLangLabel.textContent);
+    });
+
+    speakTarget.addEventListener('click', () => {
+      speak(targetOutput.innerText, targetLangLabel.textContent);
+    });
+
+    // Dropdown toggles
+    sourceLangBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sourceLangMenu.classList.toggle('hidden');
+      targetLangMenu.classList.add('hidden');
+    });
+
+    targetLangBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      targetLangMenu.classList.toggle('hidden');
+      sourceLangMenu.classList.add('hidden');
+    });
+
+    // Language dropdown item clicks
+    sourceLangMenu.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        sourceLangLabel.textContent = btn.dataset.lang;
+        sourceLangMenu.classList.add('hidden');
+        triggerTranslation();
+      });
+    });
+
+    targetLangMenu.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        targetLangLabel.textContent = btn.dataset.lang;
+        targetLangMenu.classList.add('hidden');
+        triggerTranslation();
+      });
+    });
+
+    document.addEventListener('click', () => {
+      sourceLangMenu.classList.add('hidden');
+      targetLangMenu.classList.add('hidden');
+    });
+
+    updateMetrics();
+  })();
+</script></div></main></body></html>

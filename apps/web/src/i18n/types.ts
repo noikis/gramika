@@ -11,6 +11,9 @@ export type LocaleCode = `${Locale}`
 export type InterfaceCatalog = {
   sortBy: string
   dictionary: string
+  dictionaryLookup: string
+  dictionaryWord: string
+  dictionaryWordInvalid: string
   dictionaryPossibleForms: string
   dictionaryForms: string
   dictionaryForm: string
@@ -144,7 +147,9 @@ export type InterfaceCatalog = {
   russian: string
   translate: string
   translationTarget: string
-  translationSource: string
+  translationFrom: string
+  translationTo: string
+  translationSwap: string
   install: string
   notNow: string
   themeSystem: string

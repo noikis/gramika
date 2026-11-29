@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useState } from 'react'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { CorrectionPage } from '../../src/pages/CorrectionPage'
@@ -7,6 +8,8 @@ import { useWritingSession } from '../../src/hooks/use-writing-session'
 import { useServiceConfig } from '../../src/hooks/use-service-config'
 import { useTranslation } from '../../src/hooks/use-translation'
 import { useDictionary } from '../../src/hooks/use-dictionary'
+import { useLanguageTools } from '../../src/hooks/use-language-tools'
+import { TranslationPage } from '../../src/pages/TranslationPage'
 import { LocaleProvider } from '../../src/i18n/use-locale'
 import { correctionResult } from '../unit/fixtures'
 import type { CorrectionWorkspaceState } from '../../src/lib/workspace-storage'
@@ -49,16 +52,25 @@ function Harness({ initial }: { initial?: CorrectionWorkspaceState }) {
     initial,
   )
   const translation = useTranslation(null, 'en')
-  const dictionary = useDictionary(() => translation.tools.open('dictionary'))
+  const tools = useLanguageTools()
+  const dictionary = useDictionary(tools.open)
+  const [showTranslation, setShowTranslation] = useState(false)
+  if (showTranslation) return <TranslationPage translation={translation} />
   return (
     <CorrectionPage
       draft={draft}
       correction={{
         ...session,
         selectLanguage: () => null,
-        translation,
+        translation: {
+          pending: translation.pending,
+          translate(...input) {
+            translation.translate(...input)
+            setShowTranslation(true)
+          },
+        },
         dictionary,
-        tools: translation.tools,
+        tools,
       }}
       onNew={() => {
         session.reset()
@@ -115,6 +127,66 @@ it('browses and copies variants across modes, keeping their individual text view
   expect(screen.getByRole('button', { name: 'Generate again' })).toBeInstanceOf(HTMLButtonElement)
 })
 
+function mockMobileLayout() {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({
+      matches: query === '(max-width: 720px)',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
+  )
+}
+
+it('keeps the mobile original open while navigating between versions', () => {
+  mockMobileLayout()
+  start([strict, rewrite])
+  const original = screen.getByRole('button', { name: 'Original' })
+  expect(original.getAttribute('aria-expanded')).toBe('false')
+  fireEvent.click(original)
+  fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
+  expect(original.getAttribute('aria-expanded')).toBe('true')
+  expect(screen.getByRole('textbox', { name: 'Original' })).toBeTruthy()
+})
+
+it('shows mobile selection actions between the passage and Copy', async () => {
+  mockMobileLayout()
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  start()
+  fireEvent.click(screen.getByLabelText('Text'))
+  const input = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Result' })
+  const copy = screen.getByRole('button', { name: 'Copy' })
+  const showActions = () => {
+    input.setSelectionRange(0, 6)
+    fireEvent.pointerUp(input)
+    return screen.getByRole('group', { name: 'Привет' })
+  }
+  const actions = showActions()
+  expect(actions.classList.contains('inline-selection-actions')).toBe(true)
+  expect(actions.previousElementSibling?.contains(input)).toBe(true)
+  expect(actions.nextElementSibling).toBe(copy)
+  expect(within(actions).getByRole('button', { name: 'Dictionary' })).toBeTruthy()
+  expect(within(actions).getByRole('button', { name: 'Translate' })).toBeTruthy()
+
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(screen.queryByRole('group', { name: 'Привет' })).toBeNull()
+  showActions()
+  fireEvent.pointerDown(copy)
+  expect(screen.getByRole('group', { name: 'Привет' })).toBeTruthy()
+  fireEvent.click(copy)
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith(strict.correctedText))
+  expect(screen.queryByRole('group', { name: 'Привет' })).toBeNull()
+})
+
 it('requests Rewrite through More variant and retains the existing result while pending', async () => {
   let finish!: (response: Response) => void
   const fetch = start(
@@ -125,6 +197,7 @@ it('requests Rewrite through More variant and retains the existing result while 
       }),
   )
   await waitFor(() => expect(screen.getByRole('button', { name: 'Correct' }).disabled).toBe(false))
+  fireEvent.click(screen.getByText('Another version', { selector: 'summary' }))
   fireEvent.click(screen.getByRole('button', { name: /Rewrite.*Suggest/ }))
   expect(document.querySelector('.desktop-flow-result')?.textContent).toContain(
     strict.correctedText,
@@ -160,7 +233,7 @@ it('opens word actions without explanation requests and generates only after Exp
   expect(fetch.mock.calls.filter(([url]) => url === '/api/explanations')).toHaveLength(1)
 })
 
-it('shows corrections inline and keeps the readable result after a variant failure', async () => {
+it('discloses corrections and keeps the readable result after a variant failure', async () => {
   start([strict], async () =>
     Response.json(
       {
@@ -172,9 +245,13 @@ it('shows corrections inline and keeps the readable result after a variant failu
     ),
   )
   await waitFor(() => expect(screen.getByRole('button', { name: 'Correct' }).disabled).toBe(false))
-  expect(screen.queryByRole('button', { name: /Corrections \(1\)/ })).toBeNull()
-  expect(screen.queryByRole('button', { name: 'Another version' })).toBeNull()
+  const corrections = screen.getByText('Corrections (1)', { selector: 'summary' })
+  const versions = screen.getByText('Another version', { selector: 'summary' })
+  expect(corrections.closest('details')?.open).toBe(false)
+  expect(versions.closest('details')?.open).toBe(false)
+  fireEvent.click(corrections)
   expect(document.querySelector('.desktop-corrections-list')?.textContent).toContain('Explain')
+  fireEvent.click(versions)
   fireEvent.click(screen.getByRole('button', { name: /Strict.*Fix/ }))
   await screen.findByRole('alert')
   expect(document.querySelector('.desktop-flow-result')?.textContent).toContain(
@@ -229,6 +306,43 @@ it('opens original word actions without a request and preserves the selected tra
   ).toMatchObject({ text: 'Привет', scope: 'original' })
 })
 
+it('keeps selection actions inside the visible viewport when it pans', () => {
+  const viewport = Object.assign(document.createDocumentFragment(), {
+    offsetLeft: 100,
+    offsetTop: 80,
+    width: 220,
+    height: 260,
+  })
+  vi.stubGlobal('visualViewport', viewport)
+  const bounds = vi
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('mobile-context-popover')
+        ? new DOMRect(0, 0, Math.min(174, Number.parseFloat(this.style.maxWidth)), 70)
+        : new DOMRect()
+    })
+  try {
+    start()
+    const input = screen.getByRole('textbox', { name: 'Original' }) as HTMLTextAreaElement
+    input.setSelectionRange(0, 6)
+    fireEvent.mouseUp(input, { clientX: 120, clientY: 318 })
+
+    const popover = screen.getByRole('group', { name: 'Привет' })
+    expect(popover.style.left).toBe('112px')
+    expect(popover.style.top).toBe('236px')
+    expect(within(popover).getByRole('button', { name: 'Dictionary' })).toBeTruthy()
+
+    viewport.offsetLeft = 150
+    viewport.width = 180
+    fireEvent.scroll(viewport)
+    expect(popover.style.left).toBe('162px')
+    expect(popover.style.maxWidth).toBe('156px')
+  } finally {
+    bounds.mockRestore()
+    vi.unstubAllGlobals()
+  }
+})
+
 it.each(['text', 'changes'] as const)(
   'offers translation for a phrase in %s mode without opening a panel until chosen',
   async (view) => {
@@ -259,14 +373,7 @@ it.each(['text', 'changes'] as const)(
     await waitFor(() =>
       expect(fetch.mock.calls.some(([url]) => url === '/api/translations')).toBe(true),
     )
-    expect(document.querySelector('.desktop-correction-sidebar')?.getAttribute('aria-label')).toBe(
-      'Translation',
-    )
-    expect(
-      document.querySelector('.desktop-correction-sidebar .desktop-variant-choices'),
-    ).toBeNull()
-    expect(
-      document.querySelector('.desktop-correction-sidebar .desktop-corrections-list'),
-    ).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Translation', level: 1 })).toBeTruthy()
+    expect(document.querySelector('.desktop-correction-sidebar')).toBeNull()
   },
 )

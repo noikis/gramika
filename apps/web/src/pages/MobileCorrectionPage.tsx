@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeGroup } from '@gramota/text-diff'
 import { diffText } from '../lib/text-diff'
 import { modelName } from '../lib/history-format'
@@ -11,13 +11,15 @@ import { VariantModelActions } from '../components/correction/VariantModelAction
 import { MobileResult } from '../components/correction/MobileResult'
 import { CorrectionSheet, type CorrectionSheetPage } from '../components/correction/CorrectionSheet'
 import { Icon } from '../components/ui/icon'
-import { LanguageToolsSidebar } from '../components/translation/LanguageToolsSidebar'
+import { MobileDictionarySheet } from '../components/dictionary/MobileDictionarySheet'
 
 export function MobileCorrectionPage({ draft, correction, onNew, isBusy }: WorkspaceProps) {
   const { t, message } = useLocale()
   const [sheet, setSheet] = useState<CorrectionSheetPage>(null)
   const [selectedGroup, setSelectedGroup] = useState<ChangeGroup | null>(null)
   const [fromCorrections, setFromCorrections] = useState(false)
+  const [expandedRevision, setExpandedRevision] = useState<number | null>(null)
+  const resultHeading = useRef<HTMLHeadingElement>(null)
   const result =
     !correction.draftChanged && correction.visibleVariant?.language === correction.language
       ? correction.visibleVariant
@@ -31,6 +33,17 @@ export function MobileCorrectionPage({ draft, correction, onNew, isBusy }: Works
   )
   const groups = diff?.groups ?? []
   const modeName = result?.mode === 'strict' ? t('strictMode') : t('rewriteMode')
+  const isReviewing = Boolean(result)
+  const wasReviewing = useRef(isReviewing)
+  const originalExpanded = expandedRevision === draft.revision
+
+  useEffect(() => {
+    if (isReviewing && !wasReviewing.current) {
+      resultHeading.current?.focus({ preventScroll: true })
+      resultHeading.current?.scrollIntoView?.({ block: 'nearest' })
+    }
+    wasReviewing.current = isReviewing
+  }, [isReviewing])
 
   function openExplain(group: ChangeGroup, isFromCorrections = false) {
     setSelectedGroup(group)
@@ -49,170 +62,180 @@ export function MobileCorrectionPage({ draft, correction, onNew, isBusy }: Works
     void correction.requestVariant(mode)
   }
 
+  const languageControl = (
+    <CorrectionLanguageSelect
+      language={correction.language}
+      pending={correction.pending}
+      onChange={(value) => {
+        closeSheet()
+        correction.selectLanguage(value)
+      }}
+    />
+  )
+
   return (
     <div className="mobile-correction-workspace">
-      <div className="mobile-page-heading">
-        <h1>
-          <span className="mobile-status-dot" aria-hidden="true" />
-          {result ? t('checkCompleted') : t('checkText')}
-        </h1>
-        {result && <p>{message('correctionsNumber', { count: groups.length })}</p>}
-      </div>
-      <OriginalEditor draft={draft} correction={correction} onNew={onNew} isBusy={isBusy} mobile />
-      <section className="mobile-result-section" aria-label={t('result')}>
-        <div className="mobile-result-card">
-          <div className="mobile-result-toolbar">
-            <h2>{t('result')}</h2>
-            <CorrectionLanguageSelect
-              language={correction.language}
-              pending={correction.pending}
-              onChange={(value) => {
-                closeSheet()
-                correction.selectLanguage(value)
-              }}
-            />
-          </div>
-          {result && activeEntry && (
-            <>
-              <div className={`mobile-variant-header${variants.length > 1 ? ' has-variants' : ''}`}>
-                {variants.length > 1 && (
-                  <button
-                    type="button"
-                    disabled={activeIndex <= 0}
-                    onClick={() =>
-                      correction.selectVariant(variants[activeIndex - 1].result.requestId)
-                    }
-                    aria-label={t('previous')}
-                  >
-                    <Icon name="chevronLeft" />
-                  </button>
-                )}
-                <span className="mobile-variant-divider" aria-hidden="true" />
-                <p>
-                  {message(variants.length > 1 ? 'variantCounter' : 'resultCounter', {
-                    current: activeIndex + 1,
-                    total: variants.length,
-                  })}{' '}
-                  · {modeName} · {modelName(result.modelId)}
-                </p>
-                <span className="mobile-variant-divider" aria-hidden="true" />
-                {variants.length > 1 && (
-                  <button
-                    type="button"
-                    disabled={activeIndex >= variants.length - 1}
-                    onClick={() =>
-                      correction.selectVariant(variants[activeIndex + 1].result.requestId)
-                    }
-                    aria-label={t('next')}
-                  >
-                    <Icon name="chevronRight" />
-                  </button>
-                )}
-              </div>
-              <MobileResult
-                key={result.requestId}
-                result={result}
-                view={activeEntry.view}
-                onViewChange={(view) => correction.setResultView(result.requestId, view)}
-                correction={correction}
-                onExplain={(group) => openExplain(group)}
-              />
-            </>
-          )}
-        </div>
-        {!result && (
-          <div className="mobile-mode-actions">
-            <ModeControl correction={correction} mobile />
-            {correction.error && (
-              <p role="alert" className="mobile-error-banner">
-                <Icon name="error" /> {correction.error}
-              </p>
-            )}
-            <Button
-              type="button"
-              className="mobile-check-button"
-              disabled={!correction.canCorrect}
-              onClick={correction.correct}
-              aria-describedby="correction-status"
-            >
-              {correction.pending ? (
-                <span className="mobile-button-spinner" aria-hidden="true" />
-              ) : (
-                <Icon name={correction.error ? 'reset' : 'check'} />
-              )}
-              {correction.pending
-                ? t('checkingText')
-                : correction.error
-                  ? t('retry')
-                  : t('correct')}
-            </Button>
-            <p id="correction-status" className="clipboard-feedback" role="status">
-              {correction.availability}
-            </p>
-          </div>
-        )}
-        {result && activeEntry && (
+      <h1 className="sr-only">{t('checkText')}</h1>
+      <div className="mobile-original-controls">
+        {isReviewing ? (
+          <Button
+            type="button"
+            variant="secondary"
+            className="mobile-original-trigger"
+            aria-expanded={originalExpanded}
+            aria-controls="mobile-original-panel"
+            onClick={() => setExpandedRevision(originalExpanded ? null : draft.revision)}
+          >
+            <Icon name="correction" />
+            {t('original')}
+            <span className="mobile-review-count" aria-hidden="true">
+              {Array.from(draft.text).length}
+            </span>
+            <Icon name="chevronDown" />
+          </Button>
+        ) : (
           <>
-            {groups.length > 0 ? (
+            {languageControl}
+            <ModeControl correction={correction} mobile />
+          </>
+        )}
+      </div>
+      <div id="mobile-original-panel" hidden={isReviewing && !originalExpanded}>
+        <OriginalEditor
+          draft={draft}
+          correction={correction}
+          onNew={onNew}
+          isBusy={isBusy}
+          mobile
+          collapsed={isReviewing && !originalExpanded}
+          footerAction={
+            !isReviewing && (
+              <div className="mobile-mode-actions">
+                {correction.error && (
+                  <p role="alert" className="mobile-error-banner">
+                    <Icon name="error" /> {correction.error}
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  className="mobile-check-button"
+                  disabled={!correction.canCorrect}
+                  onClick={correction.correct}
+                  aria-describedby="correction-status"
+                >
+                  {correction.pending ? (
+                    <span className="mobile-button-spinner" aria-hidden="true" />
+                  ) : (
+                    <Icon name={correction.error ? 'reset' : 'check'} />
+                  )}
+                  {correction.pending
+                    ? t('checkingText')
+                    : correction.error
+                      ? t('retry')
+                      : t('correct')}
+                </Button>
+                <p id="correction-status" className="clipboard-feedback" role="status">
+                  {correction.availability}
+                </p>
+              </div>
+            )
+          }
+        />
+      </div>
+      {result && activeEntry && (
+        <section className="mobile-result-section" aria-labelledby="mobile-result-title">
+          <div className={`mobile-variant-header${variants.length > 1 ? ' has-variants' : ''}`}>
+            {variants.length > 1 && (
               <button
                 type="button"
-                className="mobile-corrections-trigger"
-                onClick={() => setSheet('corrections')}
+                disabled={activeIndex <= 0}
+                onClick={() => correction.selectVariant(variants[activeIndex - 1].result.requestId)}
+                aria-label={t('previous')}
               >
-                <span>
-                  {t('correctionsList')} ({groups.length})
-                </span>
-                <Icon name="chevronDown" />
+                <Icon name="chevronLeft" />
               </button>
+            )}
+            <p>
+              {variants.length > 1 &&
+                `${message('variantCounter', {
+                  current: activeIndex + 1,
+                  total: variants.length,
+                })} · `}
+              {modeName} · {modelName(result.modelId)}
+            </p>
+            {variants.length > 1 && (
+              <button
+                type="button"
+                disabled={activeIndex >= variants.length - 1}
+                onClick={() => correction.selectVariant(variants[activeIndex + 1].result.requestId)}
+                aria-label={t('next')}
+              >
+                <Icon name="chevronRight" />
+              </button>
+            )}
+            {languageControl}
+          </div>
+          <div className="mobile-result-card">
+            <MobileResult
+              key={result.requestId}
+              result={result}
+              view={activeEntry.view}
+              onViewChange={(view) => correction.setResultView(result.requestId, view)}
+              correction={correction}
+              onExplain={(group) => openExplain(group)}
+              heading={
+                <h2 id="mobile-result-title" tabIndex={-1} ref={resultHeading}>
+                  <Icon name="check" /> {t('result')}
+                </h2>
+              }
+              primaryAction={
+                <Button
+                  type="button"
+                  className="mobile-copy-button"
+                  onClick={correction.copy}
+                  disabled={correction.copying}
+                >
+                  <Icon name="copy" />
+                  {correction.copying ? t('copying') : t('copy')}
+                </Button>
+              }
+            />
+          </div>
+          <div className="mobile-result-actions">
+            {groups.length > 0 ? (
+              <Button type="button" variant="secondary" onClick={() => setSheet('corrections')}>
+                <Icon name="check" />
+                {t('correctionsList')} ({groups.length})
+                <Icon name="chevronDown" />
+              </Button>
             ) : (
               <p className="mobile-no-changes">{t('noChanges')}</p>
             )}
-            <div className="mobile-result-actions">
-              <button
-                type="button"
-                className="mobile-copy-button"
-                onClick={correction.copy}
-                disabled={correction.copying}
-              >
-                <Icon name="copy" />
-                {correction.copying ? t('copying') : t('copy')}
-              </button>
-              <button
-                type="button"
-                className="mobile-more-variant-button"
-                disabled={correction.pending}
-                onClick={() => setSheet('variant')}
-              >
-                <Icon name="plus" />
-                {t('moreVariant')}
-              </button>
-            </div>
-            {correction.pending && (
-              <p className="mobile-variant-pending" role="status">
-                {t('correcting')}
-              </p>
-            )}
-          </>
-        )}
-      </section>
+            <Button
+              type="button"
+              variant="secondary"
+              className="mobile-more-variant-button"
+              disabled={correction.pending}
+              onClick={() => setSheet('variant')}
+            >
+              <Icon name="plus" /> {t('moreVariant')} <Icon name="chevronDown" />
+            </Button>
+          </div>
+          {correction.pending && (
+            <p className="mobile-variant-pending" role="status">
+              {t('correcting')}
+            </p>
+          )}
+        </section>
+      )}
       {result && correction.variantError && (
         <div className="mobile-correction-error" role="alert">
           <Icon name="error" /> {correction.variantError}
         </div>
       )}
-      <LanguageToolsSidebar
-        translation={correction.translation}
-        dictionary={correction.dictionary}
-        dictionaryAvailable={correction.language === 'ru'}
-        tools={correction.tools}
-        onTranslationOpen={() =>
-          correction.translation.open(
-            'original',
-            draft.text,
-            correction.language === 'en' ? 'en' : undefined,
-          )
-        }
-      />
+      {correction.language === 'ru' && (
+        <MobileDictionarySheet dictionary={correction.dictionary} tools={correction.tools} />
+      )}
       <CorrectionSheet
         page={sheet}
         onClose={closeSheet}

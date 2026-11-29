@@ -1,4 +1,3 @@
-import { useLanguageTools } from './use-language-tools'
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -46,12 +45,14 @@ function errorMessageKey(
 
 export function useTranslation(initial: SavedTranslation | null, locale: string) {
   const { message } = useLocale()
-  const [target, setTargetState] = useState<TranslationTarget>(() => loadTarget(locale))
   const [source, setSourceState] = useState<TranslationSource>(
     () => initial?.source ?? DEFAULT_TRANSLATION_SOURCE,
   )
+  const [target, setTargetState] = useState<TranslationTarget>(() => {
+    const preferred = initial?.target ?? loadTarget(locale)
+    return preferred === source ? (source === 'ru' ? 'en' : 'ru') : preferred
+  })
   const [saved, setSaved] = useState<SavedTranslation | null>(initial)
-  const tools = useLanguageTools(Boolean(initial))
   const [request, setRequest] = useState<{
     scope: TranslationScope
     text: string
@@ -81,7 +82,7 @@ export function useTranslation(initial: SavedTranslation | null, locale: string)
   })
 
   function swapLanguages(nextSource: TranslationSource, nextTarget: TranslationTarget) {
-    const hasResult = Boolean(saved?.translatedText.trim())
+    const result = query.data?.text ?? saved?.translatedText ?? ''
     setSourceState(nextSource)
     setTargetState(nextTarget)
     setRequest(null)
@@ -90,8 +91,8 @@ export function useTranslation(initial: SavedTranslation | null, locale: string)
         ...saved,
         source: nextSource,
         target: nextTarget,
-        sourceText: hasResult ? saved.translatedText : saved.sourceText,
-        translatedText: hasResult ? saved.sourceText : '',
+        sourceText: result.trim() ? result : saved.sourceText,
+        translatedText: result.trim() ? saved.sourceText : '',
       })
     }
     try {
@@ -125,24 +126,21 @@ export function useTranslation(initial: SavedTranslation | null, locale: string)
     setTargetState(defaultTarget(locale))
   }
 
-  function clear(resetSource?: TranslationSource) {
-    if (resetSource) {
-      setSourceState(resetSource)
-      const preferredTarget = loadTarget(locale)
-      setTargetState(preferredTarget === resetSource ? 'en' : preferredTarget)
-    }
+  function clear() {
+    setSourceState(DEFAULT_TRANSLATION_SOURCE)
     setRequest(null)
     setSaved(null)
-    if (tools.activeTab === 'translation') tools.close()
-  }
-
-  function close() {
-    tools.close()
   }
 
   function updateSourceText(text: string) {
     setRequest(null)
-    if (saved) setSaved({ ...saved, sourceText: text, translatedText: '' })
+    setSaved({
+      scope: saved?.scope ?? 'original',
+      sourceText: text,
+      source,
+      target,
+      translatedText: '',
+    })
   }
 
   function setSource(value: TranslationSource) {
@@ -167,7 +165,16 @@ export function useTranslation(initial: SavedTranslation | null, locale: string)
     const to = sourceLanguage === target ? (from === 'ru' ? 'en' : 'ru') : target
     setSourceState(from)
     setTargetState(to)
-    tools.open('translation')
+    if (
+      query.isError &&
+      request?.scope === scope &&
+      request.text === text &&
+      request.source === from &&
+      request.target === to
+    ) {
+      void query.refetch()
+      return
+    }
     setSaved({ scope, sourceText: text, source: from, target: to, translatedText: '' })
     setRequest({ scope, text, source: from, target: to })
   }
@@ -176,10 +183,7 @@ export function useTranslation(initial: SavedTranslation | null, locale: string)
     const text = sourceText.trim()
     const from = sourceLanguage ?? source
     const to = sourceLanguage === target ? (from === 'ru' ? 'en' : 'ru') : target
-    if (saved && saved.scope === scope && saved.sourceText === text && saved.source === from) {
-      tools.open('translation')
-      return
-    }
+    if (saved && saved.scope === scope && saved.sourceText === text && saved.source === from) return
     setRequest(null)
     setSourceState(from)
     setTargetState(to)
@@ -190,7 +194,6 @@ export function useTranslation(initial: SavedTranslation | null, locale: string)
       target: to,
       translatedText: '',
     })
-    tools.open('translation')
   }
 
   const activeSaved = useMemo(
@@ -211,15 +214,10 @@ export function useTranslation(initial: SavedTranslation | null, locale: string)
     updateSourceText,
     resetTarget,
     saved: activeSaved,
-    tools,
-    isOpen: tools.isOpen && tools.activeTab === 'translation',
-    isClosing: tools.isClosing && tools.activeTab === 'translation',
     pending: query.isFetching,
     error,
     translate,
     open,
-    close,
     clear,
-    workspace: activeSaved,
   }
 }

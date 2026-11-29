@@ -28,7 +28,7 @@ const ERROR_MESSAGES = {
   [DictionaryErrorCode.enum.DICTIONARY_FAILED]: 'dictionaryFailed',
 } as const
 
-export function useDictionary(onOpen: () => void) {
+export function useDictionary(onOpen?: () => void) {
   const [state, setState] = useState<LookupState>(INITIAL)
   const controller = useRef<AbortController | null>(null)
   const identity = useRef(0)
@@ -54,7 +54,7 @@ export function useDictionary(onOpen: () => void) {
     const active = new AbortController()
     controller.current = active
     setState({ query: parsed.data, status: 'loading', data: null, error: null })
-    onOpen()
+    onOpen?.()
     try {
       const data = await requestDictionary(parsed.data, active.signal)
       if (current === identity.current) {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Toaster } from 'sonner'
 import { Button } from './components/ui/button'
 import { CorrectionPage } from './pages/CorrectionPage'
@@ -10,7 +10,7 @@ import { notify } from './lib/notifications'
 import { InstallApp } from './components/settings/InstallApp'
 import { useLocale } from './i18n/use-locale'
 import { clearExplicitLocale } from './i18n'
-import { TranslationScope, type HistoryDetail } from '@gramota/contracts'
+import type { HistoryDetail } from '@gramota/contracts'
 import './styles/app-shell.css'
 import './styles/correction.css'
 import './styles/results.css'
@@ -18,6 +18,11 @@ import './styles/correction-mobile.css'
 import { LoginScreen } from './components/auth/LoginScreen'
 import { authClient } from './auth-client'
 import { useAppRoute } from './routing/use-app-route'
+import { useTranslation } from './hooks/use-translation'
+import type { TranslationActionState } from './components/translation/TranslationAction'
+import { TranslationPage } from './pages/TranslationPage'
+import { DictionaryPage } from './pages/DictionaryPage'
+import './styles/language-pages.css'
 
 function App() {
   const session = authClient.useSession()
@@ -33,35 +38,25 @@ function AuthenticatedApp({ userId }: { userId: string }) {
     useWorkspacePersistence(userId)
   const { route, navigate } = useAppRoute()
   const [historyWrites, setHistoryWrites] = useState(0)
-  const openedTranslationText = useRef<{ text: string; language: string } | null>(null)
+  const translation = useTranslation(null, locale)
+  const translationAction: TranslationActionState = {
+    pending: translation.pending,
+    translate(scope, text, selected, sourceLanguage) {
+      correction.tools.close()
+      navigate('translation')
+      translation.translate(scope, text, selected, sourceLanguage ?? correction.language)
+    },
+  }
   const isBusy =
     correction.pending ||
     correction.copying ||
-    correction.translation.pending ||
+    translation.pending ||
     draft.pending ||
     historyWrites > 0
 
   useEffect(() => {
     if (window.location.pathname === '/') navigate('correction', true)
   }, [navigate])
-
-  useEffect(() => {
-    if (route !== 'translation') {
-      openedTranslationText.current = null
-      return
-    }
-    if (
-      openedTranslationText.current?.text === draft.text &&
-      openedTranslationText.current.language === correction.language
-    )
-      return
-    openedTranslationText.current = { text: draft.text, language: correction.language }
-    correction.translation.open(
-      TranslationScope.enum.original,
-      draft.text,
-      correction.language === 'en' ? 'en' : undefined,
-    )
-  }, [correction.language, correction.translation, draft.text, route])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -79,7 +74,6 @@ function AuthenticatedApp({ userId }: { userId: string }) {
 
   function newCorrection() {
     if (isBusy || !correction.reset()) return
-    correction.translation.clear()
     correction.dictionary.clear()
     correction.tools.close()
     draft.edit('')
@@ -101,12 +95,15 @@ function AuthenticatedApp({ userId }: { userId: string }) {
   }
 
   function showTranslation() {
+    if (route === 'translation') return
+    correction.tools.close()
+    if (!translation.saved) translation.open('original', draft.text, correction.language)
     navigate('translation')
-    correction.translation.open(
-      TranslationScope.enum.original,
-      draft.text,
-      correction.language === 'en' ? 'en' : undefined,
-    )
+  }
+
+  function showDictionary() {
+    correction.tools.close()
+    navigate('dictionary')
   }
 
   function openHistory(detail: HistoryDetail) {
@@ -118,7 +115,8 @@ function AuthenticatedApp({ userId }: { userId: string }) {
     if (isBusy) return
     if (!clearStoredWorkspace()) return
     navigate('correction')
-    correction.translation.resetTarget()
+    translation.clear()
+    translation.resetTarget()
     setTheme('system')
     clearExplicitLocale()
     resetLocale()
@@ -126,7 +124,7 @@ function AuthenticatedApp({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="shell">
+    <div className={route === 'history' ? 'shell' : 'shell writing-shell'}>
       <header className="app-header">
         <span className="brand" role="img" aria-label="Грамика" lang="ru">
           <img className="brand-mark" src="/gramika-brand.png" width="48" height="48" alt="" />
@@ -134,11 +132,15 @@ function AuthenticatedApp({ userId }: { userId: string }) {
             рамика
           </span>
         </span>
-        <nav aria-label={[t('correction'), t('translation'), t('history')].join(' / ')}>
+        <nav
+          aria-label={[t('correction'), t('translation'), t('dictionary'), t('history')].join(
+            ' / ',
+          )}
+        >
           <Button
             type="button"
             variant="ghost"
-            aria-current={route === 'correction' && !correction.tools.isOpen ? 'page' : undefined}
+            aria-current={route === 'correction' ? 'page' : undefined}
             onClick={showCorrection}
           >
             <Icon name="correction" /> {t('correction')}
@@ -150,6 +152,14 @@ function AuthenticatedApp({ userId }: { userId: string }) {
             onClick={showTranslation}
           >
             <Icon name="translate" /> {t('translation')}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            aria-current={route === 'dictionary' ? 'page' : undefined}
+            onClick={showDictionary}
+          >
+            <Icon name="book" /> {t('dictionary')}
           </Button>
           <Button
             type="button"
@@ -170,15 +180,15 @@ function AuthenticatedApp({ userId }: { userId: string }) {
               isBusy={isBusy}
               locale={locale}
               onLocaleChange={setLocale}
-              translationTarget={correction.translation.target}
-              onTranslationTargetChange={correction.translation.setTarget}
+              translationTarget={translation.target}
+              onTranslationTargetChange={translation.setTarget}
               onSignOut={() => void authClient.signOut()}
             />
           </div>
         </div>
       </header>
       <main>
-        {correction.interrupted && (
+        {route === 'correction' && correction.interrupted && (
           <aside className="local-data-controls" aria-label={t('correction')}>
             <p>{t('interruptedNotice')}</p>
             <Button
@@ -202,10 +212,14 @@ function AuthenticatedApp({ userId }: { userId: string }) {
               setHistoryWrites((count) => count + (isCopying ? 1 : -1))
             }
           />
+        ) : route === 'translation' ? (
+          <TranslationPage translation={translation} />
+        ) : route === 'dictionary' ? (
+          <DictionaryPage />
         ) : (
           <CorrectionPage
             draft={draft}
-            correction={correction}
+            correction={{ ...correction, translation: translationAction }}
             onNew={newCorrection}
             isBusy={isBusy}
           />
@@ -224,11 +238,20 @@ function AuthenticatedApp({ userId }: { userId: string }) {
         <Button
           type="button"
           variant="ghost"
-          aria-current={route === 'correction' && !correction.tools.isOpen ? 'page' : undefined}
+          aria-current={route === 'correction' ? 'page' : undefined}
           onClick={showCorrection}
         >
           <Icon name="correction" />
           <span>{t('correction')}</span>
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          aria-current={route === 'dictionary' ? 'page' : undefined}
+          onClick={showDictionary}
+        >
+          <Icon name="book" />
+          <span>{t('dictionary')}</span>
         </Button>
         <Button
           type="button"

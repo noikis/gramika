@@ -7,20 +7,27 @@ import { DictionaryWordForm } from './DictionaryWordForm'
 import { DictionaryExampleText } from './DictionaryExampleText'
 import { DictionaryEntryDetails } from './DictionaryEntryDetails'
 import { DictionaryPronunciationButton } from './DictionaryPronunciationButton'
+import '../../styles/dictionary.css'
 
 function DictionaryEntry({
   result,
   dictionary,
+  headingLevel,
 }: {
   result: DictionaryResult
   dictionary: DictionaryState
+  headingLevel: 2 | 3
 }) {
   const { t, locale } = useLocale()
   const labelFor = dictionaryGrammarLabel
+  const Headword = headingLevel === 2 ? 'h2' : 'h3'
+  const PartHeading = headingLevel === 2 ? 'h3' : 'h4'
   return (
     <section className="dictionary-entry">
       <div className="dictionary-headword">
-        <h3 lang="ru">{result.word}</h3>
+        <Headword className="dictionary-entry-word" lang="ru">
+          {result.word}
+        </Headword>
         <DictionaryPronunciationButton word={result.word} dictionary={dictionary} />
       </div>
       <DictionaryWordForm
@@ -35,7 +42,9 @@ function DictionaryEntry({
         return (
           <div className="dictionary-definition" key={entryIndex}>
             {label && entry.pos && (
-              <h4 lang="ru">{dictionaryPartHeadingLabel(entry.pos, locale)}</h4>
+              <PartHeading className="dictionary-part-heading" lang="ru">
+                {dictionaryPartHeadingLabel(entry.pos, locale)}
+              </PartHeading>
             )}
             <ol>
               {senses.map((sense, senseIndex) => (
@@ -107,7 +116,13 @@ function DictionaryEntry({
   )
 }
 
-export function DictionaryPanel({ dictionary }: { dictionary: DictionaryState }) {
+export function DictionaryPanel({
+  dictionary,
+  headingLevel = 3,
+}: {
+  dictionary: DictionaryState
+  headingLevel?: 2 | 3
+}) {
   const { t } = useLocale()
   const results =
     dictionary.data?.results.filter((result) =>
@@ -137,7 +152,12 @@ export function DictionaryPanel({ dictionary }: { dictionary: DictionaryState })
       )}
       {dictionary.status === 'ready' &&
         results.map((result, index) => (
-          <DictionaryEntry key={index} result={result} dictionary={dictionary} />
+          <DictionaryEntry
+            key={index}
+            result={result}
+            dictionary={dictionary}
+            headingLevel={headingLevel}
+          />
         ))}
     </div>
   )

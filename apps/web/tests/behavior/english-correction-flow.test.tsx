@@ -75,7 +75,8 @@ function renderApp(mobile = false) {
 }
 
 const selector = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Text language' })
-const editor = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Original' })
+const editor = () =>
+  screen.getByLabelText<HTMLTextAreaElement>('Original', { selector: 'textarea' })
 
 it.each([false, true])(
   'restores separate drafts, modes and results across language switches and reloads (mobile=%s)',
@@ -99,8 +100,7 @@ it.each([false, true])(
       }),
     )
     const app = renderApp(mobile)
-    const resultPanel = screen.getByRole('region', { name: 'Result' })
-    expect(within(resultPanel).getByRole('combobox', { name: 'Text language' })).toBe(selector())
+    expect(screen.queryByRole('region', { name: 'Result' })).toBeNull()
     expect(selector().value).toBe('ru')
     expect(editor().lang).toBe('ru')
     expect(screen.getByRole('button', { name: 'Speech ru-RU' })).toBeTruthy()
@@ -109,7 +109,18 @@ it.each([false, true])(
     const correct = screen.getByRole<HTMLButtonElement>('button', { name: 'Correct' })
     await waitFor(() => expect(correct.disabled).toBe(false))
     await user.click(correct)
-    await screen.findByRole('heading', { name: mobile ? 'Check completed' : /Result 1 of 1/ })
+    await screen.findByRole('region', { name: 'Result' })
+    if (mobile) {
+      const original = screen.getByRole('button', { name: 'Original' })
+      expect(original.getAttribute('aria-expanded')).toBe('false')
+      expect(editor().closest('[hidden]')).toBeTruthy()
+      await user.click(original)
+      expect(editor().closest('[hidden]')).toBeNull()
+      expect(editor().value).toBe(russian.originalText)
+      const originalEditor = screen.getByRole('region', { name: 'Original' })
+      expect(within(originalEditor).queryByRole('button', { name: 'Dictionary' })).toBeNull()
+      expect(originalEditor.querySelector('.draft-character-count')).toBeNull()
+    }
     fireEvent.change(selector(), { target: { value: 'ru' } })
     expect(document.querySelector('.result-changes')).toBeTruthy()
     await user.click(screen.getByRole('radio', { name: 'Text' }))
@@ -118,7 +129,11 @@ it.each([false, true])(
     expect(editor().lang).toBe('en')
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Strict' }).checked).toBe(true)
     expect(screen.queryByRole('button', { name: 'Speech ru-RU' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Dictionary' })).toBeNull()
+    expect(
+      within(screen.getByRole('region', { name: 'Original' })).queryByRole('button', {
+        name: 'Dictionary',
+      }),
+    ).toBeNull()
     expect(document.querySelector('.result-changes')).toBeNull()
     expect(calls).toHaveLength(1)
     fireEvent.change(editor(), { target: { value: original } })
@@ -260,6 +275,7 @@ it('restores English history into the editor and keeps its language for opinion,
   expect(selector().value).toBe('en')
   expect(document.querySelector('.result-changes')?.getAttribute('lang')).toBe('en')
 
+  await user.click(screen.getByText('Another version', { selector: 'summary' }))
   const opinion = screen.getByRole<HTMLButtonElement>('button', { name: 'Second opinion' })
   await waitFor(() => expect(opinion.disabled).toBe(false))
   await user.click(opinion)
@@ -351,7 +367,7 @@ it('explains a selection from the English result and discards obsolete responses
   fireEvent.change(editor(), { target: { value: original } })
   await user.click(correct)
   expect(calls[1]).not.toHaveProperty('correctionId')
-  await screen.findByRole('heading', { name: /Result 1 of 1/ })
+  await screen.findByRole('region', { name: 'Result' })
   await user.click(screen.getByRole('radio', { name: 'Text' }))
   const result = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Result' })
   result.focus()
@@ -363,7 +379,7 @@ it('explains a selection from the English result and discards obsolete responses
   expect(screen.queryByRole('button', { name: 'Speech ru-RU' })).toBeNull()
 })
 
-it('keeps mobile translation available with English as its source and hides the dictionary tab', async () => {
+it('opens the dedicated translation page with English as the source on mobile', async () => {
   const translation = { scope: 'original', text: original, source: 'en', target: 'ru' }
   let translated = false
   vi.stubGlobal(
@@ -384,8 +400,33 @@ it('keeps mobile translation available with English as its source and hides the 
   fireEvent.change(editor(), { target: { value: original } })
   await user.click(screen.getByRole('button', { name: 'Translate' }))
   await waitFor(() => expect(translated).toBe(true))
-  expect(await screen.findByRole('tab', { name: 'Translation' })).toBeTruthy()
-  expect(screen.queryByRole('tab', { name: 'Dictionary' })).toBeNull()
+  expect(await screen.findByRole('heading', { name: 'Translation', level: 1 })).toBeTruthy()
+  expect(window.location.pathname).toBe('/translation')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Original' }).value).toBe(
+    original,
+  )
+  const from = screen.getByRole<HTMLSelectElement>('combobox', { name: 'From' })
+  const to = screen.getByRole<HTMLSelectElement>('combobox', { name: 'To' })
+  const submit = screen.getByRole('button', { name: 'Translate', exact: true })
+  expect(from.value).toBe('en')
+  expect(to.value).toBe('ru')
+  expect(from.compareDocumentPosition(to) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(to.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  const result = screen.getByRole('region', { name: 'Result' })
+  const translatedText = await within(result).findByText('Синтетический перевод.')
+  expect(result.contains(submit)).toBe(true)
+  expect(
+    submit.compareDocumentPosition(translatedText) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+  expect(within(result).getByRole<HTMLButtonElement>('button', { name: 'Copy' }).disabled).toBe(
+    false,
+  )
+  await user.click(screen.getByRole('button', { name: 'Swap languages' }))
+  expect(from.value).toBe('ru')
+  expect(to.value).toBe('en')
+  expect(editor().value).toBe('Синтетический перевод.')
+  expect(within(result).getByText(original)).toBeTruthy()
 })
 
 it('keeps an asynchronous paste in the language where it started', async () => {

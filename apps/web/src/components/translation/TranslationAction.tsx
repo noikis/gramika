@@ -4,6 +4,16 @@ import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
 import { useLocale } from '../../i18n/use-locale'
 
+export type TranslationActionState = {
+  pending: boolean
+  translate: (
+    scope: TranslationScope,
+    text: string,
+    selected?: string,
+    sourceLanguage?: TranslationSource,
+  ) => void
+}
+
 export function TranslationAction({
   scope,
   getText,
@@ -15,15 +25,7 @@ export function TranslationAction({
   scope: TranslationScope
   getText: () => string
   getSelection?: () => string | null
-  translation: {
-    pending: boolean
-    translate: (
-      scope: TranslationScope,
-      text: string,
-      selected?: string,
-      sourceLanguage?: TranslationSource,
-    ) => void
-  }
+  translation: TranslationActionState
   showLabel?: boolean
   sourceLanguage?: TranslationSource
 }) {

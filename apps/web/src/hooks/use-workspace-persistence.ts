@@ -15,7 +15,7 @@ import { useDraft } from './use-draft'
 import { useWritingSession } from './use-writing-session'
 import { useLocale } from '../i18n/use-locale'
 import { useDictionary } from './use-dictionary'
-import { useTranslation } from './use-translation'
+import { useLanguageTools } from './use-language-tools'
 import { useServiceConfig } from './use-service-config'
 
 function useLanguageWorkspace(
@@ -29,7 +29,7 @@ function useLanguageWorkspace(
 }
 
 export function useWorkspacePersistence(userId?: string) {
-  const { message, locale } = useLocale()
+  const { message } = useLocale()
   const [restored] = useState(() => {
     if (userId) ensureWorkspaceIdentity(userId)
     return loadWorkspace()
@@ -40,8 +40,8 @@ export function useWorkspacePersistence(userId?: string) {
   const en = useLanguageWorkspace(config, 'en', restored.workspace?.workspaces.en)
   const workspaces = { ru, en }
   const { draft, correction } = workspaces[activeLanguage]
-  const translation = useTranslation(null, locale)
-  const dictionary = useDictionary(() => translation.tools.open('dictionary'))
+  const tools = useLanguageTools()
+  const dictionary = useDictionary(tools.open)
   const [theme, setTheme] = useState<Theme>(restored.workspace?.theme ?? 'system')
   const serialized = JSON.stringify({
     version: WORKSPACE_VERSION,
@@ -74,10 +74,9 @@ export function useWorkspacePersistence(userId?: string) {
       notify(message('workspaceRestored'), true)
   }, [message, restored])
 
-  function clearLanguageTools(nextLanguage: CorrectionLanguage) {
-    translation.clear(nextLanguage === 'ru' && activeLanguage === 'en' ? 'ru' : undefined)
+  function clearLanguageTools() {
     dictionary.clear()
-    translation.tools.close()
+    tools.close()
   }
 
   function clearStoredWorkspace() {
@@ -91,7 +90,7 @@ export function useWorkspacePersistence(userId?: string) {
       correction.reset(true)
       draft.edit('')
     }
-    clearLanguageTools('ru')
+    clearLanguageTools()
     setActiveLanguage('ru')
     return true
   }
@@ -99,7 +98,7 @@ export function useWorkspacePersistence(userId?: string) {
   function selectLanguage(value: string) {
     const next = CorrectionLanguage.safeParse(value)
     if (!next.success || next.data === activeLanguage || correction.isSending()) return null
-    clearLanguageTools(next.data)
+    clearLanguageTools()
     setActiveLanguage(next.data)
     return next.data
   }
@@ -107,7 +106,7 @@ export function useWorkspacePersistence(userId?: string) {
   function restoreHistory(detail: Parameters<typeof correction.restoreHistory>[0]) {
     const target = workspaces[detail.language]
     if (!target.correction.restoreHistory(detail, target.draft.revision + 1)) return false
-    clearLanguageTools(detail.language)
+    clearLanguageTools()
     target.draft.edit(detail.originalText)
     setActiveLanguage(detail.language)
     return true
@@ -127,9 +126,8 @@ export function useWorkspacePersistence(userId?: string) {
       forgetHistoryEntry,
       hasCompletedCorrection:
         ru.correction.hasCompletedCorrection || en.correction.hasCompletedCorrection,
-      translation,
       dictionary,
-      tools: translation.tools,
+      tools,
     },
     theme,
     setTheme,

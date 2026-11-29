@@ -4,6 +4,7 @@ export const APP_ROUTES = {
   correction: '/correction',
   history: '/history',
   translation: '/translation',
+  dictionary: '/dictionary',
 } as const
 
 export type AppRoute = keyof typeof APP_ROUTES
@@ -11,6 +12,7 @@ export type AppRoute = keyof typeof APP_ROUTES
 function routeFromPath(pathname: string): AppRoute {
   if (pathname === APP_ROUTES.history) return 'history'
   if (pathname === APP_ROUTES.translation) return 'translation'
+  if (pathname === APP_ROUTES.dictionary) return 'dictionary'
   return 'correction'
 }
 

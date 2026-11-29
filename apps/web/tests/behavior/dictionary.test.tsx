@@ -1,17 +1,14 @@
 import { notify } from '../../src/lib/notifications'
-import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { DictionaryResponse } from '@gramota/contracts'
 import { DictionaryAction } from '../../src/components/dictionary/DictionaryAction'
 import { DictionaryPanel } from '../../src/components/dictionary/DictionaryPanel'
 import { DictionaryExcerpt } from '../../src/components/dictionary/DictionaryExcerpt'
-import { TranslationHeading } from '../../src/components/translation/TranslationHeading'
 import { LocaleProvider } from '../../src/i18n/use-locale'
 import { useLanguageTools } from '../../src/hooks/use-language-tools'
-import { useDictionary, type DictionaryState } from '../../src/hooks/use-dictionary'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useTranslation } from '../../src/hooks/use-translation'
+import type { DictionaryState } from '../../src/hooks/use-dictionary'
 import { catalogs } from '../../src/i18n'
 
 vi.mock('../../src/lib/notifications', () => ({ notify: vi.fn() }))
@@ -224,76 +221,21 @@ describe('dictionary presentation', () => {
   })
 })
 
-describe('shared language tools', () => {
-  it('offers keyboard tabs and restores trigger focus on close', async () => {
-    function Harness() {
-      const tools = useLanguageTools()
-      return (
-        <>
-          <button onClick={() => tools.open('translation')}>Open</button>
-          {tools.isOpen && <TranslationHeading tools={tools} prefix="test" />}
-        </>
-      )
-    }
-    const user = userEvent.setup()
-    render(<Harness />, { wrapper })
-    const trigger = screen.getByText('Open')
-    await user.click(trigger)
-    const tab = screen.getByRole('tab', { name: 'Translation' })
-    tab.focus()
-    await user.keyboard('{ArrowRight}')
-    expect(screen.getByRole('tab', { name: 'Dictionary' }).getAttribute('aria-selected')).toBe(
-      'true',
+it('restores focus to the dictionary tool trigger on close', async () => {
+  function Harness() {
+    const tools = useLanguageTools()
+    return (
+      <>
+        <button onClick={tools.open}>Open</button>
+        {tools.isOpen && <button onClick={tools.close}>Close</button>}
+      </>
     )
-    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Dictionary' }))
-    await user.click(screen.getByRole('button', { name: 'Close' }))
-    expect(document.activeElement).toBe(trigger)
-  })
+  }
 
-  it('retains both results across tabs and close without refetching', async () => {
-    const fetch = vi
-      .fn()
-      .mockImplementation((url: string) =>
-        Promise.resolve(
-          new Response(
-            JSON.stringify(
-              url.includes('dictionary')
-                ? { query: 'слово', results: [] }
-                : { text: 'Word', source: 'ru', target: 'en', scope: 'original' },
-            ),
-          ),
-        ),
-      )
-    vi.stubGlobal('fetch', fetch)
-    const client = new QueryClient()
-    const providers = ({ children }: { children: React.ReactNode }) => (
-      <QueryClientProvider client={client}>
-        <LocaleProvider>{children}</LocaleProvider>
-      </QueryClientProvider>
-    )
-    const { result } = renderHook(
-      () => {
-        const translation = useTranslation(null, 'en')
-        const dictionary = useDictionary(() => translation.tools.open('dictionary'))
-        return { translation, dictionary, tools: translation.tools }
-      },
-      { wrapper: providers },
-    )
-    act(() => result.current.translation.translate('original', 'слово'))
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 20))
-    })
-    await act(() => result.current.dictionary.lookup('слово'))
-    expect(result.current.tools.activeTab).toBe('dictionary')
-    expect(result.current.translation.saved?.translatedText).toBe('Word')
-    act(() => result.current.tools.setActiveTab('translation'))
-    expect(result.current.dictionary.data?.query).toBe('слово')
-    act(() => result.current.tools.close())
-    act(() => result.current.tools.open('dictionary'))
-    expect(result.current.dictionary.status).toBe('ready')
-    expect(fetch).toHaveBeenCalledTimes(2)
-    act(() => result.current.translation.clear())
-    expect(result.current.tools.isOpen).toBe(true)
-    expect(result.current.dictionary.data?.query).toBe('слово')
-  })
+  const user = userEvent.setup()
+  render(<Harness />, { wrapper })
+  const trigger = screen.getByRole('button', { name: 'Open' })
+  await user.click(trigger)
+  await user.click(screen.getByRole('button', { name: 'Close' }))
+  expect(document.activeElement).toBe(trigger)
 })

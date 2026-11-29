@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { CorrectionResult } from '@gramota/contracts'
-import type { TranslationScope, TranslationTarget } from '@gramota/contracts'
+import type { TranslationActionState } from '../translation/TranslationAction'
 
 export type ResultViewMode = 'text' | 'changes'
 
@@ -19,14 +19,5 @@ export type ResultViewProps = {
   actions?: ReactNode
   secondaryActions?: ReactNode
   dictionary?: import('../../hooks/use-dictionary').DictionaryState
-  translation?: {
-    target: TranslationTarget
-    saved: { scope: string; target: string; translatedText: string } | null
-    isOpen: boolean
-    pending: boolean
-    error: string
-    translate: (scope: TranslationScope, text: string, selected?: string) => void
-    close: () => void
-    clear: () => void
-  }
+  translation?: TranslationActionState
 }

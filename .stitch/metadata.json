@@ -73,6 +73,42 @@
       "canvasHeight": 844,
       "html": "designs/corrections-mobile-review.html",
       "screenshot": "designs/corrections-mobile-review.png"
+    },
+    {
+      "screenId": "8a584e9b6814436c9a90017ef4c163d6",
+      "title": "Translation",
+      "deviceType": "DESKTOP",
+      "canvasWidth": 2560,
+      "canvasHeight": 2048,
+      "html": "designs/translation-desktop.html",
+      "screenshot": "designs/translation-desktop.png"
+    },
+    {
+      "screenId": "8a00551c033c41e4a11eedbaf89de34d",
+      "title": "Translation",
+      "deviceType": "MOBILE",
+      "canvasWidth": 780,
+      "canvasHeight": 1906,
+      "html": "designs/translation-mobile.html",
+      "screenshot": "designs/translation-mobile.png"
+    },
+    {
+      "screenId": "45d9334060f34f0d8a63dc80b34af136",
+      "title": "Dictionary",
+      "deviceType": "DESKTOP",
+      "canvasWidth": 2560,
+      "canvasHeight": 2152,
+      "html": "designs/dictionary-desktop.html",
+      "screenshot": "designs/dictionary-desktop.png"
+    },
+    {
+      "screenId": "569d8794b4c145ac9cebc24a78008687",
+      "title": "Dictionary",
+      "deviceType": "MOBILE",
+      "canvasWidth": 780,
+      "canvasHeight": 2136,
+      "html": "designs/dictionary-mobile.html",
+      "screenshot": "designs/dictionary-mobile.png"
     }
   ],
   "designSystem": {

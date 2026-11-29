@@ -1,22 +1,3 @@
-.language-tools-tabs {
-  display: flex;
-  gap: 4px;
-  min-width: 0;
-}
-.language-tools-tabs button {
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  padding: 10px 8px;
-  cursor: pointer;
-}
-.language-tools-tabs button[aria-selected='true'] {
-  border-bottom-color: var(--accent);
-  font-weight: 700;
-}
-.language-tools-tabs button:focus-visible,
 .dictionary-panel summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -33,7 +14,7 @@
 .dictionary-entry + .dictionary-entry {
   margin-top: 28px;
 }
-.dictionary-entry h3 {
+.dictionary-entry-word {
   font-family: Spectral, Georgia, serif;
   font-size: 1.6rem;
   margin: 12px 0 4px;
@@ -44,7 +25,7 @@
   justify-content: space-between;
   gap: 12px;
 }
-.dictionary-headword h3 {
+.dictionary-headword .dictionary-entry-word {
   margin: 0;
 }
 .dictionary-headword {
@@ -151,7 +132,7 @@
 .dictionary-definition {
   margin-top: 20px;
 }
-.dictionary-definition h4 {
+.dictionary-part-heading {
   margin: 0 0 8px;
 }
 .dictionary-definition ol {
@@ -220,9 +201,6 @@
   flex-wrap: wrap;
 }
 
-.language-tools-tabs button {
-  min-height: 44px;
-}
 @media (max-width: 720px) {
   .dictionary-panel {
     padding-top: 12px;

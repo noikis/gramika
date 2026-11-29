@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary": "#54615a", "surface-container-lowest": "#ffffff", "surface-variant": "#e0e3df", "outline-variant": "#dfe3dc", "on-error-container": "#93000a", "surface-container-highest": "#e0e3df", "on-secondary-container": "#5a6760", "on-primary": "#ffffff", "tertiary-container": "#924847", "on-tertiary-container": "#ffccca", "surface-tint": "#176b4c", "outline": "#7d8d80", "on-background": "#181d1a", "error-container": "#f5dfdc", "surface-container": "#ebefea", "surface-bright": "#f7faf5", "on-secondary-fixed-variant": "#3d4a43", "secondary-fixed": "#d8e6dd", "on-primary-fixed": "#002114", "on-surface-variant": "#3f4943", "surface-dim": "#d7dbd6", "tertiary-fixed-dim": "#ffb3b0", "on-error": "#ffffff", "background": "#f5f3ec", "on-primary-fixed-variant": "#005137", "inverse-primary": "#88d6b0", "inverse-on-surface": "#eef2ed", "primary-fixed": "#a4f3cb", "secondary-container": "#d8e6dd", "inverse-surface": "#2d312e", "surface-container-low": "#f1f5f0", "on-secondary": "#ffffff", "surface-container-high": "#e6e9e4", "primary-container": "#176b4c", "tertiary-fixed": "#ffdad8", "surface": "#fffefa", "on-tertiary-fixed-variant": "#753131", "on-tertiary": "#ffffff", "primary": "#005137", "tertiary": "#753131", "on-tertiary-fixed": "#3c060a", "on-primary-container": "#24332d", "on-secondary-fixed": "#121e19", "on-surface": "#181d1a", "primary-fixed-dim": "#88d6b0", "secondary-fixed-dim": "#bccac1", "error": "#9b3539" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xs": "4px", "space-lg": "24px", "space-sm": "8px", "margin": "32px", "space-xl": "32px", "gutter": "24px", "space-md": "16px" }, "fontFamily": { "body-base": [ "Manrope" ], "headline-md": [ "Manrope" ], "body-sm": [ "Manrope" ], "headline-sm": [ "Manrope" ], "label": [ "Manrope" ], "writing": [ "\"Source Serif 4\"" ], "headline-lg": [ "Manrope" ] }, "fontSize": { "body-base": [ "16px", { "lineHeight": "24px", "fontWeight": "400" } ], "headline-md": [ "24px", { "lineHeight": "32px", "fontWeight": "600" } ], "body-sm": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ], "headline-sm": [ "20px", { "lineHeight": "28px", "fontWeight": "600" } ], "label": [ "14px", { "lineHeight": "18px", "fontWeight": "600" } ], "writing": [ "18px", { "lineHeight": "1.65", "fontWeight": "400" } ], "headline-lg": [ "32px", { "lineHeight": "40px", "fontWeight": "600" } ] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background font-body-base text-body-base text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(36,51,45,0.04)] pt-safe"><div class="h-16 px-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center relative shadow-[0_2px_6px_rgba(23,107,76,0.2)]"><span class="font-writing text-surface font-semibold text-body-base select-none">Г</span><span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-surface flex items-center justify-center"><span class="material-symbols-outlined text-primary text-[10px] font-bold">check</span></span></div><div class="flex flex-col leading-none"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-semibold">Gramika</span><span class="font-label text-[10px] leading-3 text-secondary tracking-wider font-normal">ГРАМИКА</span></div></div><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-background"><div class="flex flex-col w-full px-space-md py-space-sm gap-space-md">
+<!-- Page Header -->
+<div class="flex items-center justify-between pt-1">
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight font-semibold">Translation</h1>
+<p class="font-body-sm text-body-sm text-secondary">Literary cross-lingual workspace</p>
+</div>
+<div class="flex items-center gap-space-xs">
+<button aria-label="Swap source and target languages" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant active:scale-95 transition-transform hover:bg-secondary-container" id="swapLanguagesBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">swap_vert</span>
+</button>
+</div>
+</div>
+<!-- SOURCE CARD -->
+<section class="bg-surface rounded-xl shadow-[0_2px_12px_rgba(36,51,45,0.05)] overflow-hidden flex flex-col transition-all duration-200">
+<!-- Source Card Toolbar -->
+<div class="px-space-md pt-3.5 pb-2.5 bg-surface-container-low flex items-center justify-between gap-2">
+<div class="relative inline-flex items-center">
+<label class="sr-only" for="sourceLangSelect">Source language</label>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface text-on-surface shadow-sm font-label text-label cursor-pointer">
+<span class="material-symbols-outlined text-primary text-[18px]">translate</span>
+<select class="bg-transparent font-label text-label text-on-surface font-semibold focus:outline-none pr-4 appearance-none cursor-pointer" id="sourceLangSelect">
+<option selected="" value="ru">Russian</option>
+<option value="en">English</option>
+<option value="fr">French</option>
+</select>
+<span class="material-symbols-outlined text-secondary text-[16px] pointer-events-none -ml-3">expand_more</span>
+</div>
+</div>
+<!-- Quick Actions (Paste & Clear) -->
+<div class="flex items-center gap-1">
+<button class="h-9 px-2.5 rounded-lg text-secondary hover:text-on-surface flex items-center gap-1 font-label text-[13px] active:bg-surface-container transition-colors" id="pasteBtn" type="button">
+<span class="material-symbols-outlined text-[17px]">content_paste</span>
+<span>Paste</span>
+</button>
+<button class="h-9 px-2.5 rounded-lg text-secondary hover:text-error flex items-center gap-1 font-label text-[13px] active:bg-surface-container transition-colors" id="clearBtn" type="button">
+<span class="material-symbols-outlined text-[17px]">close</span>
+<span>Clear</span>
+</button>
+</div>
+</div>
+<!-- Source Input Area -->
+<div class="p-space-md flex flex-col relative">
+<textarea aria-label="Source text" class="w-full bg-transparent font-writing text-writing text-on-surface placeholder:text-secondary/50 placeholder:font-body-base resize-none focus:outline-none selection:bg-primary-fixed selection:text-on-primary-fixed leading-relaxed" id="sourceText" maxlength="5000" placeholder="Type or paste literary text here..." rows="4">Это просто Стамбул.</textarea>
+<!-- Character Limit Warning State (hidden by default) -->
+<div class="hidden mt-2 p-2.5 rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm flex items-center justify-between" id="errorState">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">error</span>
+<span>Network interruption. Tap retry.</span>
+</div>
+<button class="font-label text-label text-on-error-container underline font-semibold" id="retryBtn" type="button">Retry</button>
+</div>
+</div>
+<!-- Source Bottom Meta Bar -->
+<div class="px-space-md py-2.5 bg-surface-container-lowest/60 flex items-center justify-between">
+<div class="flex items-center gap-1">
+<button aria-label="Listen to source text" class="w-9 h-9 rounded-lg flex items-center justify-center text-secondary hover:text-primary active:bg-surface-container transition-colors" id="listenSourceBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">volume_up</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label text-[12px] text-secondary tabular-nums" id="charCount">19 / 5,000</span>
+</div>
+</div>
+</section>
+<!-- Primary Translate CTA -->
+<div class="w-full">
+<button class="w-full h-12 rounded-xl bg-primary-container text-on-primary font-label text-label flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(23,107,76,0.22)] active:scale-[0.99] transition-all hover:bg-primary" id="translateActionBtn" type="button">
+<span class="material-symbols-outlined text-[20px]" id="btnIcon">auto_awesome</span>
+<span class="tracking-wide" id="btnText">Translate</span>
+<!-- Loading Spinner (toggled via JS) -->
+<svg class="hidden animate-spin h-5 w-5 text-on-primary" fill="none" id="loadingSpinner" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+<path class="opacity-75" d="M4 12a8 8 0 018-8v8H4z" fill="currentColor"></path>
+</svg>
+</button>
+</div>
+<!-- TARGET CARD -->
+<section class="bg-surface rounded-xl shadow-[0_2px_12px_rgba(36,51,45,0.05)] overflow-hidden flex flex-col transition-all duration-200">
+<!-- Target Card Toolbar -->
+<div class="px-space-md pt-3.5 pb-2.5 bg-surface-container-low flex items-center justify-between gap-2">
+<div class="relative inline-flex items-center">
+<label class="sr-only" for="targetLangSelect">Target language</label>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface text-on-surface shadow-sm font-label text-label cursor-pointer">
+<span class="material-symbols-outlined text-secondary text-[18px]">language</span>
+<select class="bg-transparent font-label text-label text-on-surface font-semibold focus:outline-none pr-4 appearance-none cursor-pointer" id="targetLangSelect">
+<option selected="" value="en">English</option>
+<option value="ru">Russian</option>
+<option value="fr">French</option>
+</select>
+<span class="material-symbols-outlined text-secondary text-[16px] pointer-events-none -ml-3">expand_more</span>
+</div>
+</div>
+<!-- Status Cue Pill -->
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label text-[11px] font-semibold" id="statusPill">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span id="statusLabel">Translated</span>
+</div>
+</div>
+<!-- Output Content Container -->
+<div class="p-space-md min-h-[110px] flex flex-col justify-start relative">
+<!-- Populated Output State -->
+<div class="font-writing text-writing text-on-surface select-text selection:bg-primary-fixed selection:text-on-primary-fixed leading-relaxed" id="translatedOutput">
+        It’s just Istanbul.
+      </div>
+<!-- Empty State View (hidden by default) -->
+<div class="hidden flex-col items-center justify-center py-6 text-center" id="emptyOutputState">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-secondary mb-2">
+<span class="material-symbols-outlined text-[20px]">translate</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">Translation will appear here.</p>
+</div>
+<!-- Subtle Skeleton Loading State (hidden by default) -->
+<div class="hidden flex-col gap-2.5 py-1" id="skeletonLoader">
+<div class="h-4 bg-surface-container rounded-full w-3/4 animate-pulse"></div>
+<div class="h-4 bg-surface-container rounded-full w-1/2 animate-pulse"></div>
+</div>
+</div>
+<!-- Target Bottom Action & Meta Bar -->
+<div class="px-space-md py-2.5 bg-surface-container-lowest/60 flex items-center justify-between">
+<div class="flex items-center gap-1">
+<button aria-label="Listen to translated text" class="w-9 h-9 rounded-lg flex items-center justify-center text-secondary hover:text-primary active:bg-surface-container transition-colors" id="listenTargetBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">volume_up</span>
+</button>
+<span class="font-label text-[12px] text-secondary tabular-nums ml-1" id="targetCharCount">19 chars</span>
+</div>
+<!-- Soft Secondary Copy Button (Minimum 44px touch target) -->
+<button class="h-10 px-3.5 rounded-lg bg-surface-container text-on-surface hover:bg-secondary-container flex items-center gap-1.5 font-label text-label active:scale-95 transition-all" id="copyBtn" type="button">
+<span class="material-symbols-outlined text-[18px]" id="copyIcon">content_copy</span>
+<span id="copyText">Copy</span>
+</button>
+</div>
+</section>
+<!-- Literary Lexicon Micro-Card (Delight detail) -->
+<div class="p-3.5 rounded-xl bg-surface-container-low flex items-start gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface flex items-center justify-center text-primary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">stylus_note</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label text-[12px] uppercase tracking-wider text-secondary font-semibold">Contextual nuance</span>
+<span class="font-label text-[10px] px-1.5 py-0.5 rounded bg-surface text-secondary">Serif preview</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Gramika preserves literary cadence and proper Cyrillic typography while switching scripts.</p>
+</div>
+</div>
+</div>
+<script>
+  (function initTranslationStudio() {
+    const sourceText = document.getElementById('sourceText');
+    const charCount = document.getElementById('charCount');
+    const targetCharCount = document.getElementById('targetCharCount');
+    const clearBtn = document.getElementById('clearBtn');
+    const pasteBtn = document.getElementById('pasteBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyText = document.getElementById('copyText');
+    const copyIcon = document.getElementById('copyIcon');
+    const translateActionBtn = document.getElementById('translateActionBtn');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const btnIcon = document.getElementById('btnIcon');
+    const btnText = document.getElementById('btnText');
+    const translatedOutput = document.getElementById('translatedOutput');
+    const emptyOutputState = document.getElementById('emptyOutputState');
+    const skeletonLoader = document.getElementById('skeletonLoader');
+    const statusPill = document.getElementById('statusPill');
+    const statusLabel = document.getElementById('statusLabel');
+    const swapLanguagesBtn = document.getElementById('swapLanguagesBtn');
+    const sourceLangSelect = document.getElementById('sourceLangSelect');
+    const targetLangSelect = document.getElementById('targetLangSelect');
+    const listenSourceBtn = document.getElementById('listenSourceBtn');
+    const listenTargetBtn = document.getElementById('listenTargetBtn');
+
+    function updateMetrics() {
+      const len = sourceText.value.length;
+      charCount.textContent = `${len.toLocaleString()} / 5,000`;
+      
+      const outLen = translatedOutput.innerText.trim().length;
+      targetCharCount.textContent = `${outLen} chars`;
+
+      if (len === 0) {
+        translatedOutput.classList.add('hidden');
+        emptyOutputState.classList.remove('hidden');
+        emptyOutputState.classList.add('flex');
+        statusPill.classList.add('opacity-50');
+        statusLabel.textContent = 'Waiting';
+      } else {
+        emptyOutputState.classList.add('hidden');
+        emptyOutputState.classList.remove('flex');
+        translatedOutput.classList.remove('hidden');
+        statusPill.classList.remove('opacity-50');
+      }
+    }
+
+    sourceText.addEventListener('input', updateMetrics);
+
+    clearBtn.addEventListener('click', () => {
+      sourceText.value = '';
+      translatedOutput.innerText = '';
+      updateMetrics();
+      sourceText.focus();
+    });
+
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            sourceText.value = text;
+            updateMetrics();
+          }
+        } else {
+          sourceText.focus();
+        }
+      } catch (err) {
+        sourceText.focus();
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const textToCopy = translatedOutput.innerText.trim();
+      if (!textToCopy) return;
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        copyText.textContent = 'Copied!';
+        copyIcon.textContent = 'check';
+        copyBtn.classList.add('bg-primary-fixed', 'text-on-primary-fixed');
+        setTimeout(() => {
+          copyText.textContent = 'Copy';
+          copyIcon.textContent = 'content_copy';
+          copyBtn.classList.remove('bg-primary-fixed', 'text-on-primary-fixed');
+        }, 1800);
+      } catch (err) {
+        copyText.textContent = 'Copied!';
+        setTimeout(() => { copyText.textContent = 'Copy'; }, 1500);
+      }
+    });
+
+    translateActionBtn.addEventListener('click', () => {
+      if (!sourceText.value.trim()) return;
+
+      // Show Loading State
+      btnIcon.classList.add('hidden');
+      loadingSpinner.classList.remove('hidden');
+      btnText.textContent = 'Translating...';
+      translatedOutput.classList.add('hidden');
+      emptyOutputState.classList.add('hidden');
+      skeletonLoader.classList.remove('hidden');
+      skeletonLoader.classList.add('flex');
+      statusLabel.textContent = 'Processing';
+
+      setTimeout(() => {
+        btnIcon.classList.remove('hidden');
+        loadingSpinner.classList.add('hidden');
+        btnText.textContent = 'Translate';
+        skeletonLoader.classList.add('hidden');
+        skeletonLoader.classList.remove('flex');
+        translatedOutput.classList.remove('hidden');
+
+        // Dynamic mock mapping based on languages
+        const src = sourceLangSelect.value;
+        const tgt = targetLangSelect.value;
+        const textVal = sourceText.value.trim();
+
+        if (textVal.includes('Это просто Стамбул') && tgt === 'en') {
+          translatedOutput.innerText = "It’s just Istanbul.";
+        } else if (textVal.includes('Это просто Стамбул') && tgt === 'fr') {
+          translatedOutput.innerText = "C'est juste Istanbul.";
+        } else if (src === 'en' && tgt === 'ru') {
+          translatedOutput.innerText = "Это просто Стамбул.";
+        } else {
+          translatedOutput.innerText = `Translated (${tgt.toUpperCase()}): "${textVal}"`;
+        }
+
+        statusLabel.textContent = 'Translated';
+        updateMetrics();
+      }, 550);
+    });
+
+    swapLanguagesBtn.addEventListener('click', () => {
+      const currentSrc = sourceLangSelect.value;
+      const currentTgt = targetLangSelect.value;
+      sourceLangSelect.value = currentTgt;
+      targetLangSelect.value = currentSrc;
+
+      const currentSrcText = sourceText.value;
+      const currentTgtText = translatedOutput.innerText.trim();
+
+      if (currentTgtText) {
+        sourceText.value = currentTgtText;
+        translatedOutput.innerText = currentSrcText;
+      }
+      updateMetrics();
+    });
+
+    function playMockSpeech(btn) {
+      const originalIcon = btn.querySelector('.material-symbols-outlined');
+      const prev = originalIcon.textContent;
+      originalIcon.textContent = 'graphic_eq';
+      btn.classList.add('text-primary');
+      setTimeout(() => {
+        originalIcon.textContent = prev;
+        btn.classList.remove('text-primary');
+      }, 1200);
+    }
+
+    listenSourceBtn.addEventListener('click', () => playMockSpeech(listenSourceBtn));
+    listenTargetBtn.addEventListener('click', () => playMockSpeech(listenTargetBtn));
+
+    updateMetrics();
+  })();
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/95 backdrop-blur-xl shadow-[0_-2px_12px_rgba(36,51,45,0.05)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center w-16 h-12 text-secondary hover:text-on-surface transition-colors gap-0.5" data-path="corrections" href="#"><span class="material-symbols-outlined text-[22px]">spellcheck</span><span class="font-label text-[11px] leading-none">Corrections</span></a><a aria-current="page" class="flex flex-col items-center justify-center w-16 h-12 transition-colors gap-0.5 text-primary font-semibold" data-path="translation" href="#"><span class="material-symbols-outlined text-[22px]">translate</span><span class="font-label text-[11px] leading-none">Translation</span></a><a class="flex flex-col items-center justify-center w-16 h-12 text-secondary hover:text-on-surface transition-colors gap-0.5" data-path="dictionary" href="#"><span class="material-symbols-outlined text-[22px]">menu_book</span><span class="font-label text-[11px] leading-none">Dictionary</span></a><a class="flex flex-col items-center justify-center w-16 h-12 text-secondary hover:text-on-surface transition-colors gap-0.5" data-path="history" href="#"><span class="material-symbols-outlined text-[22px]">history</span><span class="font-label text-[11px] leading-none">History</span></a></div></nav></body></html>

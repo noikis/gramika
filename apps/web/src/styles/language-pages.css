@@ -1,0 +1,203 @@
+.language-page h1 {
+  margin: 0 0 var(--space-4);
+  font: 650 clamp(22px, 2.3vw, 32px)/1.25 var(--font-sans);
+}
+
+.language-page h1:focus {
+  outline: none;
+}
+
+.translation-page-workspace {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.translation-page-header {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.translation-page-controls {
+  display: grid;
+  align-items: center;
+  min-height: var(--control);
+}
+
+.translation-page-languages {
+  grid-template-columns: minmax(0, 1fr) var(--control) minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+:root .translation-page-languages .ui-select {
+  padding-inline: var(--space-2);
+  background-color: transparent;
+  background-image: none;
+  text-align: center;
+  text-align-last: center;
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+:root .translation-page-languages .ui-select:hover {
+  background-color: var(--surface-raised);
+}
+
+.translation-page-languages .translation-page-swap {
+  width: var(--control);
+  padding: 0;
+}
+
+.translation-page-languages .ui-select,
+.translation-page-submit > button,
+.translation-page-copy {
+  min-width: 0;
+  width: 100%;
+}
+
+.language-page-panel {
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.translation-page-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.language-page .ui-field > label {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.language-page .translation-page-text,
+.language-page .translation-page-result {
+  flex: 1;
+  min-height: clamp(9rem, 21.5dvh, 13rem);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+.language-page .translation-page-text {
+  height: auto;
+}
+
+:root .translation-page-pane textarea.translation-page-text,
+.translation-page-pane .translation-page-result {
+  background-color: transparent;
+}
+
+.translation-page-pane .translation-page-result {
+  border-color: transparent;
+}
+
+:root .translation-page-pane textarea.translation-page-text:focus-visible {
+  outline: none;
+}
+
+.translation-page-pane:has(.translation-page-text:focus-visible) {
+  border-color: var(--muted);
+}
+
+.language-page .translation-page-result:focus-visible {
+  outline-color: var(--muted);
+}
+
+.translation-page-placeholder {
+  color: var(--muted);
+  font: var(--text-sm)/1.5 var(--font-sans);
+}
+
+.translation-page-error {
+  color: var(--removed);
+  font-size: var(--text-sm);
+}
+
+.dictionary-page {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.dictionary-page-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.dictionary-page-search > button {
+  align-self: start;
+  margin-top: calc(1.5 * var(--text-sm) + var(--space-1));
+  min-height: var(--control);
+}
+
+.dictionary-page .dictionary-headword {
+  justify-content: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.dictionary-page .dictionary-headword > button {
+  width: var(--control);
+  min-height: var(--control);
+  padding: 0;
+}
+
+.dictionary-page .dictionary-definition {
+  margin-top: var(--space-3);
+}
+
+.dictionary-page .dictionary-examples blockquote {
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+
+@media (min-width: 721px) {
+  :root .translation-page-pane textarea.translation-page-text,
+  .translation-page-pane .translation-page-result {
+    padding-inline: 0;
+  }
+
+  .translation-page-pane .translation-page-result {
+    font-size: 21px;
+    line-height: var(--line-height);
+  }
+}
+
+@media (max-width: 720px) {
+  .shell > main:has(.language-page) {
+    padding-top: var(--space-4);
+  }
+
+  .translation-page-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .language-page-panel {
+    padding: var(--space-3);
+  }
+
+  .language-page .translation-page-text {
+    min-height: 7rem;
+    font-size: 19px;
+    resize: none;
+  }
+
+  .language-page .translation-page-result {
+    min-height: 0;
+  }
+
+  .dictionary-page .dictionary-panel {
+    padding-top: 0;
+  }
+}

@@ -34,6 +34,7 @@ vi.mock('../../src/components/explanations/ExpressionExplanationPanel', () => ({
 }))
 
 beforeEach(() => {
+  window.history.replaceState({}, '', '/correction')
   vi.stubGlobal(
     'matchMedia',
     vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
@@ -61,8 +62,11 @@ function selectWord() {
   original.focus()
   original.setSelectionRange(0, 5)
   fireEvent.select(original)
-  fireEvent.pointerDown(screen.getByRole('button', { name: 'Dictionary' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Dictionary' }))
+  const action = within(original.closest('.original-editor') as HTMLElement).getByRole('button', {
+    name: 'Dictionary',
+  })
+  fireEvent.pointerDown(action)
+  fireEvent.click(action)
   return original
 }
 
@@ -144,23 +148,49 @@ it('looks up Original before correction, renders one tool panel and preserves th
   fireEvent.change(original, { target: { value: 'другое' } })
   expect(within(toolPanel()).getByText('слово')).toBeTruthy()
   openTool('Translate')
-  expect(within(toolPanel()).getAllByRole('textbox')).toHaveLength(2)
-  expect(
-    (
-      within(toolPanel()).getByRole('textbox', {
-        name: 'Русский',
-      }) as HTMLTextAreaElement
-    ).value,
-  ).toBe('другое')
-  expect(
-    within(toolPanel()).queryByText('No definitions found. Dictionary coverage may be incomplete.'),
-  ).toBeNull()
+  expect(window.location.pathname).toBe('/translation')
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Original' }).value).toBe(
+    'другое',
+  )
+  expect(toolPanel()).toBeNull()
+  fireEvent.click(
+    within(document.querySelector('.app-header nav') as HTMLElement).getByRole('button', {
+      name: 'Correction',
+    }),
+  )
   openTool('Dictionary')
   expect(
     await screen.findByText('No definitions found. Dictionary coverage may be incomplete.'),
   ).toBeTruthy()
   expect(fetch.mock.calls.filter(([url]) => String(url).includes('dictionary'))).toHaveLength(2)
   expect(localStorage.getItem(WORKSPACE_STORAGE_KEY)).not.toContain('dictionary')
+})
+
+it('opens the standalone dictionary with its own validated word search', async () => {
+  const fetch = vi.fn(async (url: string, options?: RequestInit) => {
+    if (url === '/api/dictionary/lookup') {
+      expect(JSON.parse(options?.body as string)).toEqual({ word: 'берег' })
+      return Response.json({ query: 'берег', results: [] })
+    }
+    return Response.json({})
+  })
+  start(fetch)
+  fireEvent.click(
+    within(document.querySelector('.app-header nav') as HTMLElement).getByRole('button', {
+      name: 'Dictionary',
+    }),
+  )
+  expect(window.location.pathname).toBe('/dictionary')
+  const word = screen.getByRole('searchbox', { name: 'Russian word' })
+  const lookup = screen.getByRole('button', { name: 'Look up' })
+  fireEvent.change(word, { target: { value: 'two words' } })
+  fireEvent.click(lookup)
+  expect(screen.getByRole('alert').textContent).toContain('Enter one Russian word')
+  fireEvent.change(word, { target: { value: 'берег' } })
+  fireEvent.click(lookup)
+  await screen.findByText('No definitions found. Dictionary coverage may be incomplete.')
+  expect(fetch.mock.calls.filter(([url]) => url === '/api/dictionary/lookup')).toHaveLength(1)
+  expect(toolPanel()).toBeNull()
 })
 
 it.each(['text', 'changes'] as const)(
