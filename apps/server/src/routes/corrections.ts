@@ -34,6 +34,7 @@ export async function correctionRoutes(
               parsed.data.mode,
               parsed.data.forceRefresh,
               request.authUserId,
+              parsed.data.language,
             ),
           )
         } catch (error) {

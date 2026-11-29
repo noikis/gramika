@@ -272,11 +272,29 @@
     margin-top: 20px;
   }
 
+  .mobile-result-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 12px 14px;
+  }
+
+  .mobile-result-toolbar h2 {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 750;
+  }
+
+  .mobile-result-card:has(.mobile-result-content) .mobile-result-toolbar {
+    padding-inline: 18px;
+  }
+
   .mobile-variant-header {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 18px;
+    margin: 0 14px;
     min-height: 32px;
     color: var(--muted);
   }
@@ -286,7 +304,8 @@
     font-size: clamp(12px, 3.2vw, 14px);
     font-weight: 500;
     line-height: 1.4;
-    white-space: nowrap;
+    text-align: center;
+    overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
   }
 
@@ -328,7 +347,7 @@
   }
 
   .mobile-result-reading {
-    padding: 24px 19px 12px;
+    padding: 12px 18px;
   }
 
   .mobile-result-reading .result-box,
@@ -790,10 +809,6 @@
 
     .mobile-original-editor {
       padding-inline: 14px;
-    }
-
-    .mobile-result-reading {
-      padding-inline: 15px;
     }
 
     .mobile-correction-item {

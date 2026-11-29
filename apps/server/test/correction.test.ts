@@ -135,7 +135,7 @@ test('invalid production proxy configuration prevents correction transport calls
   const response = await app.inject({
     method: 'POST',
     url: '/api/corrections',
-    payload: { text: 'Привет мир!', modelId: DEFAULT_MODEL_ID },
+    payload: { language: 'ru', text: 'Привет мир!', modelId: DEFAULT_MODEL_ID },
   })
 
   assert.equal(response.statusCode, 503)
@@ -439,9 +439,11 @@ test('Fastify validates contracts, invalid JSON and oversized input without upst
   const config = await app.inject('/api/correction-config')
   assert.equal(config.json().available, true)
   for (const payload of [
-    { text: '' },
-    { text: 'a'.repeat(5001) },
-    { text: 'ok', model: 'other' },
+    { text: '', language: 'ru', modelId: DEFAULT_MODEL_ID },
+    { text: 'a'.repeat(5001), language: 'ru', modelId: DEFAULT_MODEL_ID },
+    { text: 'ok', language: 'ru', model: 'other' },
+    { text: 'ok', language: 'fr', modelId: DEFAULT_MODEL_ID },
+    { text: 'ok', modelId: DEFAULT_MODEL_ID },
     {},
   ]) {
     const response = await app.inject({ method: 'POST', url: '/api/corrections', payload })
@@ -465,7 +467,7 @@ test('Fastify validates contracts, invalid JSON and oversized input without upst
   const success = await app.inject({
     method: 'POST',
     url: '/api/corrections',
-    payload: { text: 'Привет мир!', modelId: DEFAULT_MODEL_ID },
+    payload: { language: 'ru', text: 'Привет мир!', modelId: DEFAULT_MODEL_ID },
   })
   assert.equal(success.statusCode, 200)
   assert.equal(success.json().correctedText, 'Привет, мир!')
@@ -564,7 +566,7 @@ test('API failure statuses are safe and database outcomes remain available', asy
         const response = await app.inject({
           method: 'POST',
           url: '/api/corrections',
-          payload: { text: 'text', modelId: DEFAULT_MODEL_ID },
+          payload: { language: 'ru', text: 'text', modelId: DEFAULT_MODEL_ID },
         })
         assert.equal(response.statusCode, expected)
         assert.equal(response.json().error.code, code)
@@ -604,7 +606,7 @@ test('request abort event does not cancel accepted correction recording', async 
     await app.inject({
       method: 'POST',
       url: '/api/corrections',
-      payload: { text: 'text', modelId: DEFAULT_MODEL_ID },
+      payload: { language: 'ru', text: 'text', modelId: DEFAULT_MODEL_ID },
     })
     assert.equal(
       db.db.prepare<unknown[], Record<string, unknown>>('SELECT status FROM model_requests').get()

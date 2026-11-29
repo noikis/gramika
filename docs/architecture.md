@@ -2,7 +2,7 @@
 
 ## Overview
 
-Gramika is a TypeScript monorepo for a multilingual writing assistant, with Russian correction as the primary language-processing capability.
+Gramika is a TypeScript monorepo for a multilingual writing assistant, with Russian and English text correction.
 
 The application consists of a React frontend, a Fastify backend, and shared packages.
 
@@ -105,7 +105,9 @@ Model identifiers and the application default are defined in:
 
 `packages/contracts/src/models.ts`
 
-Strict correction should preserve meaning and minimize changes.
+Strict correction should preserve meaning and minimize changes. The manually selected text language is independent of the interface locale. The correction and explanation services select versioned prompts for the text language, and the correction cache matches it explicitly.
+
+The browser saves a workspace for each correction language under the signed-in account's local workspace identity. Switching languages restores that workspace's draft, mode, results, and selected result. Opening a correction from History updates the workspace for its saved language.
 
 Correction history is not included as context in new correction requests.
 

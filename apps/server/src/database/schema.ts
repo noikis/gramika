@@ -3,7 +3,7 @@ import { check, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm
 import type {
   ExplanationAttempt,
   ExplanationRequest,
-  HistoryDetail,
+  CorrectionLanguage,
   HistoryRequest,
 } from '@gramota/contracts'
 
@@ -57,14 +57,14 @@ export const corrections = sqliteTable(
   'corrections',
   {
     id: text('id').primaryKey().notNull(),
-    userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => user.id),
     createdAt: text('created_at').notNull(),
     lastUsedAt: text('last_used_at').notNull().default(''),
     deletedAt: text('deleted_at'),
     originalText: text('original_text').notNull(),
-    language: text('language').$type<HistoryDetail['language']>().notNull(),
+    language: text('language').$type<CorrectionLanguage>().notNull(),
   },
-  (table) => [check('corrections_language', sql`${table.language} = 'ru'`)],
+  (table) => [check('corrections_language', sql`${table.language} IN ('ru', 'en')`)],
 )
 
 export const modelRequests = sqliteTable(

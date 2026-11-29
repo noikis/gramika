@@ -6,10 +6,7 @@ import { parseConfig, readEnvironment } from '../config'
 import { createTransport } from '../openrouter'
 import { BenchmarkInputError } from './run'
 import { prepareExplanationBenchmark, runExplanationBenchmark } from './explain-run'
-import {
-  REWRITE_CHANGE_EXPLANATION_PROMPT_VERSION,
-  STRICT_CHANGE_EXPLANATION_PROMPT_VERSION,
-} from '../explanation/prompts'
+import { explanationPrompts } from '../explanation/prompts'
 
 export async function explainBenchmarkCommand(
   folder: string,
@@ -17,12 +14,9 @@ export async function explainBenchmarkCommand(
   mode: CorrectionMode = CorrectionMode.enum.strict,
 ) {
   const plan = prepareExplanationBenchmark(folder, mode)
-  const promptVersion =
-    mode === CorrectionMode.enum.strict
-      ? STRICT_CHANGE_EXPLANATION_PROMPT_VERSION
-      : REWRITE_CHANGE_EXPLANATION_PROMPT_VERSION
+  const promptVersion = explanationPrompts[plan.language][mode].version
   console.log(
-    `Mode: ${mode}\nPrompt: ${promptVersion}\nCorrection results: ${plan.results.length}\nMaximum explanation requests: ${plan.maxRequests}`,
+    `Language: ${plan.language}\nMode: ${mode}\nPrompt: ${promptVersion}\nCorrection results: ${plan.results.length}\nMaximum explanation requests: ${plan.maxRequests}`,
   )
   console.log(
     'One request per detected change in the selected mode, using the correcting model. No new corrections, retries or dollar cap. Source run stays unchanged.',

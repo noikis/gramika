@@ -81,6 +81,9 @@ export type InterfaceCatalog = {
   appearance: string
   language: string
   clearLocalData: string
+  correctionLanguage: string
+  openInEditor: string
+  explainExpression: string
   correctionMode: string
   original: string
   result: string

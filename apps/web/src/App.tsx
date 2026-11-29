@@ -10,7 +10,7 @@ import { notify } from './lib/notifications'
 import { InstallApp } from './components/settings/InstallApp'
 import { useLocale } from './i18n/use-locale'
 import { clearExplicitLocale } from './i18n'
-import { TranslationScope } from '@gramota/contracts'
+import { TranslationScope, type HistoryDetail } from '@gramota/contracts'
 import './styles/app-shell.css'
 import './styles/correction.css'
 import './styles/results.css'
@@ -24,15 +24,16 @@ function App() {
   if (session.isPending) return <div className="auth-loading" aria-busy="true" />
   const userId = session.data?.user?.id
   if (!userId) return <LoginScreen />
-  return <AuthenticatedApp userId={userId} />
+  return <AuthenticatedApp key={userId} userId={userId} />
 }
 
 function AuthenticatedApp({ userId }: { userId: string }) {
   const { locale, setLocale, resetLocale, t, message } = useLocale()
-  const { draft, correction, theme, setTheme, clearStoredWorkspace } = useWorkspacePersistence(userId)
+  const { draft, correction, theme, setTheme, clearStoredWorkspace, restoreHistory } =
+    useWorkspacePersistence(userId)
   const { route, navigate } = useAppRoute()
   const [historyWrites, setHistoryWrites] = useState(0)
-  const openedTranslationText = useRef<string | null>(null)
+  const openedTranslationText = useRef<{ text: string; language: string } | null>(null)
   const isBusy =
     correction.pending ||
     correction.copying ||
@@ -49,10 +50,18 @@ function AuthenticatedApp({ userId }: { userId: string }) {
       openedTranslationText.current = null
       return
     }
-    if (openedTranslationText.current === draft.text) return
-    openedTranslationText.current = draft.text
-    correction.translation.open(TranslationScope.enum.original, draft.text)
-  }, [correction.translation, draft.text, route])
+    if (
+      openedTranslationText.current?.text === draft.text &&
+      openedTranslationText.current.language === correction.language
+    )
+      return
+    openedTranslationText.current = { text: draft.text, language: correction.language }
+    correction.translation.open(
+      TranslationScope.enum.original,
+      draft.text,
+      correction.language === 'en' ? 'en' : undefined,
+    )
+  }, [correction.language, correction.translation, draft.text, route])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -93,14 +102,22 @@ function AuthenticatedApp({ userId }: { userId: string }) {
 
   function showTranslation() {
     navigate('translation')
-    correction.translation.open(TranslationScope.enum.original, draft.text)
+    correction.translation.open(
+      TranslationScope.enum.original,
+      draft.text,
+      correction.language === 'en' ? 'en' : undefined,
+    )
+  }
+
+  function openHistory(detail: HistoryDetail) {
+    if (isBusy || !restoreHistory(detail)) return
+    navigate('correction')
   }
 
   function clearLocalData() {
     if (isBusy) return
     if (!clearStoredWorkspace()) return
-    newCorrection()
-    correction.resetMode()
+    navigate('correction')
     correction.translation.resetTarget()
     setTheme('system')
     clearExplicitLocale()
@@ -179,6 +196,8 @@ function AuthenticatedApp({ userId }: { userId: string }) {
         {route === 'history' ? (
           <HistoryPage
             onDeleted={correction.forgetHistoryEntry}
+            onOpen={openHistory}
+            isBusy={isBusy}
             onCopyingChange={(isCopying) =>
               setHistoryWrites((count) => count + (isCopying ? 1 : -1))
             }
@@ -245,4 +264,3 @@ function AuthenticatedApp({ userId }: { userId: string }) {
 }
 
 export default App
-

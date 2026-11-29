@@ -77,38 +77,6 @@
   gap: 12px;
   padding-top: 12px;
 }
-@media (min-width: 721px) {
-  .original-editor-controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 16px;
-    margin-top: 12px;
-  }
-  .original-editor-controls > .editor-actions,
-  .original-editor-controls > .expression-tools-panel {
-    display: contents;
-  }
-  .original-editor-controls .speech-row {
-    grid-column: 1;
-    margin-top: 0;
-    padding-top: 0;
-  }
-  .original-editor-controls .model-control {
-    grid-area: 1 / 2;
-    justify-self: end;
-  }
-  .original-editor-controls .editor-actions > button,
-  .original-editor-controls .expression-tools-panel > .explanation-panel,
-  .original-editor-controls .expression-tools-panel > .history-error {
-    grid-column: 1 / -1;
-  }
-  .original-editor-controls .editor-actions > button {
-    justify-self: stretch;
-    width: 100%;
-    min-height: 52px;
-  }
-}
 .character-count {
   color: var(--muted);
   font-size: 12px;
@@ -264,11 +232,6 @@
     padding: var(--space-4);
   }
 
-  .original-editor .editor-heading {
-    min-height: var(--control);
-    margin-bottom: var(--space-2);
-  }
-
   .editor-actions {
     padding-top: var(--space-2);
   }
@@ -418,4 +381,31 @@
     z-index: 50 !important;
     bottom: calc(84px + env(safe-area-inset-bottom)) !important;
   }
+}
+
+:root .original-editor textarea.editor-input,
+:root .workspace-result textarea.editor-input,
+:root .mobile-result-section textarea.editor-input {
+  background-color: transparent;
+}
+
+.variant-model-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+:root .correction-language-field .ui-select {
+  min-width: clamp(8.75rem, 12vw, 10rem);
+  min-height: 52px;
+  padding-inline: 16px 40px;
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, var(--line));
+  background-color: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  color: var(--accent);
+  font-weight: 750;
+}
+
+:root .correction-language-field .ui-select:enabled:hover {
+  background-color: color-mix(in srgb, var(--accent) 22%, var(--surface));
 }

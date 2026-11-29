@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import {
   CorrectionInput,
+  CorrectionLanguage,
   CorrectionMode,
   DEFAULT_MODEL_ID,
   TIMEOUT_MS,
@@ -16,13 +17,8 @@ import {
   type Attempt,
   type Outcome,
 } from './types'
-import {
-  OPENROUTER_REQUEST_DEFAULTS,
-  STRICT_PROMPT_VERSION,
-  REWRITE_PROMPT_VERSION,
-} from './constants'
-import { STRICT_PROMPT } from './prompts/strict'
-import { REWRITE_PROMPT } from './prompts/rewrite'
+import { OPENROUTER_REQUEST_DEFAULTS } from './constants'
+import { correctionPrompts } from './prompts'
 
 export class AttemptError extends CorrectionError {
   constructor(
@@ -59,14 +55,21 @@ export function createCorrectionService(deps: Dependencies) {
     mode: CorrectionMode = CorrectionMode.enum.strict,
     forceRefresh = false,
     userId?: string,
+    language: CorrectionLanguage = CorrectionLanguage.enum.ru,
   ) {
-    const input = CorrectionInput.safeParse({ text, modelId, correctionId, mode, forceRefresh })
+    const input = CorrectionInput.safeParse({
+      text,
+      language,
+      modelId,
+      correctionId,
+      mode,
+      forceRefresh,
+    })
     if (!input.success) throw new AttemptError(ErrorCode.enum.INVALID_INPUT, null)
     if (!deps.repository) throw new AttemptError(ErrorCode.enum.STORAGE_ERROR, null)
 
-    const isRewrite = input.data.mode === CorrectionMode.enum['gentle-rewrite']
-    const promptVersion = isRewrite ? REWRITE_PROMPT_VERSION : STRICT_PROMPT_VERSION
-    const prompt = isRewrite ? REWRITE_PROMPT : STRICT_PROMPT
+    const { version: promptVersion, text: prompt } =
+      correctionPrompts[input.data.language][input.data.mode]
 
     const requestParameters = {
       ...OPENROUTER_REQUEST_DEFAULTS,
@@ -79,6 +82,7 @@ export function createCorrectionService(deps: Dependencies) {
       const saved = deps.repository.findReusable({
         userId,
         originalText: text,
+        language: input.data.language,
         modelId,
         mode: input.data.mode,
         promptVersion,
@@ -91,6 +95,7 @@ export function createCorrectionService(deps: Dependencies) {
         return {
           ...saved,
           originalText: text,
+          language: input.data.language,
           modelId: input.data.modelId,
           mode: input.data.mode,
           isCached: true,
@@ -112,6 +117,7 @@ export function createCorrectionService(deps: Dependencies) {
         userId,
         ids,
         originalText: text,
+        language: input.data.language,
         modelId,
         mode: input.data.mode,
         promptVersion,
@@ -199,6 +205,7 @@ export function createCorrectionService(deps: Dependencies) {
       isCached: false,
       ...ids,
       originalText: text,
+      language: input.data.language,
       correctedText: correctedText!,
       modelId: input.data.modelId,
       mode: input.data.mode,

@@ -1,5 +1,5 @@
+import type { WorkspaceResult } from '../../lib/workspace-storage'
 import { useEffect, useRef, useState } from 'react'
-import type { CorrectionResult } from '@gramota/contracts'
 import type { ChangeGroup } from '@gramota/text-diff'
 import type { Correction } from './types'
 import { CorrectionExplanation } from './CorrectionSheet'
@@ -23,7 +23,7 @@ export function DesktopCorrectionSidebar({
   onBack,
 }: {
   correction: Correction
-  result: CorrectionResult | null
+  result: WorkspaceResult | null
   panel: DesktopCorrectionPanel
   selectedGroup: ChangeGroup | null
   onClose: () => void
@@ -102,6 +102,7 @@ export function DesktopCorrectionSidebar({
             requestId={result.requestId}
             group={selectedGroup}
             originalText={result.originalText}
+            language={result.language}
             correctedText={result.correctedText}
           />
           <Button type="button" variant="ghost" onClick={onClose}>

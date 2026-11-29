@@ -6,7 +6,7 @@ export type ResultViewMode = 'text' | 'changes'
 
 export type ResultViewResult = Pick<
   CorrectionResult,
-  'originalText' | 'correctedText' | 'requestId' | 'mode'
+  'originalText' | 'correctedText' | 'requestId' | 'mode' | 'language'
 >
 
 export type ResultViewProps = {

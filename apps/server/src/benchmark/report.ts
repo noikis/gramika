@@ -47,7 +47,7 @@ th,td { padding: 12px; border-bottom: 1px solid #2a3942; vertical-align: top; }
 .failed { color: #ffb8bc; } .not-run { color: #aebac1; }
 @media(max-width:720px) { body { padding: 16px; } .compare { grid-template-columns: minmax(0,1fr); } }
 </style></head><body>
-<h1>Model and mode benchmark</h1><p id="run-status" role="status"></p>
+<h1>Model and mode benchmark</h1><p>Text language: ${run.language}</p><p id="run-status" role="status"></p>
 <p class="muted">Manual quality review. These are single observations, not automatic quality scores.</p>
 <div class="summary"><table><caption>Results by model and mode</caption><thead><tr><th>Model / mode</th><th>Succeeded</th><th>Failed</th><th>Not run</th><th>Reported cost</th></tr></thead><tbody id="summary"></tbody></table></div>
 <label for="sentence">Sentence<select id="sentence"></select></label>

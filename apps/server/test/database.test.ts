@@ -12,6 +12,7 @@ test('records exact originals, final outcomes and interrupted attempts across re
   const db = new SqliteDatabase(path)
   const original = '  Привет 👋\n<script>text</script>\n'
   db.corrections.beginAttempt({
+    language: 'ru',
     ids: { correctionId: 'c', requestId: 'r' },
     originalText: original,
     modelId: 'model',
@@ -28,6 +29,7 @@ test('records exact originals, final outcomes and interrupted attempts across re
     errorMessage: null,
   })
   db.corrections.beginAttempt({
+    language: 'ru',
     ids: { correctionId: 'c2', requestId: 'r2' },
     originalText: original,
     modelId: 'model',
@@ -37,6 +39,7 @@ test('records exact originals, final outcomes and interrupted attempts across re
   })
   assert.throws(() =>
     db.corrections.beginAttempt({
+      language: 'ru',
       ids: { correctionId: 'c3', requestId: 'r' },
       originalText: 'text',
       modelId: 'model',

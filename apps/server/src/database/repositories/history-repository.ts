@@ -135,6 +135,7 @@ export function createHistoryRepository(db: DatabaseClient) {
           id: row.id,
           createdAt: row.createdAt,
           lastUsedAt: row.lastUsedAt,
+          language: row.language,
           preview: createHistoryPreview(row.originalText),
           models: [
             ...new Set(

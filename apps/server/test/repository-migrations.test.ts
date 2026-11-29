@@ -106,6 +106,7 @@ test('fresh migration and explicit baseline registration enforce the same reposi
         const correctionId = randomUUID()
         const requestId = randomUUID()
         database.corrections.beginAttempt({
+          language: 'ru',
           ids: { correctionId, requestId },
           originalText: 'Fictional text',
           modelId: 'old/model',
@@ -140,7 +141,9 @@ test('fresh migration and explicit baseline registration enforce the same reposi
               .run(requestId),
           )
         }
-        assert.throws(() => database.db.exec("UPDATE corrections SET language = 'en'"))
+        database.db.exec("UPDATE corrections SET language = 'en'")
+        assert.equal(database.history.get(correctionId)?.language, 'en')
+        assert.throws(() => database.db.exec("UPDATE corrections SET language = 'fr'"))
         assert.throws(() => database.db.exec("UPDATE model_requests SET mode = 'minimal'"))
         assert.throws(() => database.db.exec("INSERT INTO model_preference VALUES (2, 'other')"))
         assert.deepEqual(database.history.get(correctionId)?.requests[0].parameters, {
@@ -219,4 +222,86 @@ test('Drizzle diagnostics retain only allowed driver codes and never query param
     driverCode: 'SQLITE_CONSTRAINT_CHECK',
   })
   assert.equal(JSON.stringify(databaseDiagnostic(error, 'begin')).includes('private'), false)
+})
+
+test('language migration preserves preexisting owned corrections and their dependent records', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'gramota-languages-'))
+  const path = join(directory, 'existing.sqlite')
+  t.after(() => rmSync(directory, { recursive: true, force: true }))
+  const migrations = readMigrationFiles({ migrationsFolder: join(__dirname, '../drizzle') })
+  // Build a fixture at migration 0009, the last version with Russian-only corrections.
+  const beforeLanguages = migrations.slice(0, 10)
+  const raw = new DatabaseSync(path)
+  const tables = [
+    'user',
+    'session',
+    'corrections',
+    'model_requests',
+    'explanations',
+    'explanation_attempts',
+  ]
+  const snapshot = (connection: DatabaseSync | SqliteDatabase['db']) =>
+    Object.fromEntries(
+      tables.map((table) => [
+        table,
+        connection
+          .prepare('SELECT * FROM ' + table + ' ORDER BY rowid')
+          .all()
+          .map((row) => ({ ...(row as object) })),
+      ]),
+    )
+  let before: ReturnType<typeof snapshot>
+  try {
+    raw.exec(
+      'CREATE TABLE __drizzle_migrations (id SERIAL PRIMARY KEY, hash TEXT NOT NULL, created_at NUMERIC)',
+    )
+    for (const migration of beforeLanguages) {
+      for (const statement of migration.sql) raw.exec(statement)
+      raw
+        .prepare('INSERT INTO __drizzle_migrations (hash, created_at) VALUES (?, ?)')
+        .run(migration.hash, migration.folderMillis)
+    }
+    raw.exec(
+      "INSERT INTO user (id, name, email, created_at, updated_at) VALUES ('sample', 'Sample', 'fixture@example.test', 0, 0)",
+    )
+    raw.exec(
+      "INSERT INTO session (id, expires_at, token, created_at, updated_at, user_id) VALUES ('session', 100, 'fixture-token', 0, 0, 'sample')",
+    )
+    const insert = raw.prepare(
+      "INSERT INTO corrections (id, user_id, created_at, last_used_at, deleted_at, original_text, language) VALUES (?, 'sample', ?, ?, ?, ?, 'ru')",
+    )
+    insert.run('original', DATE, DATE, null, 'Синтетический оригинал')
+    insert.run('deleted', DATE, DATE, DATE, 'Удалённый пример')
+    for (const id of ['original', 'deleted']) {
+      raw
+        .prepare(
+          "INSERT INTO model_requests (id, correction_id, requested_model, prompt_version, parameters_json, started_at, ended_at, status, corrected_text, duration_ms, cost_usd) VALUES (?, ?, ?, 'strict-v3', '{}', ?, ?, 'succeeded', 'Пример', 42, 0.001)",
+        )
+        .run(id, id, DEFAULT_MODEL_ID, DATE, DATE)
+      raw
+        .prepare('INSERT INTO explanation_attempts VALUES (?, ?, ?)')
+        .run(id, id, JSON.stringify({ status: 'succeeded', costUsd: 0.002 }))
+      raw
+        .prepare(
+          'INSERT INTO explanations (request_id, original_start, original_end, corrected_start, corrected_end, explanation) VALUES (?, 0, 1, 0, 1, ?)',
+        )
+        .run(id, 'Синтетическое объяснение.')
+    }
+    before = snapshot(raw)
+    assert.deepEqual(raw.prepare('PRAGMA foreign_key_check').all(), [])
+    assert.throws(() => raw.exec("UPDATE corrections SET language = 'en'"))
+  } finally {
+    raw.close()
+  }
+
+  const database = new SqliteDatabase(path)
+  try {
+    assert.deepEqual(snapshot(database.db), before)
+    assert.deepEqual(database.db.pragma('foreign_key_check'), [])
+    assert.equal(database.db.pragma('foreign_keys', { simple: true }), 1)
+    assert.throws(() => database.db.exec("UPDATE corrections SET user_id = 'missing'"))
+    assert.throws(() => database.db.exec("DELETE FROM corrections WHERE id = 'original'"))
+  } finally {
+    database.close()
+  }
 })

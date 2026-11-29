@@ -2,6 +2,7 @@ import { readFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
 import {
+  CorrectionLanguage,
   CorrectionMode,
   ModelId,
   OriginalText,
@@ -17,17 +18,13 @@ import {
   explanationRequestParameters,
   type ExplanationSource,
 } from '../explanation'
-import {
-  REWRITE_CHANGE_EXPLANATION_PROMPT,
-  REWRITE_CHANGE_EXPLANATION_PROMPT_VERSION,
-  STRICT_CHANGE_EXPLANATION_PROMPT,
-  STRICT_CHANGE_EXPLANATION_PROMPT_VERSION,
-} from '../explanation/prompts'
+import { explanationPrompts } from '../explanation/prompts'
 import { BenchmarkInputError } from './run'
 import { renderExplanationReport } from './explain-report'
 
 const SourceManifest = z.object({
   schemaVersion: z.literal(2),
+  language: CorrectionLanguage.optional(),
   cases: z.array(z.object({ id: z.string().min(1), text: OriginalText })).min(1),
   attempts: z
     .array(
@@ -65,6 +62,7 @@ export type ExplanationBenchmarkResult = {
 }
 export type ExplanationBenchmarkPlan = {
   sourceFolder: string
+  language: CorrectionLanguage
   mode: CorrectionMode
   maxRequests: number
   results: ExplanationBenchmarkResult[]
@@ -98,6 +96,7 @@ export function prepareExplanationBenchmark(
     if (cases.size !== manifest.cases.length) throw new Error('Duplicate source case')
     source = openBenchmarkSource(join(sourceFolder, 'records.sqlite'))
     const seen = new Set<string>()
+    let language: CorrectionLanguage | undefined
     const results = manifest.attempts.map((attempt): ExplanationBenchmarkResult => {
       const originalText = cases.get(attempt.caseId)
       if (originalText === undefined) throw new Error('Missing source case')
@@ -113,7 +112,7 @@ export function prepareExplanationBenchmark(
       }
       if (attempt.mode !== mode) result.skipped = `Not selected for this ${mode} Explain run.`
       else if (attempt.status !== 'succeeded') result.skipped = 'No successful correction result.'
-      else {
+      if (attempt.status === 'succeeded') {
         if (!attempt.requestId || !attempt.correctionId) throw new Error('Missing source identity')
         const saved = source!.get(attempt.requestId, attempt.correctionId)
         if (
@@ -123,6 +122,14 @@ export function prepareExplanationBenchmark(
           saved.mode !== attempt.mode
         )
           throw new Error('Source manifest and database disagree')
+        const savedLanguage = CorrectionLanguage.parse(saved.language)
+        if (
+          (language && language !== savedLanguage) ||
+          (manifest.language && manifest.language !== savedLanguage)
+        )
+          throw new Error('Source correction languages disagree')
+        language = savedLanguage
+        if (result.skipped) return result
         result.correctedText = saved.correctedText
         result.changes = diffText(originalText, saved.correctedText).groups.map((group) => ({
           selection: explanationSelection(attempt.requestId!, group),
@@ -142,6 +149,7 @@ export function prepareExplanationBenchmark(
     })
     return {
       sourceFolder,
+      language: language ?? manifest.language ?? 'ru',
       mode,
       results,
       maxRequests: results.reduce((sum, result) => sum + result.changes.length, 0),
@@ -178,16 +186,7 @@ export async function runExplanationBenchmark(options: Options) {
       schemaVersion: 1,
       kind: 'explanation',
       isRejectReasoning: false,
-      prompt:
-        options.plan.mode === CorrectionMode.enum.strict
-          ? {
-              version: STRICT_CHANGE_EXPLANATION_PROMPT_VERSION,
-              text: STRICT_CHANGE_EXPLANATION_PROMPT,
-            }
-          : {
-              version: REWRITE_CHANGE_EXPLANATION_PROMPT_VERSION,
-              text: REWRITE_CHANGE_EXPLANATION_PROMPT,
-            },
+      prompt: explanationPrompts[options.plan.language][options.plan.mode],
       parameters: Object.fromEntries(
         options.plan.results
           .filter((result) => !result.skipped)
@@ -208,6 +207,7 @@ export async function runExplanationBenchmark(options: Options) {
     for (const result of run.results) {
       if (!result.changes.length) continue
       const source: ExplanationSource = {
+        language: run.language,
         originalText: result.originalText,
         correctedText: result.correctedText!,
         modelId: result.modelId,

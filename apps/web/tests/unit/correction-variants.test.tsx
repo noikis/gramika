@@ -5,7 +5,7 @@ import { correctionResult } from './fixtures'
 
 describe('correction variants', () => {
   it('keeps results from both modes in a single mobile sequence', () => {
-    const { result } = renderHook(() => useResultPair(0))
+    const { result } = renderHook(() => useResultPair(correctionResult().originalText, 'ru', 0))
     const strict = correctionResult()
     const rewrite = correctionResult({
       requestId: '00000000-0000-4000-8000-000000000003',
@@ -28,7 +28,7 @@ describe('correction variants', () => {
   })
 
   it('retains each variant display mode independently', () => {
-    const { result } = renderHook(() => useResultPair(0))
+    const { result } = renderHook(() => useResultPair(correctionResult().originalText, 'ru', 0))
     const strict = correctionResult()
     const rewrite = correctionResult({
       requestId: '00000000-0000-4000-8000-000000000003',

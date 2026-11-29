@@ -1,6 +1,6 @@
 import { RequestMetrics } from "./request-metrics.js";
 import { z } from "zod";
-import { CorrectionMode, MAX_INPUT_CHARACTERS } from "./correction.js";
+import { CorrectionLanguage, CorrectionMode, MAX_INPUT_CHARACTERS } from "./correction.js";
 
 const NullableText = z.string().nullable();
 
@@ -11,6 +11,7 @@ export const HistorySummary = z.strictObject({
   id: z.uuid(),
   createdAt: Timestamp,
   preview: z.string(),
+  language: CorrectionLanguage,
   models: z.array(z.string()),
 });
 export type HistorySummary = z.infer<typeof HistorySummary>;
@@ -87,7 +88,7 @@ export const HistoryDetail = z.strictObject({
   id: z.uuid(),
   createdAt: Timestamp,
   originalText: z.string(),
-  language: z.literal("ru"),
+  language: CorrectionLanguage,
   requests: z.array(HistoryRequest),
 });
 export type HistoryDetail = z.infer<typeof HistoryDetail>;

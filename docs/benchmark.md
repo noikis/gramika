@@ -37,6 +37,25 @@ Duplicate or unknown IDs are rejected. There is no implicit model selection.
 Existing --models commands remain Strict-only. Each selected variant receives
 every identical original once, in case/variant order.
 
+## English cases
+
+Use the tracked set of 100 synthetic English cases from the repository root.
+
+```powershell
+npm run benchmark -w apps/server -- --language en --cases benchmark-fixtures/english-cases.json --models google/gemma-4-26b-a4b-it
+```
+
+Omit the flag or pass `--language ru` for Russian. Each run uses one language.
+For a paid run, add `--execute` and confirm the exact request count interactively.
+Use `--variants` to compare English Strict and Gentle Rewrite.
+
+The case IDs identify the categories, covering grammar, usage, mechanics, longer
+texts, and valid informal and regional English. For Strict, assess grammar,
+remaining or introduced errors, naturalness, and minimality. For Rewrite, check
+faithfulness and proportionate changes. In both modes, check meaning, tone,
+register, regional conventions, and overcorrection alongside latency, tokens,
+and cost.
+
 ## Preview, then authorize spending
 
 Run commands yourself from the repository root. Relative cases paths are resolved
@@ -93,10 +112,10 @@ To test only Rewrite across models:
 npm run benchmark -w apps/server -- --cases benchmark-data/cases.json --variants google/gemma-4-26b-a4b-it:gentle-rewrite,google/gemini-3.1-flash-lite:gentle-rewrite
 ```
 
-The runner uses the production strict-v3 and rewrite-v1 prompts, identical
+The runner uses the selected language’s production prompts and identical
 production parameters (including disabled reasoning and max_tokens: 8192),
-response validation and 60-second timeout. Prompts are checked against their
-expected versions so future changes require a deliberate benchmark update.
+response validation and 60-second timeout. The run records the actual prompt text and
+version for each selected mode.
 Benchmarks accept valid outputs even when the provider returns reasoning
 fields or reports reasoning tokens; reported usage and costs are retained.
 Ordinary application corrections retain their reasoning-response guard.
@@ -132,7 +151,7 @@ overwritten. The folder contains:
 
 - `records.sqlite`: normal correction/request records, isolated from everyday
   history. Each sentence has one correction with its attempted model/mode requests.
-- `run.json`: schema version 2, exact prompts and versions by mode, parameters
+- `run.json`: schema version 2, correction language, exact prompts and versions by mode, parameters
   by model, selected variants and case order, timestamps, completion state, case
   texts, per-attempt mode/variant IDs, and saved request identifiers.
 - `report.html`: a self-contained comparison, updated after every attempt.
@@ -199,7 +218,7 @@ set of cases. A Strict-only source has no eligible Rewrite changes.
 The preview opens only the supplied source database read-only. It does not read
 credentials, send requests, create output files or run migrations. It prints the
 selected mode, prompt version and exact explanation count for this source snapshot. Do not combine `--explain-run`
-with `--cases`, `--models` or `--variants`.
+with `--cases`, `--models`, `--variants` or `--language`.
 
 Add `--execute` when ready to spend and type the displayed `RUN N` confirmation
 in an interactive terminal. The prepared snapshot is used after confirmation;
@@ -208,10 +227,9 @@ changes, execution sends no requests. Repeating this command creates a fresh
 Explain run and may charge for the same changes again; it does not reuse app
 history explanations or prior Explain benchmarks.
 
-Requests use the actual application prompts: `explain-v1` for Strict and
+Requests derive the language from the stored corrections and use the actual application prompts. Russian uses `explain-v1` for Strict and
 `explain-rewrite-v1` (unchanged shared core plus the approved Rewrite prompt) for
-Gentle Rewrite, along with the application's existing
-request settings. Gemini explanations explicitly use `reasoning: { effort: 'minimal' }`
+Gentle Rewrite. English uses its own Strict and Rewrite explanation prompts. The application’s existing request settings also apply. Gemini explanations explicitly use `reasoning: { effort: 'minimal' }`
 in both the app and benchmark; Gemma explanations still use disabled reasoning.
 Like correction benchmarks, Explain
 benchmarks accept otherwise valid answers with reasoning metadata and retain
@@ -234,6 +252,6 @@ A new folder under `apps/server/benchmark-data/explain-runs/` contains:
   explanation** below it. No additional requests happen when viewing the report.
 
 Judge explanations manually for accuracy, focus, contextual reasoning, honesty
-about optional or questionable edits, clear Russian and the five-sentence ceiling.
+about optional or questionable edits, clear language matching the correction and the five-sentence ceiling.
 Agents may test helper functions with mocked transport only and must never invoke
 the benchmark CLI, including preview.

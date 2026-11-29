@@ -15,11 +15,10 @@ const { renderToStaticMarkup } = webRequire(
   'react-dom/server',
 ) as typeof import('../../../../web/node_modules/@types/react-dom/server')
 
+const webModules = new Map<string, { exports: Record<string, unknown> }>()
+
 /** Test-only compiler for the actual web modules. No effects, DOM or HTTP server. */
-function loadWebModule(
-  filename: string,
-  cache = new Map<string, { exports: Record<string, unknown> }>(),
-): Record<string, unknown> {
+function loadWebModule(filename: string, cache = webModules): Record<string, unknown> {
   if (cache.has(filename)) return cache.get(filename)!.exports
   const module = { exports: {} as Record<string, unknown> }
   cache.set(filename, module)
@@ -42,6 +41,7 @@ function loadWebModule(
   ) => void
   compiled(
     (id) => {
+      if (id.endsWith('.css')) return {}
       if (!id.startsWith('.')) return localRequire(id)
       const base = resolve(dirname(filename), id)
       const target = [base + '.tsx', base + '.ts', resolve(base, 'index.ts')].find((candidate) =>
@@ -61,23 +61,30 @@ export function renderResult(
   corrected: string,
   variant: 'workspace' | 'history' | 'compact' = 'workspace',
 ) {
-  const { ResultView } = loadWebModule(
-    resolve(__dirname, '../../../../web/src/components/result-view.tsx'),
-  )
+  const webSource = resolve(__dirname, '../../../../web/src')
+  const { ResultView } = loadWebModule(resolve(webSource, 'components/results/ResultView.tsx'))
+  const { LocaleProvider } = loadWebModule(resolve(webSource, 'i18n/use-locale.tsx'))
+  const { SpeechProvider } = loadWebModule(resolve(webSource, 'hooks/use-speech-synthesis.tsx'))
+  const result = createElement(ResultView as ComponentType<Record<string, unknown>>, {
+    result: {
+      originalText: original,
+      correctedText: corrected,
+      language: 'ru',
+      requestId: '00000000-0000-4000-8000-000000000000',
+      mode: 'strict',
+    },
+    view: 'changes',
+    onViewChange: () => {},
+    labelId: 'result-label',
+    compact: variant === 'compact',
+    actions: variant === 'workspace' ? undefined : createElement('button', null, 'Copy'),
+  })
   return renderToStaticMarkup(
-    createElement(ResultView as ComponentType<Record<string, unknown>>, {
-      result: {
-        originalText: original,
-        correctedText: corrected,
-        requestId: '00000000-0000-4000-8000-000000000000',
-        mode: 'strict',
-      },
-      view: 'changes',
-      onViewChange: () => {},
-      labelId: 'result-label',
-      compact: variant === 'compact',
-      actions: variant === 'workspace' ? undefined : createElement('button', null, 'Copy'),
-    }),
+    createElement(
+      LocaleProvider as ComponentType,
+      null,
+      createElement(SpeechProvider as ComponentType, null, result),
+    ),
   )
 }
 
@@ -87,7 +94,7 @@ export function renderExcerpt(
   spans: ChangeGroup['originalSpans'],
 ) {
   const { ComparisonExcerpt } = loadWebModule(
-    resolve(__dirname, '../../../../web/src/components/comparison-excerpt.tsx'),
+    resolve(__dirname, '../../../../web/src/components/results/ComparisonExcerpt.tsx'),
   )
   return renderToStaticMarkup(
     createElement(ComparisonExcerpt as ComponentType<Record<string, unknown>>, {

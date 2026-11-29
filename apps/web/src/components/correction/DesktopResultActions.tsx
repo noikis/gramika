@@ -1,8 +1,10 @@
-import { CorrectionMode, type CorrectionResult } from '@gramota/contracts'
+import type { WorkspaceResult } from '../../lib/workspace-storage'
+import { CorrectionMode } from '@gramota/contracts'
 import type { ChangeGroup } from '@gramota/text-diff'
 import type { Correction } from './types'
 import { visibleFragment } from '../../lib/whitespace-display'
 import { Button } from '../ui/button'
+import { VariantModelActions } from './VariantModelActions'
 import { Icon } from '../ui/icon'
 import { useLocale } from '../../i18n/use-locale'
 
@@ -28,6 +30,7 @@ export function DesktopVersionChoices({ correction }: { correction: Correction }
           </Button>
         ))}
       </div>
+      <VariantModelActions correction={correction} />
       <p className="metric-caption">{t('keepVariants')}</p>
     </section>
   )
@@ -38,7 +41,7 @@ export function DesktopCorrections({
   groups,
   onExplain,
 }: {
-  result: CorrectionResult
+  result: WorkspaceResult
   groups: ChangeGroup[]
   onExplain: (group: ChangeGroup) => void
 }) {
@@ -52,7 +55,7 @@ export function DesktopCorrections({
         <ol className="desktop-corrections-list">
           {groups.map((group, index) => (
             <li key={group.id}>
-              <p>
+              <p lang={result.language}>
                 {index + 1}.{' '}
                 {visibleFragment(
                   result.originalText.slice(group.originalRange.start, group.originalRange.end),

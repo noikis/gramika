@@ -125,7 +125,12 @@ export function useTranslation(initial: SavedTranslation | null, locale: string)
     setTargetState(defaultTarget(locale))
   }
 
-  function clear() {
+  function clear(resetSource?: TranslationSource) {
+    if (resetSource) {
+      setSourceState(resetSource)
+      const preferredTarget = loadTarget(locale)
+      setTargetState(preferredTarget === resetSource ? 'en' : preferredTarget)
+    }
     setRequest(null)
     setSaved(null)
     if (tools.activeTab === 'translation') tools.close()
@@ -150,26 +155,39 @@ export function useTranslation(initial: SavedTranslation | null, locale: string)
     if (saved) setSaved({ ...saved, source: value, translatedText: '' })
   }
 
-  function translate(scope: TranslationScope, sourceText: string, selectedText?: string) {
+  function translate(
+    scope: TranslationScope,
+    sourceText: string,
+    selectedText?: string,
+    sourceLanguage?: TranslationSource,
+  ) {
     const text = selectedText?.trim() || sourceText.trim()
     if (!text || query.isFetching) return
+    const from = sourceLanguage ?? source
+    const to = sourceLanguage === target ? (from === 'ru' ? 'en' : 'ru') : target
+    setSourceState(from)
+    setTargetState(to)
     tools.open('translation')
-    setSaved({ scope, sourceText: text, source, target, translatedText: '' })
-    setRequest({ scope, text, source, target })
+    setSaved({ scope, sourceText: text, source: from, target: to, translatedText: '' })
+    setRequest({ scope, text, source: from, target: to })
   }
 
-  function open(scope: TranslationScope, sourceText: string) {
+  function open(scope: TranslationScope, sourceText: string, sourceLanguage?: TranslationSource) {
     const text = sourceText.trim()
-    if (saved && saved.scope === scope && saved.sourceText === text) {
+    const from = sourceLanguage ?? source
+    const to = sourceLanguage === target ? (from === 'ru' ? 'en' : 'ru') : target
+    if (saved && saved.scope === scope && saved.sourceText === text && saved.source === from) {
       tools.open('translation')
       return
     }
     setRequest(null)
+    setSourceState(from)
+    setTargetState(to)
     setSaved({
       scope,
       sourceText: text,
-      source,
-      target,
+      source: from,
+      target: to,
       translatedText: '',
     })
     tools.open('translation')

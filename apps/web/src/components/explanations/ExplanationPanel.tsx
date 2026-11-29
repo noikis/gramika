@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { ExplanationInput } from '@gramota/contracts'
+import type { CorrectionLanguage, ExplanationInput } from '@gramota/contracts'
 import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
 import { useLocale } from '../../i18n/use-locale'
@@ -11,9 +11,11 @@ import { selectedTextWithin, type TranslationController } from './explanation-sh
 type Outcome = { explanation: string | null; error: string | null }
 export function ExplanationPanel({
   selection,
+  language = 'ru',
   translation,
 }: {
   selection: ExplanationInput
+  language?: CorrectionLanguage
   translation?: TranslationController
 }) {
   const { t } = useLocale()
@@ -60,20 +62,23 @@ export function ExplanationPanel({
           <div className="explanation-heading">
             <p className="explanation-label">{t('explanation')}</p>
             <div className="explanation-actions">
-              <SpeechButton
-                sourceId={`explanation-${bodyId}`}
-                lang="ru-RU"
-                getSelection={() => selectedTextWithin(bodyRef.current)}
-                getText={() =>
-                  selectedTextWithin(bodyRef.current) ??
-                  bodyRef.current?.textContent ??
-                  outcome.explanation ??
-                  ''
-                }
-              />
+              {language === 'ru' && (
+                <SpeechButton
+                  sourceId={`explanation-${bodyId}`}
+                  lang="ru-RU"
+                  getSelection={() => selectedTextWithin(bodyRef.current)}
+                  getText={() =>
+                    selectedTextWithin(bodyRef.current) ??
+                    bodyRef.current?.textContent ??
+                    outcome.explanation ??
+                    ''
+                  }
+                />
+              )}
               {translation && (
                 <TranslationAction
                   scope="explanation"
+                  sourceLanguage={language === 'en' ? 'en' : undefined}
                   getSelection={() => selectedTextWithin(bodyRef.current)}
                   getText={() => bodyRef.current?.textContent ?? outcome.explanation ?? ''}
                   translation={translation}
@@ -81,7 +86,7 @@ export function ExplanationPanel({
               )}
             </div>
           </div>
-          <p ref={bodyRef} className="explanation-text" lang="ru" role="status">
+          <p ref={bodyRef} className="explanation-text" lang={language} role="status">
             {outcome.explanation}
           </p>
         </>

@@ -7,6 +7,7 @@ export const REQUEST_ID = '00000000-0000-4000-8000-000000000002'
 export function correctionResult(overrides: Partial<CorrectionResult> = {}): CorrectionResult {
   return {
     isCached: false,
+    language: 'ru',
     correctionId: CORRECTION_ID,
     requestId: REQUEST_ID,
     originalText: 'Привет мир',

@@ -70,8 +70,8 @@ export function CorrectionComparison({
         <dl>
           <div>
             <dt>{t('original')}</dt>
-            <dd>
-              <DictionaryExcerpt dictionary={dictionary}>
+            <dd lang={result.language}>
+              <DictionaryExcerpt dictionary={result.language === 'ru' ? dictionary : undefined}>
                 <ComparisonExcerpt
                   text={result.originalText}
                   range={current.originalRange}
@@ -83,8 +83,8 @@ export function CorrectionComparison({
           </div>
           <div>
             <dt>{t('corrected')}</dt>
-            <dd>
-              <DictionaryExcerpt dictionary={dictionary}>
+            <dd lang={result.language}>
+              <DictionaryExcerpt dictionary={result.language === 'ru' ? dictionary : undefined}>
                 <ComparisonExcerpt
                   text={result.correctedText}
                   range={current.correctedRange}
@@ -100,6 +100,7 @@ export function CorrectionComparison({
         <ExplanationPanel
           key={JSON.stringify(selection)}
           selection={selection}
+          language={result.language}
           translation={translation}
         />
       )}

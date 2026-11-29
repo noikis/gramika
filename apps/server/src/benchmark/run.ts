@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import {
+  CorrectionLanguage,
   CorrectionMode,
   ErrorCode,
   ModelId,
@@ -14,10 +15,7 @@ import {
   AttemptError,
   createCorrectionService,
   OPENROUTER_REQUEST_DEFAULTS,
-  STRICT_PROMPT_VERSION,
-  STRICT_PROMPT,
-  REWRITE_PROMPT,
-  REWRITE_PROMPT_VERSION,
+  correctionPrompts,
   type CorrectionTransport,
 } from '../correction'
 
@@ -32,8 +30,9 @@ export const BENCHMARK_MODELS = MODELS
 export function assertBenchmarkPrompt(
   version: string,
   mode: CorrectionMode = CorrectionMode.enum.strict,
+  language: CorrectionLanguage = 'ru',
 ) {
-  const expected = mode === CorrectionMode.enum.strict ? 'strict-v3' : 'rewrite-v1'
+  const expected = correctionPrompts[language][mode].version
   if (version !== expected)
     throw new BenchmarkInputError('Unexpected benchmark prompt version for ' + mode + '.')
 }
@@ -45,8 +44,14 @@ export function parseBenchmarkVariants(value: string) {
   })
 }
 
-export function prepareBenchmark(cases: unknown, models?: unknown, variants?: unknown) {
-  assertBenchmarkPrompt(STRICT_PROMPT_VERSION)
+export function prepareBenchmark(
+  cases: unknown,
+  models?: unknown,
+  variants?: unknown,
+  language: unknown = 'ru',
+) {
+  const parsedLanguage = CorrectionLanguage.safeParse(language)
+  if (!parsedLanguage.success) throw new BenchmarkInputError('Use --language ru or en.')
   const parsedCases = z
     .array(z.strictObject({ id: z.string().trim().min(1).max(200), text: OriginalText }))
     .min(1)
@@ -90,8 +95,8 @@ export function prepareBenchmark(cases: unknown, models?: unknown, variants?: un
   }))
   if (new Set(choices.map((choice) => choice.id)).size !== choices.length)
     throw new BenchmarkInputError('Duplicate model/mode variants are not allowed.')
-  assertBenchmarkPrompt(REWRITE_PROMPT_VERSION, CorrectionMode.enum['gentle-rewrite'])
   return {
+    language: parsedLanguage.data,
     cases: parsedCases.data,
     models: [...new Set(choices.map((choice) => choice.modelId))].map((id) =>
       BENCHMARK_MODELS.find((model) => model.id === id)!,
@@ -127,6 +132,7 @@ type Options = {
   cases: unknown
   models?: unknown
   variants?: unknown
+  language?: unknown
   outputRoot: string
   transport: CorrectionTransport
   shouldStop?: () => boolean
@@ -139,7 +145,7 @@ type Options = {
 export async function runBenchmark(options: Options) {
   let database: SqliteDatabase | undefined
   try {
-    const plan = prepareBenchmark(options.cases, options.models, options.variants)
+    const plan = prepareBenchmark(options.cases, options.models, options.variants, options.language)
     mkdirSync(options.outputRoot, { recursive: true })
     const folder = mkdtempSync(
       join(options.outputRoot, new Date().toISOString().replace(/[:.]/g, '-') + '-'),
@@ -153,9 +159,7 @@ export async function runBenchmark(options: Options) {
       prompts: Object.fromEntries(
         plan.variants.map((variant) => [
           variant.mode,
-          variant.mode === CorrectionMode.enum.strict
-            ? { version: STRICT_PROMPT_VERSION, text: STRICT_PROMPT }
-            : { version: REWRITE_PROMPT_VERSION, text: REWRITE_PROMPT },
+          correctionPrompts[plan.language][variant.mode],
         ]),
       ),
       parameters: Object.fromEntries(
@@ -226,6 +230,9 @@ export async function runBenchmark(options: Options) {
             correctionId,
             undefined,
             variant.mode,
+            false,
+            undefined,
+            plan.language,
           )
           attempt.correctionId = result.correctionId
           attempt.requestId = result.requestId

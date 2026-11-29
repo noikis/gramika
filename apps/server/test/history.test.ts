@@ -12,6 +12,7 @@ const date = '2026-10-18T01:00:00.000Z'
 function begin(db: SqliteDatabase, text = 'Привет мир!', at = date) {
   const ids = { correctionId: randomUUID(), requestId: randomUUID() }
   db.corrections.beginAttempt({
+    language: 'ru',
     ids: ids,
     originalText: text,
     modelId: 'fictional/model-a',

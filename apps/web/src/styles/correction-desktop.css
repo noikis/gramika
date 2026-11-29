@@ -28,13 +28,92 @@
   .desktop-flow-intro p {
     font: 13px/1.5 var(--font-sans);
   }
-  .desktop-variant-heading h2 {
-    font-size: 14px;
+  .editors.desktop-flow-workspace {
+    --desktop-card-padding: var(--space-5);
+    grid-template-areas: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Share the five card rows so wrapped headers and extra controls stay aligned. */
+    grid-template-rows: auto var(--editor-height) auto auto auto auto;
+    row-gap: 0;
+  }
+  .desktop-flow-workspace > .desktop-original-column,
+  .desktop-flow-workspace > .result-editor {
+    display: grid;
+    grid-row: 1 / span 6;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    align-self: stretch;
+  }
+  .desktop-flow-workspace > .desktop-original-column {
+    grid-column: 1;
+  }
+  .desktop-flow-workspace > .result-editor {
+    grid-column: 2;
+  }
+  .desktop-flow-workspace .desktop-writing-card {
+    display: grid;
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    grid-template-rows: subgrid;
+    min-width: 0;
+    padding: var(--desktop-card-padding);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 14px 45px #363f3012;
+  }
+  .desktop-writing-card > .editor-heading,
+  .desktop-result-toolbar {
+    grid-row: 1;
+    min-height: 52px;
+    margin: 0 0 var(--space-3);
+    align-self: center;
+  }
+  .desktop-writing-card > .editor-heading button {
+    min-height: 52px;
+  }
+  .desktop-result-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .desktop-flow-workspace .desktop-result-toolbar .desktop-variant-heading {
+    position: static;
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-1);
+    margin: 0;
+  }
+  .desktop-variant-heading:not(:has(button)) {
+    display: block;
+  }
+  .desktop-result-toolbar .desktop-variant-heading h2 {
+    text-align: start;
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+  .desktop-variant-heading > button {
+    width: 36px;
+    min-height: 44px;
   }
   .desktop-variant-heading > button:last-child {
     grid-column: 3;
   }
-  .desktop-flow-result .mobile-result-reading {
+  .desktop-result-model {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .desktop-result-card .workspace-result,
+  .desktop-flow-result {
+    display: contents;
+  }
+  .desktop-writing-card > .editor-input,
+  .desktop-flow-result .mobile-result-reading,
+  .desktop-empty-result {
+    grid-row: 2;
     min-width: 0;
   }
   .desktop-flow-result .mobile-result-reading .editor-input,
@@ -53,16 +132,50 @@
     resize: none;
     overflow-y: auto;
   }
-  .desktop-flow-result .desktop-result-footer {
+  .desktop-empty-result {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    text-align: center;
+  }
+  .desktop-writing-tools {
+    grid-row: 3;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    min-height: 52px;
-    margin: 12px 0 0;
+    gap: var(--space-2);
+    min-height: var(--control);
+    margin: var(--space-3) 0 var(--space-4);
+    align-self: center;
+  }
+  .desktop-original-tools .speech-row {
+    margin: 0;
     padding: 0;
+  }
+  .desktop-result-footer .result-toggle {
+    margin-inline-start: auto;
   }
   .desktop-result-footer > button {
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--text-xs);
+  }
+  .desktop-writing-action {
+    grid-row: 4;
+    align-self: center;
+  }
+  .desktop-writing-action > button,
+  button.desktop-writing-action {
+    width: 100%;
+    min-height: 52px;
+  }
+  .desktop-writing-extra {
+    grid-row: 5;
+    margin-top: var(--space-3);
+  }
+  .desktop-original-details,
+  .desktop-result-details {
+    grid-row: 6;
   }
   .desktop-flow-stage .desktop-correction-sidebar {
     position: fixed;
@@ -173,13 +286,9 @@
     width: 100%;
   }
 }
-@media (min-width: 900px) and (max-height: 700px) {
-  .desktop-flow-workspace {
+@media (min-width: 721px) and (max-height: 760px) {
+  .editors.desktop-flow-workspace {
     --editor-height: 8.5rem;
-  }
-}
-@media (min-width: 721px) and (max-width: 899px) {
-  .desktop-flow-workspace > .result-editor {
-    margin-top: 36px;
+    --desktop-card-padding: var(--space-4);
   }
 }

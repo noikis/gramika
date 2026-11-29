@@ -679,17 +679,6 @@
     line-height: var(--line-height);
   }
 
-  .correction-workspace .result-editor:not(:has(.workspace-result)) {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-  }
-
-  .correction-workspace .result-editor:not(:has(.workspace-result)) .result-box {
-    display: grid;
-    place-items: center;
-    height: 100%;
-  }
-
   .translation-stage {
     align-items: flex-start;
   }
