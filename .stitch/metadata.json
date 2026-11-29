@@ -1,0 +1,86 @@
+{
+  "projectId": "10915662675235022988",
+  "title": "Gramika",
+  "screens": [
+    {
+      "screenId": "9111899e0bd04e3e932cffe66553a8da",
+      "title": "Desktop · Light · Review",
+      "deviceType": "DESKTOP",
+      "canvasWidth": 1440,
+      "canvasHeight": 900,
+      "html": "designs/desktop-light-result.html",
+      "screenshot": "designs/desktop-light-result.png"
+    },
+    {
+      "screenId": "42438f67f7074685a04e6be879e29284",
+      "title": "Desktop · Dark · Review",
+      "deviceType": "DESKTOP",
+      "canvasWidth": 1440,
+      "canvasHeight": 900,
+      "html": "designs/desktop-dark-result.html",
+      "screenshot": "designs/desktop-dark-result.png"
+    },
+    {
+      "screenId": "031a1d6567fa4b9c8fd24ffc073b0ec6",
+      "title": "Mobile · Light · Review",
+      "deviceType": "MOBILE",
+      "canvasWidth": 390,
+      "canvasHeight": 844,
+      "html": "designs/mobile-light-result.html",
+      "screenshot": "designs/mobile-light-result.png"
+    },
+    {
+      "screenId": "b94180bce282498ca4176190ad0eca17",
+      "title": "Mobile · Dark · Draft",
+      "deviceType": "MOBILE",
+      "canvasWidth": 390,
+      "canvasHeight": 844,
+      "html": "designs/mobile-dark-draft.html",
+      "screenshot": "designs/mobile-dark-draft.png"
+    },
+    {
+      "screenId": "fed6f0c3b53d4ea4a9cc99e770af9c46",
+      "title": "Corrections exploration · Desktop draft",
+      "deviceType": "DESKTOP",
+      "canvasWidth": 1440,
+      "canvasHeight": 900,
+      "html": "designs/corrections-desktop-draft.html",
+      "screenshot": "designs/corrections-desktop-draft.png"
+    },
+    {
+      "screenId": "800b5cf838014663b2ab52e7c3ef2339",
+      "title": "Corrections exploration · Desktop review",
+      "deviceType": "DESKTOP",
+      "canvasWidth": 1440,
+      "canvasHeight": 900,
+      "html": "designs/corrections-desktop-review.html",
+      "screenshot": "designs/corrections-desktop-review.png"
+    },
+    {
+      "screenId": "a39cdc9c8d0f4c13909e5627043cab71",
+      "title": "Corrections exploration · Mobile draft",
+      "deviceType": "MOBILE",
+      "canvasWidth": 390,
+      "canvasHeight": 844,
+      "html": "designs/corrections-mobile-draft.html",
+      "screenshot": "designs/corrections-mobile-draft.png"
+    },
+    {
+      "screenId": "9a89d248c19a4a5984963709cd7518cd",
+      "title": "Corrections exploration · Mobile review",
+      "deviceType": "MOBILE",
+      "canvasWidth": 390,
+      "canvasHeight": 844,
+      "html": "designs/corrections-mobile-review.html",
+      "screenshot": "designs/corrections-mobile-review.png"
+    }
+  ],
+  "designSystem": {
+    "assetId": "8e550f7d5a7b4c9ab43110da53d6cf76",
+    "designBrief": "DESIGN.md",
+    "primaryColor": "#176b4c",
+    "backgroundColor": "#f5f3ec",
+    "fontFamily": "Manrope",
+    "writingFontFamily": "Spectral"
+  }
+}

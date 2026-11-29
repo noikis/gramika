@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
+<title>Gramika — Проверка текста</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Spectral:ital,wght@0,400;0,500;1,400&amp;family=Literata:ital,wght@1,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#176b4c',
+              dark: '#10523a',
+              light: '#dbeade',
+              soft: '#eef6f0',
+            },
+            surface: {
+              DEFAULT: '#fffefa',
+              canvas: '#f5f3ec',
+              container: '#eee9dd',
+              low: '#f1f5f0',
+              dim: '#d7dbd6',
+            },
+            ink: {
+              DEFAULT: '#24332d',
+              variant: '#5b6861',
+              subtle: '#7d8d80',
+            },
+            outline: {
+              DEFAULT: '#7d8d80',
+              variant: '#dfe3dc',
+            }
+          },
+          fontFamily: {
+            sans: ['Manrope', 'sans-serif'],
+            writing: ['Spectral', 'serif'],
+            wordmark: ['Literata', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .material-symbols-outlined.filled {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Subdued dotted marker for removed whitespace */
+    .space-deleted-marker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f5dfdc;
+      color: #9b3539;
+      border: 1px dashed #cf8184;
+      border-radius: 4px;
+      padding: 0 4px;
+      font-size: 13px;
+      line-height: 1.2;
+      margin: 0 2px;
+      height: 18px;
+      vertical-align: middle;
+      font-family: monospace;
+      font-weight: 600;
+    }
+  </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;500;600&amp;family=Literata:ital,wght@1,700&amp;display=swap"><style id="gramika-proposal-finish">
+     .proposal-brand{gap:0!important;flex-shrink:0}
+     .proposal-wordmark{font-family:Literata,Georgia,serif!important;font-style:italic;font-weight:700;margin-left:-1px}
+     [class~="font-writing"]:not(.proposal-wordmark){font-family:Spectral,Georgia,serif!important;font-style:normal}
+     main :is([id$="-heading"],.uppercase){text-transform:none!important;letter-spacing:normal!important}
+     main :is(button,select):focus-visible,[contenteditable]:focus-visible{outline:2px solid #176b4c;outline-offset:2px}
+     main{min-width:0}main button{min-height:48px;height:auto}
+       .proposal-draft-header{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}
+       .proposal-draft-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;min-width:0}
+       .proposal-draft-actions>button{flex:1 1 116px;justify-content:center}
+       .proposal-result-actions{display:flex;flex-wrap:wrap;gap:8px}.proposal-result-actions>button{flex:1 1 143px;min-width:0;gap:4px;padding-inline:9px}[contenteditable]{white-space:pre-wrap}
+     
+   </style></head>
+<body class="bg-[#f5f3ec] text-[#24332d] min-h-[100dvh] w-full flex flex-col font-sans antialiased m-0 p-0 selection:bg-[#dbeade]">
+<!-- Top bar (Header) -->
+<header class="bg-[#fffefa] border-b border-[#dfe3dc] px-4 h-14 flex items-center justify-between sticky top-0 z-30 shrink-0">
+<!-- Brand Logo -->
+<a class="flex items-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-[#176b4c] rounded-lg proposal-brand" href="#" aria-label="Грамика">
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAApIklEQVR42u2debwkZXnvv8/7VlX32WYBZoZlEAEHERAE9y2Dy8UIIhPlqDFeiUnUqBdlUdTcex1OTOIKKC6JGq4SF5QjIItBxQCjUVREI8uAiCLbMA7D7Gfprnrf5/5RVd1V1dUz5N6Z4UD64XOGPuf06a6u93mf9ff8XhjIQAYykIEMZCADGchABjKQgQxkIAMZyEAGMpCBDGQgAxnIQAYykJ0lkn0NZCADGez8gTyqYga3YM5ulsfVGwmgj9rNXLlSWL1aOGxd+fMevrh7TbdVfrd6sXLYYcrEhD6K1/64UIDdu/grVxq4PrVsZ69yyE5475UYWG44fLFy22HKxIQfKMBc+gwrVwpcb5hY5XqUbeX4KNOt/ayyv3qeALK34vdCmG/ENPAqgEP9jEe2iJiNqD4o6h+w1tzfNtzHx67Y2vueyy0c63ehMuyWjfPYVYB8V06sSoo/bpz2qoPi0D1TnH+eCkfj9WCUxURBgM1CHpHu7VUt3GZNb4kqeA/OeWAtyK8V+ZUgP/FhdAMfmby3fC3LA1jlmcAPLMDuMPGrVwuTky7/DMFZK57pvJ4g6HGiHKmhHUYAr5B4UFVEPGQLJJJ+qYLzmv1MUBRB0ruiBrBYA9akz/cK7WQK4VeIfM8I304+dsXPO9c2Pm6zuMEPFGCX+Hbo3Nz3nvTEwJvXqvrXgh6tjRCch8SBapzuZCRdSAEQzda5a2AzBZAsQ1XAGEmfqRRMsKejHhJIYFAj0EoAbsLIRb7lJjn/qntrr3WgADtv4YOzTnqeevlrcCtoRGOaOEi8R8SharKdLCX3qR3jXvgn+71X7dwLRTEiPXdFS1WMVDtEPM5brDEEFlrxZvVcapHPJp/IrML4uOXiSb9TAtH/ggogXDxueE1q6oP3rniB95yFdycSBulOR+Jsh5vSYhXWWBVQn21yk25jke6i5nHA9u5OSQGkEqJ5j4pXNJQwgHbsFLnMqv1Yct63fgbAxeM2/xwDBXikuz7b8dFZK57i1E8oMk5gYDb2KuJFxAgi2i9WzhXAp2E+RqT/R9fyQhe/lcrzc9eR/yJTIEVVwIMaotCQJE6RL2rbf5Dzr7oXRTh7pcw1tzD3FGDl8oCJVQmnLG+aRQveI/izNLCjxIkDo4At7fI8mBMp7/58cXwW5BUVQEEFpPTEwvpr4cbI9jSsznooqTvyqSI4vx7H3/pzL//UXLQGds4svCKw0jBxoQtO/5PnMNa8lMi+nthHOI1RMYgYzVapvDOlv0pLIcIrKIkU08HsNUTL1l0ewRbRzsUX/kpIYxHnYmCMyL5cnn3IC/W5B/2EMy5fz8rlAavu8YNeQNHkC8rEhA/OPPG9GvhVCEczG8eI8SBBcUN2d24fM17clIUYr+PvvdeOZdBq8LAd06iV188el66npDUS4NUxG7ex5iXGRDfYM145zsSqJAtuH3UL/Oi7gPFxy+Sk4y0vnW/mj/6zhOZknW55EIcxQacwgyrGyI7ceG0Er5rWAkrmWgQjJdNfG/zVfd+TIQgd81G9Hu8zh6IOkZDQoIn/Wz33ypWdKuajGBcIj2apMvf3p6442ET+EprhUcy02+o1EBHpmGzNbmI1RSvGddrnqoSsqqeKSLZe+Wtr+Q5IzYfS/qZfStdQiUPyCqNmD9I39ggwFAbSjr/uRpqnMDHZLga9j2UL8J9TiGzxw9NecYwL5Eqs3ZfEx4gE+Dx/E1S9Sna3jTGpT5eiAkg30adavylaAa+o1PgRLUf4uWJQeVwVnypUR5k6T1ec910lyBUkdznWCJDQDENa7e/6kebJTExue7SUQB7NnR+cevzzNAquUisLcZp0glIthOLZLhIRXNwG9dkCGimVdHNxPtWG3F0UM4R8EdJPkf++7FqkVy9qrYGq4n3unlLr5D0Ygxka7uMutBB4EtMIImbjH3ptvozzJmeyWFIf3zFA5vPDM094ujf2+yqygEQTBFvczaX7bwQ/09KDlyyV4eGmurYTjMkKOloK+HOLK0Y6niMNI1QlDQNERBTSx6XszUhZASq+RTI9sSJENiAyhmYQMBw2GIqa7DkyxgObH+bK22/EGNvxAsVMUqXgOtTHREHEbHK1n9dcwWock5N+d7bPg0ehwON45wnLnNhvYyqLL9VNAtZY4pkpTnnecXLB695Ba3ZarJDGh9U8XCrVm7L5lm6UnqUE2icA7FcYlM4fY40Bk72esWmjyAzxb7f9lCt++UNkdAx1Pusr1ew4ryASMhu3GYpebre1Pucmr3hTJy563KWBisAEvOukBSYwl2PNEpKC2ZfU70ufUH6P4VGmZqcZHm7QiCLwCQaHEd/5EhwiDoNDNEFIf9Z9XvYYh8l+Z+n+ffHnpvjz7G9FHWiCakLs2sRxi3ZrlvbMFNMz2/B+mgt/sQpMt6ZQylilmEpqqgRKwGzcohH+uTn9xPenKeLy4PFWCBJYbpm4x8nzln1douAFxC4N+HbglNQrEkbc8NvVXPjja7hz/VqOWLqMPUdHSZI2IqZQwpO8U0M1vC+m7049iXfZGigu+8ofa/a4+zdpf0k7wUPhP5O+VxQEbJ6e5syrvsq2uI0Y09/Reu1mNpIGNKhPJLDHmec8eZV+6Lu/Y3zcsnr14wQQkpU/zWmvOJ2h6FxacXfxqylb7te190KdSyCeZe95i7n6Le/nyCccRNJud2M43fEn9V6JGk0w4XYKCh1VgSQhTmKc99hO3FF+6UQ9zaFRLvnFjzn5gg8RDo9kMAPtrSN0MpLc14lgbJqrBtYQu/u8zh7NvOduggl2Ncgk2C1B32smHWe88misfIh2koDYupK6QO3io6rqPdZaCRsLWbv+Qc686iL+7dQJoFWIrNhuv0dRoqjB9+74FT+46zawFs3yd1GwCM0wZKzZYI/mGPvOW8BBey7mCXssJrQRtKdpJTHW2lLjKDf337z5p1mnWLp1gRqt1Cxc7dSR1aeGJfGOZvgEmfLn68TEG7h43MLkYzoIlNwC2J/MfF5N0MjSPalGX2L65NypPU4fOq9tbYuMjXHjQ7/n/ocfZOm8hcQuQar9gEpdwKnSaAzz779Zzcv+cUJxbel0kSVLH1WzwC4zRTZg/vCoHrnPAbLiiGdxyjOPZc9582jNTGFNnrEqjTBk3cb1fO83t0DUyJBkNQUqKfYhjJR3AIpgpZUkMhT9GWcef5F7zeS3O5XSx2QQePG4YXLSmRumT6UZPoPExQgWUeiXbdXlzh2sXidvZ2brNt00NQXGpqlfNdCi0tHRNFr/xxuugXab4bE9iIbndb9GF0g0Nj//XsKRMYJGk81xS37429s485LPc8zH381Vt/6CxtAo3jvIYgjCJt+78xY2bHqIMAwpRg+dWkW1pZz/vFtCTo2CqqhXVW8/yenjQxx2mO5KV212KWhzfNLzjlfui5gPaNt5NA86pcZK99MAkazoI9mNE/WeKIpkuDmUgj16nGzhcfZtIwjYumUjP/j9HTA0JK0kIfGOxDvi/LFzkjhH4j3Oe7xXrFjC5jCNsQXcu2k9K77wD1x7+81EjeG0upwhxi695cYcdFYAner2Woi97cascU3iEprhwUZab2NiwnPxuHnsKcDh44KgNtK/YShaiOK6gLwd9lcr6VN3FwkozrHX6HwWD4/iXVLY9UKn3Ft4Ea8KUcgd69fywIaHMDboWo0sZ9Bun1lKoBBVnHfELiFqDuFczGlXXEjLeQwQhRFr1v+B6353G9Icwudl4HLPuuLv+mBTuv83mniP+rN470vn85pJv6usgNllBZ/XTHreddIT1cibaMW+NuWUHcCwOt9nLsMYMcYI3nHAvL0YHRrGed99mZKx7Jpbrx4I+dWae9F4FlusNOXFoVzRjPT1S4lz2OYwt6y7l5/+/g7C0EIQcM3dd7JpywYCE2Qhh/afhpQ+3cXiNSlGnPc0oyUmHn4boOkcwmPGAlxvALXGnyqNYBjF0anxSI9f1H47odRj1443IHE8efE+YEOcap0ZrbxOetdvfvDebupdWRUpLoBUtKngWawxyNQ0N997NwSjafT/y39PoeNlr9Pr5Dodwh3gDPJyQ+IV79/OylcMZ0Mv8lhQAGFiVcLpx+2B4RQSn8K4pMb0ZbZW+oYBitZ19gSevGjf/tajsvOsEfAxt/3h/iz1o4roqHFDsj0vpbevX6NTrVmuuf1mrvvNLaQJju9WM2v8v5Suq4JHkfJVoRi8OoYa+5tNctKusgJmF2D6LIDRxsk0oz3VqeusfHEHFNG4dbsiU5gqRjvFhoccunhfwHVvap8aviqExrJ1eht3PbwWgrAGxqfla9mOq0qcw4yOyAW//IEc+g9v4/h//hDTeXiT9SEK4UUh1qhkAd0ndDvYUmlX5DUQ4c3pN8f6x4AFWJVdpP/v1OXDOVZba+yg9jGHuZsQSLwjajRZtmgJuATB9Efq5Hc2CLhv0wYe3LoJsQG+mqIVB0NKFkTr5gIAoR3H3L/lYZx6jErBaGgPerxaEVQtuz6hAiLpfgZL4pDAPJ/TT3wSExO+MycxJxVg5UrDBJ4zVhwixjxLY6eo2tqdLmVDj9TsjqI/zrF3LmHvsYXsN7YQn7h6r1JYRK8KJuTO9WuJW9MExpSzi55dyXZ2bOFHYgiCCGNNRVeLsCLtm950ptCkF9DacQ7p9wnNKDIiJxfiq7lqAdKLM84dTxREKEmtia+Y6259XSuLU4bdGQSc4+A9FzM6NELiXaoUPZW/srEBw61r78ssRkFDVMuWp64d0O97ug2jzqIXs4lqaiJSSQSkr9USrXRRnUcNJ+wKN7CTFSC7OMNxmrY6pa95rsuJq2CMHNxR9BhJoofsuTfYoDDV1T/lSl/SpwpQNRe6IzIbLVQia+pM/VOXGvdWeC3ZztMqVXBVNcQO8XI073nlvqkb2HnrZnZu9D/hOfXP5qH69HR0S6U25xd2oBXaWfw8iOr210UO23v/7ReRCnGEFYNrz/Lrh9ZkSuO3E/Tp9i+xR4EqC1saSezVSN3eBhCpRTkLiHqfENoR206e0ymyzTkFGE/LlUG47QgCsziDQZv69K9PMaS4LnVNQRRsyFOW7JdlANK/6ZKtRWAt67Zu4p6ND0EQoNqnIFPJULTqlBVEtXddS/FN33SmrixRqm9k4JCe+lTXEShe5PlAL53NnFCAjH/Ho0dLGADGd8F22zF7FTy35DteeutBiXcMDY1w8B6LIYl7Bn17wCSqEIbcvWE9G6e2YPPGUXXhi5PC3qeOvQjaqCQDvfMCRUsgjxBxIWUt1FTKRbLCrFEayxy9s+OAnZ4GitenajnC6y3T9t0kUu7eFX5nxEAcs3TeQvYdW4B3rjzrX3Oj03TPcse6ByFpp68hde1mr512MAXeAKdlJHFdfaca/NWsbe+MWW9AaIxJ51R6Yg4FVYPziLAsrQpO7LTegNnZAaDCk7L+vfRv7mwPhCn1kbEIeMfBey6hOTyUUQJsp6zaWS3DrX+4D3wFoFkT1Xd3nhbssaKqvUUKqQkC5RGA5gtDTkFmkVzSJmnP4pIYjFSC2OyfNOLdm63B0izllrkECEkDwPFxi8wszXZ7D+ijHAtouViD9FiIKqQa9Txl76WAxatiVCrDIFICXhoxQMLqtfeDDbr5ta/sZ2ukaKJEQMV0ItAeYomS19LKbKqgoj2DQjlm0RqDV08yPQMugZFR9t9rH/YeGpMHt2zkgW0bMJhu+NyFSnmxNrBeljq4k9Wr55AC5Pdu/5mFIrKoc9+kxkEr5R1UDI2lHP30BE0KT12ytH+9Vsoz/oExTE9t4zfrH8wCwAyK572WIOSl0l2hqqdSUWLtHf3qdKmKH0e6XizXMWvxXolnpyCMeOYBT2bF4cfwssOfwQEL9mKv+Yu44lc/5qTPTWBGxnDelT+bomoNqN+3GHPNDQU4e6XAhGKC+Xg32gmGqv5cK9u7UI+RyoC+lmD+kvrzqMmhi9MMwIjUuwvykTLFhCH3rX+IB7ZuTEvAWaStUgftlPoBAdmxOUcym67SBYUUxsaNMcTT0xCGrHjaCzj1Bcdx7JOOxFgL7SmIRvnd+gf426svwjQaqPeVmEnTMNAIOLeEOYsJbLsRtUSdOme/obIqHrA44aPaO64HOOdYMDaPJ+6xCOK4pqWrpfzPo2ADfvPwWlqtaYKomeECNKcRSts2Uhe2a+3wqRafnk8cd1DM2jHzIqDOqbWWOHHikhlectgx/O+XvorlhxwB3hG3ppnxysjIAq67/Sbe8JXzWbPlYWw0hHNJV0dz3GLORKIsmHsKkPsj65spxBmPZl2aunxOCua+AJ5QzQIHqYmZXcIBC/Zk0cgYiXP1pdSixUzbhtyy9j5IYkxjiE7o7L2m8wTa7QdIH0BBZfSsG5nn7GIlypHOYxuEEk9vZe+Fi/iHE97Am569HIDW9Lbs/TwjI/P4lxuv4y1f/xStOCZsDOGcU6EwEd2dYSQLrofnrAUIkiDQBqh3Jd6mHtoNrWmWqBRm5sqVITEGnOOQRfsSNBq0ZrZ1ULk9JdkiIhvPLQ/eWwZlVoIrrek/9QMoaHfEREutPWM6L2yMxXtPvG0Lr3r6H/HJV/8FSxcuoj2zBc3cgQJRcwEfvPoiPnDVVzBDTYJGE+ecZqik6pUV8K0azl0XEBif8iT1L22ygypw18xqx//nKeARS/YHTKny2u+1rBh83EpLwEGYZlGd2yqSDfuI7CidlkpjMtfSjkJrzl2AFUPcahGGlo+/9q2cfuwJEMfMTm8hMDabKDeEYYNTJz/Hp6+/nHB4NKs/+fzDVliuUiWTziS06NxTgBS6TBLQNl57MVfVIlBd949Cvt+xCFpI5y1HLNkv5WzcwRCIqhIGIWs3b+buh9elGUDHABQQF1pzjXWdS6mnHJCMfgz1GhBKe3aGfRcu4suvfwcvPvQYWjNbkKwc7b3HGIvYiDd+9VN8+cffIRpbgFNfRj2p9tZHyl3GZO5aAKfbBE1UxJb9Yj3cq+9uk+rLeuzQMMv2XFJo6Wq31yQ1/YQg4HcPr2Pj9BZsI0pdal2Er+yQPa6umieFhQpsJO1tW3ja/k/i0re+nwP3XMzM1EZCG6ZcUd5jbYA3Aa+98BwuvWkVjXkLiZ2r1EAKaaavqaam7dXNOufawWdP5AX8TYpOdVaolm9F+3uEmiqdiMG7hL1HF7L/wr1SBRAp9+Ar/jsvAf/6oTWQtLHVeITtdQJ3lF7nVMKqOK+BGNpTW3jx4c/g2nf9HQfOX8Ds9FZCG4KA8x5jDU5sd/FH5xcWvw+vUAo26A1C1KxjzilAfs8OWbQReDhbHO22c7WnjVpXkq8DBxpJM4AD91jEguFR4n4ZQE+HznDLH+5Pd5LX+nJxbZVSK3enChPvgEAkCENpb93MiUc8m2+/+X0sjCJa7TZBxl2gqulMi414/Zc/wWU/X0VjdF66+D0s5T3khL3Dk6qI+rU9h13MgV5Amvm/9fMxygPYLFipWWj6z/9UijndYWyc47AlSwswcPqDSTXnhExY/YcHwJhyA0cfwaYv+f1K3T/7m8AGtKe28idP/yMu+auzCEVpJ+10cDQjHleEsDHMX3zl01zys2tpzFvQ3fkl8Eu5K9hDKZMNtolTJOCBtCV8mM6tZtDZKRpYvf9dd5tLhUWrDg9Yn8aVFscrh9fBwGtwBTkGYHpqijvXP5iigHM2EGX7GECtLLTWu4nABrS3beGEI5/LN970bgwe51w3eyOdZ42aI7zrmxfwLzd8h2hsfkp2SrVrKPWUdsVbIKgYser9loTwnpLbnXPtYCO3lFLlAhNnN3SWCgS64pYL98T7tKffAwLRPtzAqhgbcP+WjazZsgHJx8A61kj7cwAWawTV7l72FVhLe2orLzz0aC5+05kYTbLF7/I+Js7RGJrHB6+e5Pzvf5NodB6J99WOY70WFljQJCM+UK+qRkD97zjnsocKrbY5pACrU59kvL0R7xERU97Jun3WreocQJayJS5huDGiy/baG5IkM+/92b1z1NCdD63JxrgzFyDSqQ9YkwOVBGttGiRKXU+h/FbWGNoz0xy+34Fc+hfvoWkNLskXP5XEJzSH5/OlG67hA1deSDQ61nVbffEBlYhfRLqciFkfQAyq/GJnD4jsPAW4eNKnGGa5Ga8Pp6W6Yh9d+lC40tsDKPDu4Rz7L9yDfebNTxlC6satSsPAaQZw29r7wSWlxQGIp7cRT23DJQkujok3byae2pZajhyaVeMbjAhJu8WisYVc9pfvZa/hYeK4nXEXdhFLzeExrrvjP3jLxZ8lGGrikT6DRnUk09sByxpBjPyQOUsQIWjGAraJM076JaF9adZ9sb1Mmlqi75PSKE2XelkwkCQcumipNJrDaQm4SOpQ5OktxQ6e2/7wQI+51cSx4ugXcvJRz+IJCxaBwG/X3sfVd63m8tt/Tmt6inBoGOdcqU2ZN6sCsVz0xtNYtmTfLNXrYgy99zQbQ/xu3Vpe96VzSLzHBlFW4aNX2beLHOnpcga0kthbuYEO+GbVXGQIud5k01vfVeGliHbZOYvONrNqnfp/8VQPKZToMordI/fZP2WJ15oMqZLSWWMhbvPrhx6AIMA7p1YhnpnixKOeJ5e9+QPAVCcueeGyw/nzF57AL++9i1O//k/86N7VREOjJM6lTSNjsNZIe+tWzn/d23nJoccwO7WJoAAwzeOOqTjmtReex7otGwiHR0jSwZUMLyD1xY66MTWfBSwmdfyEoaUV38o5V97Jx9ip3MK7ZC4gCOJvy2yciGYKJr2RvxYj7dIvuwGjeqcYy1H7PrEeBVwZ2VIgtJYN09u4d+P6lD3EezyKBCF3bVzHmo33k7TbzExP056ZZnZmitnpLRy99Alce/rfc/Ixx2p7WwogRQRjrbS3bOHPnvvfOHX5CbSmNxPYoGf6KIiavPUbn+Pnd91KNDSCixPtYtprqlX9jqPUYv1bUcSrERT5Xmpld+6A6M5VgIkJjyLtj/7r7ercjRpYAZz0jGKXOR26vfYiOFRw3ktjaJSn7rM/uDj10UW+gIoVVRSM5cGtm1g/vRUxRnNWGRtG3P7A3Zz4hQ+zNVGiMEIkRQ0F1tCancGq56tveJc8/5CjiGenCG0o8cwMy/Y7kM+86i9J2jNdn18YFm0MzecT117JV39yDdHYPBKXpACRnNmkOofQJZIuMlF04w9jRJGcJN1KO1EbmUuLwfbcHQ49O9dQuTBdIN+nyCedsxw6JUOv2XOzKnLiOGjhYp64cC9cnJSDopo0ThWwljVbNpPErVIJ2KtKNDzCL+69gzd+4zMpRLwQ8FtrSZKYyApffN3bmdcYAXVYa/nc+JuZPzqKS8pkVM57msOj/PiuWzjrigsJhkc6EX8a22Ql3TrUkRTgBj4z+538XxBjRBAnUWDU+5uSoaN+jiI7mzBqFyjAKgfghUtoxRsQycB4vbw9ms//S/qBO6xp6tUoKnGbZz7hYKLmCLF3CNI3gO5iygzrp7aCc928P8utkyShMTSmV/3ses657iqi5rwuxUxWQJptzbBsnyfyv45/Pa019/HWFxzPiw49mtnpAgYhw2tYG7Bx6xbe+LVPE2uSVh07EEGvtZDxR9ATF8lq4FaUwCJwIRMTvru55rICCMrF45Zzr1ovylclCtKjWauEuaLl6WwjiJWMNzPNg1XgxcuOqNr5ehqZQhVvtj0DzqmIZOcAdi1G4hxBY0g/8N1vcPua39NodHl9FMUai2tP8/ZnH8v/fO3bWfnSFbh4NuUGLryXJ/X7/+OyL/Hbtb8n7EDOMjZpYwRrpOC3KqBX7ba/yyCV/NxCRSRgJt7o2/ai1MWuco8Nipi0Ti0Bcj6teDZLBXWHvGAFtofEO0bn7cGLDz4M4lY5n9cKq0apzJDuTAmymy9lcKdXRGzA9MxW3vmtL3U5K7WQqXpHMwr5uxWnsHhkFM1b0JKb/rTS96UbruVrP7mGaHR+yg2ofWZFt087n5FAmPQEE02PsxFwhFZU/QV85lsPp6SRO59FfNcoQEZt1jrvyrtQvkwjNGkY32cAs2IiA2PRmRmOW3Yk+y/am3bS7h76VZq6KSOOc5O/eGwBKjZDARdO7sgAvM57CZujfP/Wn/GVG1cRDY2R+KRcrvDK7PRmYu9K6CavShg1uXvdA5xx+ZewjQY+I8IoNz6lz3kBtQOiHdNHWpVUBauteIsGch4g3Dapjy2auMwKOAn/ntn2FILpJfzpbb4YY/DeIUHE+1+yAvKiDH26gIUdZzIY2NP3eyJ7LtgL75KUnCgfCPBe88dePSYM+ZtrLmbD1k0EQdRhDtGCIkoN9NwYy19fcgEbt27EhlEa56mq9GswaWXqlZrYoHO4AaDqiAJDop/lY1es4eJxs6s4g3cdW/iqVWkscMYlG+W5T7YMRS8hcUkPWjRze1YMYoSk1cbPTPHxk/+Kk495Hu3ZaUyWk5cQQzU9FRFIEse8sQUM25B//dn1+DDQIAzTmpRmMOusbWejiI0Pr6OlwvFPfQ5Je7p+fjDrGzjnaQzP4x9/eDXnX3cZ0XCKUC7op2hewpfqIUTayxVYbWyl1+URY0n8WpXWG3jZG1q847PKBI9BuvjJ1bBypdGpe38imJOxsgTNz3zp3ggfx/jpbXiFg/bah0+c/Gbe9sI/pj0zlQ5PCPX+tSYVNEZwSZvnHriMvRbuzS8fvFu2PPyQeO9EokZWa0rTgnR4pMFN9/2GVxx6JEv3WExcrDcUFM2jhGGDe9av4zUXnkvcQwUgXYipFE8Sq6OJrXIUdgkqVdVLIwxw/u163tU/5R2LDUes9o/d8wIWLzZ88YrYPnvZrWrNKWgHni852OPAPZfwp898Me9+0Yl85MQ38JyDDmF6amuHcUszk93h8M85/Um/8u+V7nR3nDiev+yp/OmRz+aQxfsRi+G3G/8gaX7d1R9jLXFrlts3PMQpzzg2DfiK8UWh2hc2hnjTRZ/lP+79NUE2Z4Apt7fLXHBSLlpJPYVJ52xLr45GFNJyV+t5V76X8XHLxK49ZXTXK8Dq1crK5YH/8DV386wnNWUo+qMsqTeCoN5x7ds+wF8+7xUcvu/BDEUBoITRMEHYIAijwv+bhcf5z+u+moRhA4iZNzzKMw48koP32IsL/v1qbBgVEMLgvdMwbHD3g/fI3vP24DlPeirtvOKXPc85R2N4HpM3/YgPfuciwpHRlBOwbkf3O4SYmueVh2XTaRXnN6kJTuSG27cwPp66Uh77h0YJ4+OGhQuNGVnzQ0L77M5ZQQovf8rTWDQ6SuI8JuvV5yXjnMM35+DXLI5LrWYeV+YVV9/zwTyCqvCju1Zz94a1GBtmz+sOIIoxgveMBk1uOvMjHLzXYtrtVjrEoSDGsHl2lqPPex8PbHoIE4TdnF+k/3F1ldG+2qnXDsBZEwmC0G+LX82nr7x0V9PE7/5Tw7IPFJx24vN9wA9wXhFrMIJvz6bRfn3A1Bnjy8gapH7cTPpQtADOQ9DARI1KKubz0x0wYklmp3jhIUdx7dvPxiUt0JQxfGhkIW/5xmf5wg+uJBqZR+Jd+XSrOsh7B09oygDQ6jH06fNjbUYR0/GH9bzL3787D46S3XpolADve/0C097yG4zZE8UjIlZM+bzGSkNM8qjMOcUgnRHNwo0sjeZ1DuDrNl28c2mxRaodqK4dttYST2/l1Bet4PxXvxWSGQjGuPrWH3P8F/6OMGqkR8FIv0MFu0cRis+PhTHUkBlp4VzDmKEo0unWN/W8K8ezxXe76+g4u1sPql6FcswBi42R0zAmRWuKiNKFweeMLb4b2InP+yWi4vOgMANe+vyApyxI9MVDnzqv0Y3Sy9lE4Ry4TAGDqMkNv72Nre0Zli5Ywg/v+hVvufifmInb3d0sfUiMukMjBSqiYucvexdrJPtxLM0oYja+TjcsPJkVKzxnX+iZeDyeG7h6XGASG8qTCOxwyoAg5pHbJy0fxNB3Pkw7HcaejVo3VFgJzFySqG0Mybnfv5RPXH8lPknAWqwNO409qT3VpJzfi/Q5MVQqi99Kfuzj1gouvHCWlZjdfXLo7js3MGcRcyzHmg7v847Is6p0sT0ACy13GDuDf9rvtaX+PbJjZ9Ur3nnCxjAqhiBqYG3QIW0Q+oBHy4st3a/OEbeSHzSpkJr9dnK9b8++nE99Z0uHZpfH7/Hxwvi4MfvN3EgUHJ0eurM9C6AVOh6pB1b2Yx0t9uUfyS1QRb2m9D4iIqbMAahoeSSt6Pm1jqRCC0fDdaf8Qbw2w8DMxpPOR6dw3uTMo3l6uNltGQDAfslRWPM0Eud7Fl9qAqpOgUzqu2y1HL5lZZB+pw9UFzNPB9PqhHbm0iRjfimeK1x1OtXIvlj7l7TiASQYYwiDgNn4w+6cy1/zaC/+blSAvAIbv5VGIBhxtVSgdZTfmo/E1xzAK1JBm2uvP66MddYeTSvaLd0aEawRKTCHdJFLdSlcjYWRrK6fjXXg1REGIfCQxPG4nnP5+1m50qA7F+A5N13ASgxno5x50lIjbjViR7LQXLo0cJUj3PvMDlbPXpC8iVYdEigSLahWYGTan7ZE+pFO0fsc1Xqiw+5sg6LeISYksBAnV/mWvpNPX3l3fpIqc0B2gwVYbhDUij9TonAU9UmBZ6P39JAS/67mfXxV1QQ06eIKqMDEpRNhZzlgL/CieKJz/px+i189U0CraF7p5Q3sFjHSrmezEaJ6P7H/c3/OFSfOtcXf9RYg9W/aeN+rDkyS5GZFmyn3nkppV+ZjOT1zf6qoJhiJCG2XVLkdO0TScwgl4/LLmzLeF8pOUk4hq1T0OzrCrR+raO4uStB09SAekZAwgHYyrUY+o0n8Uc69an3npI9H2eTv3jrA4asF8HGr/TFpBiO0fIJgtOCLtXtoVJGDSdMz3E1IFES0k03adhcJeg8qx4m1L8aK1VYMSJz2lDHZERzdw4C1HxRLy8cNy3bOCtI6QmqvooKKKhgFLxhriQJLO9mibfe10CefbH/8qjs6QfDEhGMOiuzq2r897RUn0giu0NglSArA66RO0rUCGceiZjTzIVEAsdus8EWNzCf4+0vv6Wjte1/1R+qSd6jXE6QRjqjzkDhFJE6puDDpkex1+AHN2wCpGbJG+nIFZBmcllhB0/6SIIIhILBpHBK7u9TwVTV8iY9c/nsgPzXd766y7txRgHxTn/XKUev5pRo5KIXeGlOeA6PL56YohgBrIUk2CHKBi/ksnyzczNvWCWevcnlA3nj3ioNj9NWovhLVZ0gjaCggXtEUoO9Ktl41cz8Z6UBOQ5bXgbOhD5FOONlNP5wzGGMlsNnHUDT2a0T0WlS+6Vz4Pc6bnOko/2GH6Vwz97tPAfLdf8aJn2So8U6daae7X6jywTkUQxhYrIXZ1v2q+n80iL/AR79zf3fhJ7VUJau7we955ZON50XAS0X06SAHaBhKicnT+2z6JqODL2IUs/SvUx8wpnuSuCq0Y/D+YZDbRfgR2OudDW7gI5ObC0fmBXCsfyws/K5TgLywceofLzVheCfGNDrs4bkJTec3AgKLOI96bgIu8EH8dT787Y19F77uvbje9HTPTh8fCu3sMqdymGIOw7tDgP1FZDHofLwOg0adIDI1EA6RNsI0yiYVNghmjQq/FTF3GuNXJ3FyB+detb62yDU5t0397g8CTTSCkSHBOwWHF4ORgMAasQZtxZsldleB/Iv/+Leu6dy8lcuD1Mw/glQp3Wm+pAyrFyvnTc7EcDPpV9forFwesGnBKL41itih0JgIMQb1PhYbkySz2KFtTC3cyuc/HxeTAF90b2cvt6xerExO+t0B2njsuYAs5bFbfvE1RqLXEvs0UHJuM3AjJvhWw3D5zEcvu79kPndeH1zSAxWyM/ZWL1YunvT/yU5bimLKadn/317jv6gC5InT+Li1B8y+QtXsJ57fR4H+x8zHrljzKJpPyaqTAivpy3koOyS3HSjA/591uN7AKv9otD8HsnsVQLh43HDbOnm8mtCBDGQgAxnIQAYykIEMZCADGchABjKQgQxkIAMZyEAGMpCBDGQgAxnIQAYykIEMZCADGchA5oj8X/2gbQzl8cnQAAAAAElFTkSuQmCC" alt="" width="34" height="34">
+<span class="font-wordmark italic font-bold text-[19px] text-[#24332d] tracking-tight proposal-wordmark">рамика</span>
+</a>
+<!-- Icon-only top actions (Install & Account) with 48px touch area -->
+<div class="flex items-center gap-1">
+<button aria-label="Установить приложение" class="w-12 h-12 rounded-full flex items-center justify-center text-[#5b6861] hover:text-[#24332d] hover:bg-[#f1f5f0] active:bg-[#eee9dd] transition-colors focus:outline-none focus:ring-2 focus:ring-[#176b4c]" type="button">
+<span class="material-symbols-outlined text-[24px]">download</span>
+</button>
+<button aria-label="Аккаунт и параметры" class="w-12 h-12 rounded-full flex items-center justify-center text-[#5b6861] hover:text-[#24332d] hover:bg-[#f1f5f0] active:bg-[#eee9dd] transition-colors focus:outline-none focus:ring-2 focus:ring-[#176b4c]" type="button">
+<span class="material-symbols-outlined text-[26px]">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Scrollable Screen Content -->
+<main class="flex-1 w-full px-4 pt-3.5 pb-6 space-y-4 max-w-[430px] mx-auto">
+<!-- Page Title -->
+<div>
+<h1 class="text-[20px] font-bold tracking-tight text-[#24332d]">Проверка текста</h1>
+</div>
+<!-- 1. Исходный текст Section -->
+<section aria-labelledby="draft-heading" class="bg-[#fffefa] rounded-2xl border border-[#dfe3dc] p-3.5 shadow-sm">
+<!-- Section Header -->
+<div class="flex items-center justify-between pb-2.5 border-b border-[#dfe3dc] proposal-draft-header">
+<span class="text-xs font-bold uppercase tracking-wider text-[#5b6861]" id="draft-heading">Исходный текст</span>
+<!-- Action Controls with 48px min touch targets -->
+<div class="relative">
+<button aria-label="Язык текста: Русский" class="h-9 px-2.5 rounded-lg bg-[#f1f5f0] hover:bg-[#eee9dd] flex items-center gap-1 text-xs font-semibold text-[#24332d] transition-colors focus:outline-none focus:ring-2 focus:ring-[#176b4c]" type="button">
+<span>Русский</span>
+<span class="material-symbols-outlined text-[16px] text-[#5b6861]">expand_more</span>
+</button>
+</div><div class="flex items-center gap-1 proposal-draft-actions">
+<!-- Language Selector -->
+
+<!-- Paste Button -->
+<button aria-label="Вставить из буфера" class="h-9 px-2.5 rounded-lg text-xs font-semibold text-[#5b6861] hover:text-[#24332d] hover:bg-[#f1f5f0] active:bg-[#eee9dd] transition-colors flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-[#176b4c]" type="button">
+<span class="material-symbols-outlined text-[18px]">content_paste</span>
+<span>Вставить</span>
+</button>
+<!-- New Text Button -->
+<button aria-label="Новый текст" class="h-9 px-2.5 rounded-lg text-xs font-semibold text-[#5b6861] hover:text-[#24332d] hover:bg-[#f1f5f0] active:bg-[#eee9dd] transition-colors flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-[#176b4c]" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Новый текст</span>
+</button>
+</div>
+</div>
+<!-- Original Text Block (Spectral font) -->
+<div class="pt-3 pb-1">
+<p class="font-writing text-[17px] leading-[1.65] text-[#24332d] select-text" contenteditable="true" role="textbox" aria-label="Исходный текст">Привет мир!  Я незнаю придёт ли он сегодня. Мы встретимся у библиотеки.</p>
+</div>
+</section>
+<!-- 2. Результат Section -->
+<section aria-labelledby="result-heading" class="bg-[#fffefa] rounded-2xl border border-[#dfe3dc] p-3.5 shadow-sm space-y-3">
+<!-- Result Top Header: Title & Switch -->
+<div class="flex items-center justify-between pb-2 border-b border-[#dfe3dc]">
+<div>
+<span class="text-xs font-bold uppercase tracking-wider text-[#5b6861]" id="result-heading">Результат</span>
+</div>
+<!-- Switcher: Текст / Изменения (active) -->
+<div aria-label="Режим отображения" class="inline-flex p-0.5 bg-[#f1f5f0] rounded-xl border border-[#dfe3dc]" role="tablist">
+<button aria-selected="false" class="h-8 px-3 text-xs font-medium text-[#5b6861] rounded-lg hover:text-[#24332d] transition-colors focus:outline-none" role="tab" type="button">
+            Текст
+          </button>
+<button aria-selected="true" class="h-8 px-3 text-xs font-bold text-[#176b4c] bg-[#fffefa] rounded-lg shadow-sm transition-all focus:outline-none" role="tab" type="button">
+            Изменения
+          </button>
+</div>
+</div>
+<!-- Mode & Model Metadata on Clean Secondary Line -->
+<div class="text-[12px] text-[#7d8d80] font-medium flex items-center gap-1.5 -mt-1">
+<span>Строгий · Gemma 4 26B A4B</span>
+</div>
+<!-- Result Text Paragraph (Spectral) with genuine diff styling -->
+<div class="pt-1 pb-1">
+<p class="font-writing text-[17px] leading-[1.65] text-[#24332d] select-text">
+          Привет<span class="inline-block bg-[#dbeade] text-[#176b4c] font-medium px-1 rounded mx-0.5 border-b-2 border-[#176b4c]" title="Добавлена запятая">,</span> мир!<span class="space-deleted-marker" title="Удален лишний пробел">␣</span>Я <span class="inline-block bg-[#dbeade] text-[#176b4c] font-medium px-1.5 rounded mx-0.5 border-b-2 border-[#176b4c]" title="Исправлено: раздельное написание и запятая">не знаю,</span> придёт ли он сегодня. Мы встретимся у библиотеки.
+        </p>
+</div>
+<!-- Primary & Secondary Actions DIRECTLY after result paragraph (48px touch targets) -->
+<div class="grid grid-cols-2 gap-2.5 pt-1">
+<!-- Secondary: Читать вслух -->
+<button class="h-12 px-3 rounded-xl border border-[#dfe3dc] bg-[#fffefa] hover:bg-[#f1f5f0] active:bg-[#eee9dd] text-[#24332d] flex items-center justify-center gap-2 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#176b4c]" type="button">
+<span class="material-symbols-outlined text-[20px] text-[#5b6861]">volume_up</span>
+<span>Читать вслух</span>
+</button>
+<!-- Primary: Копировать -->
+<button class="h-12 px-4 rounded-xl bg-[#176b4c] hover:bg-[#10523a] active:bg-[#0b3c29] text-[#fffefa] flex items-center justify-center gap-2 text-sm font-bold shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#176b4c]" type="button">
+<span class="material-symbols-outlined text-[20px]">content_copy</span>
+<span>Копировать</span>
+</button>
+</div>
+<!-- Accordion & Secondary Actions Following Primary Actions (48px touch targets) -->
+<div class="proposal-result-actions pt-2 border-t border-[#dfe3dc]/70">
+<!-- Исправления (3) Accordion -->
+<button aria-expanded="false" class="w-full h-12 px-3.5 rounded-xl bg-[#f1f5f0] hover:bg-[#eee9dd] active:bg-[#e0e3df] text-[#24332d] flex items-center justify-between text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#176b4c]" type="button">
+<span class="flex items-center gap-2">
+
+<span>Исправления (3)</span>
+</span>
+<span class="material-symbols-outlined text-[20px] text-[#5b6861]">expand_more</span>
+</button>
+<!-- Ещё вариант Button -->
+<button class="w-full h-12 px-3.5 rounded-xl bg-[#f1f5f0] hover:bg-[#eee9dd] active:bg-[#e0e3df] text-[#24332d] flex items-center justify-between text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#176b4c]" type="button">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-[#176b4c]">add</span>
+<span>Ещё вариант</span>
+</span>
+<span class="material-symbols-outlined text-[20px] text-[#5b6861]">chevron_right</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar (Fixed / Sticky at bottom) -->
+<nav aria-label="Основная навигация" class="bg-[#fffefa] border-t border-[#dfe3dc] px-3 py-1 flex items-center justify-around sticky bottom-0 z-30 shrink-0">
+<!-- Перевод -->
+<a class="flex flex-col items-center justify-center flex-1 h-12 rounded-xl text-[#5b6861] hover:text-[#24332d] hover:bg-[#f1f5f0] active:bg-[#eee9dd] transition-colors focus:outline-none focus:ring-2 focus:ring-[#176b4c]" href="#translate">
+<span class="material-symbols-outlined text-[22px]">translate</span>
+<span class="text-[11px] font-medium mt-0.5">Перевод</span>
+</a>
+<!-- Проверка (Active tab) -->
+<a aria-current="page" class="flex flex-col items-center justify-center flex-1 h-12 rounded-xl text-[#176b4c] bg-[#dbeade]/60 font-bold focus:outline-none focus:ring-2 focus:ring-[#176b4c]" href="#proofread">
+<span class="material-symbols-outlined text-[22px] filled text-[#176b4c]">spellcheck</span>
+<span class="text-[11px] font-bold mt-0.5">Проверка</span>
+</a>
+<!-- История -->
+<a class="flex flex-col items-center justify-center flex-1 h-12 rounded-xl text-[#5b6861] hover:text-[#24332d] hover:bg-[#f1f5f0] active:bg-[#eee9dd] transition-colors focus:outline-none focus:ring-2 focus:ring-[#176b4c]" href="#history">
+<span class="material-symbols-outlined text-[22px]">history</span>
+<span class="text-[11px] font-medium mt-0.5">История</span>
+</a>
+</nav>
+
+</body></html>

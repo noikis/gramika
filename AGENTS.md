@@ -43,6 +43,13 @@ Read only documentation relevant to the current task.
 - Maintain responsive layouts, accessibility, and RU/EN/FR localization.
 - Follow the existing UI design system.
 
+## Google Stitch
+
+- Use Google Stitch only when explicitly requested. Follow `docs/DESIGN.md` and use `.stitch/DESIGN.md` as the Stitch design brief.
+- Present proposed designs for approval before implementing them.
+- Reuse Gramika's existing React, Tailwind CSS, and shadcn/ui components in `apps/web/src/components/ui/`.
+- Preserve application functionality, architecture, accessibility, and RU/EN/FR localization.
+
 ## SQLite database and migration policy
 
 Gramika uses SQLite. Database design and migrations must account for SQLite's capabilities and limitations.
