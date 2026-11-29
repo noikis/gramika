@@ -25,14 +25,18 @@ export const session = sqliteTable('session', {
   updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
   ipAddress: text('ip_address'),
   userAgent: text('user_agent'),
-  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
 })
 
 export const account = sqliteTable('account', {
   id: text('id').primaryKey().notNull(),
   accountId: text('account_id').notNull(),
   providerId: text('provider_id').notNull(),
-  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
   accessToken: text('access_token'),
   refreshToken: text('refresh_token'),
   idToken: text('id_token'),
@@ -53,20 +57,15 @@ export const verification = sqliteTable('verification', {
   updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
 })
 
-export const corrections = sqliteTable(
-  'corrections',
-  {
-    id: text('id').primaryKey().notNull(),
-    userId: text('user_id').references(() => user.id),
-    createdAt: text('created_at').notNull(),
-    lastUsedAt: text('last_used_at').notNull().default(''),
-    deletedAt: text('deleted_at'),
-    originalText: text('original_text').notNull(),
-    language: text('language').$type<CorrectionLanguage>().notNull(),
-  },
-  (table) => [check('corrections_language', sql`${table.language} IN ('ru', 'en')`)],
-)
-
+export const corrections = sqliteTable('corrections', {
+  id: text('id').primaryKey().notNull(),
+  userId: text('user_id').references(() => user.id),
+  createdAt: text('created_at').notNull(),
+  lastUsedAt: text('last_used_at').notNull().default(''),
+  deletedAt: text('deleted_at'),
+  originalText: text('original_text').notNull(),
+  language: text('language').$type<CorrectionLanguage>().notNull().default('ru'),
+})
 export const modelRequests = sqliteTable(
   'model_requests',
   {
@@ -154,7 +153,9 @@ export const modelPreference = sqliteTable(
 )
 
 export const userModelPreference = sqliteTable('user_model_preference', {
-  userId: text('user_id').primaryKey().references(() => user.id, { onDelete: 'cascade' }),
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
   modelId: text('model_id').notNull(),
 })
 
