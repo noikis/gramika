@@ -197,12 +197,16 @@ it('requests Rewrite through More variant and retains the existing result while 
       }),
   )
   await waitFor(() => expect(screen.getByRole('button', { name: 'Correct' }).disabled).toBe(false))
-  fireEvent.click(screen.getByText('Another version', { selector: 'summary' }))
-  fireEvent.click(screen.getByRole('button', { name: /Rewrite.*Suggest/ }))
+  const versions = screen.getByText('Another version', { selector: 'summary' })
+  expect(versions.closest('.desktop-original-details')).toBeTruthy()
+  expect(screen.getByText('Corrections (1)').closest('.desktop-result-details')).toBeTruthy()
+  fireEvent.click(versions)
+  const rewriteButton = within(versions.parentElement!).getByRole('button', { name: 'Rewrite' })
+  fireEvent.click(rewriteButton)
   expect(document.querySelector('.desktop-flow-result')?.textContent).toContain(
     strict.correctedText,
   )
-  expect(screen.getByRole('button', { name: /Rewrite.*Suggest/ }).disabled).toBe(true)
+  expect((rewriteButton as HTMLButtonElement).disabled).toBe(true)
   const call = fetch.mock.calls.find(([url]) => url === '/api/corrections')!
   expect(JSON.parse(call[1]!.body as string)).toMatchObject({
     mode: 'gentle-rewrite',
@@ -252,12 +256,16 @@ it('discloses corrections and keeps the readable result after a variant failure'
   fireEvent.click(corrections)
   expect(document.querySelector('.desktop-corrections-list')?.textContent).toContain('Explain')
   fireEvent.click(versions)
-  fireEvent.click(screen.getByRole('button', { name: /Strict.*Fix/ }))
+  const strictButton = within(versions.parentElement!).getByRole<HTMLButtonElement>('button', {
+    name: 'Strict',
+    exact: true,
+  })
+  fireEvent.click(strictButton)
   await screen.findByRole('alert')
   expect(document.querySelector('.desktop-flow-result')?.textContent).toContain(
     strict.correctedText,
   )
-  expect(screen.getByRole('button', { name: /Strict.*Fix/ }).disabled).toBe(false)
+  expect(strictButton.disabled).toBe(false)
 })
 
 it('shows the initial editing flow and the no-changes state', () => {

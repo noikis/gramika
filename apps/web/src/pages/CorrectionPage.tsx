@@ -146,13 +146,7 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
               <p id="input-feedback" className="clipboard-feedback" role="status">
                 {correction.validationMessage}
               </p>
-              {result && (
-                <DesktopCorrections
-                  result={result}
-                  groups={groups}
-                  onExplain={(group) => openExplain(group, true)}
-                />
-              )}
+              {result && <DesktopVersionChoices correction={correction} />}
               <p id="correction-status" className="clipboard-feedback" role="status">
                 {correction.pending ? t('correcting') : correction.availability}
               </p>
@@ -232,7 +226,11 @@ function DesktopCorrectionPage({ draft, correction, onNew, isBusy }: WorkspacePr
                 </div>
               </div>
               <div className="desktop-result-details">
-                <DesktopVersionChoices correction={correction} />
+                <DesktopCorrections
+                  result={result}
+                  groups={groups}
+                  onExplain={(group) => openExplain(group, true)}
+                />
               </div>
             </section>
           )}

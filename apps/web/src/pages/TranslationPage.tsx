@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { TranslationSource, TranslationTarget } from '@gramota/contracts'
 import { Button } from '../components/ui/button'
+import { EditorTextActions } from '../components/ui/editor-text-actions'
 import { Field } from '../components/ui/field'
 import { Icon } from '../components/ui/icon'
 import { IconButton } from '../components/ui/icon-button'
 import { Select } from '../components/ui/select'
 import { Textarea } from '../components/ui/textarea'
 import { ReadableTextSurface } from '../components/ui/ReadableTextSurface'
+import { useClipboardPaste } from '../hooks/use-clipboard-paste'
 import type { useTranslation } from '../hooks/use-translation'
 import { useLocale } from '../i18n/use-locale'
 import { writeClipboardText } from '../lib/clipboard'
@@ -19,10 +21,16 @@ export function TranslationPage({
 }) {
   const { t, message } = useLocale()
   const heading = useRef<HTMLHeadingElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
+  const { paste, pending: pasting, invalidate } = useClipboardPaste(
+    input,
+    translation.updateSourceText,
+  )
   const [copying, setCopying] = useState(false)
   useEffect(() => heading.current?.focus(), [])
   const sourceText = translation.saved?.sourceText ?? ''
   const translatedText = translation.saved?.translatedText ?? ''
+  useLayoutEffect(() => invalidate, [invalidate, sourceText, translation.source, translation.target])
   const languageOptions = (
     <>
       <option value="ru">{t('russian')}</option>
@@ -40,6 +48,11 @@ export function TranslationPage({
     } finally {
       setCopying(false)
     }
+  }
+
+  function editSource(value: string) {
+    invalidate()
+    translation.updateSourceText(value)
   }
 
   return (
@@ -94,12 +107,24 @@ export function TranslationPage({
           </header>
           <Textarea
             className="editor-input translation-page-text"
+            ref={input}
             value={sourceText}
-            onChange={(event) => translation.updateSourceText(event.target.value)}
+            onChange={(event) => editSource(event.target.value)}
             lang={translation.source}
             aria-label={t('original')}
             placeholder={t('typeOrPaste')}
           />
+          <div className="translation-page-source-actions">
+            <EditorTextActions
+              onPaste={paste}
+              pasting={pasting}
+              newDisabled={!sourceText && !pasting}
+              onNew={() => {
+                editSource('')
+                input.current?.focus()
+              }}
+            />
+          </div>
         </section>
         <section className="language-page-panel translation-page-pane" aria-label={t('result')}>
           <header className="translation-page-header">

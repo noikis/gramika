@@ -282,7 +282,7 @@ it('restores English history into the editor and keeps its language for opinion,
   await screen.findByRole('heading', { name: /Version 2 of 2/ })
   await user.click(screen.getByRole('button', { name: 'Generate again' }))
   await screen.findByRole('heading', { name: /Version 3 of 3/ })
-  await user.click(screen.getByRole('button', { name: /Rewrite.*Suggest/ }))
+  await user.click(screen.getByRole('button', { name: 'Rewrite', exact: true }))
   await screen.findByRole('heading', { name: /Version 4 of 4/ })
   expect(calls).toEqual([
     {
@@ -427,6 +427,17 @@ it('opens the dedicated translation page with English as the source on mobile', 
   expect(to.value).toBe('en')
   expect(editor().value).toBe('Синтетический перевод.')
   expect(within(result).getByText(original)).toBeTruthy()
+
+  vi.stubGlobal('isSecureContext', true)
+  await navigator.clipboard.writeText('Текст из буфера.')
+  await user.click(screen.getByRole('button', { name: 'Paste' }))
+  await waitFor(() => expect(editor().value).toBe('Текст из буфера.'))
+  expect(within(result).queryByText(original)).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'New text', exact: true }))
+  expect(editor().value).toBe('')
+  expect(from.value).toBe('ru')
+  expect(to.value).toBe('en')
+  expect(document.activeElement).toBe(editor())
 })
 
 it('keeps an asynchronous paste in the language where it started', async () => {

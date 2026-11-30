@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ExpressionExplanationInput } from '@gramota/contracts'
 import { CorrectionMode, MAX_INPUT_CHARACTERS } from '@gramota/contracts'
 import { Button } from '../ui/button'
+import { EditorTextActions } from '../ui/editor-text-actions'
 import { Textarea } from '../ui/textarea'
 import { ExpressionExplanationPanel } from '../explanations/ExpressionExplanationPanel'
 import { Icon } from '../ui/icon'
@@ -217,19 +218,13 @@ export function OriginalEditor({
         <h2 id="original-title" className={mobile ? 'sr-only' : undefined}>
           <label htmlFor="original">{t('original')}</label>
         </h2>
-        <Button type="button" variant="ghost" onClick={paste} disabled={pending}>
-          <Icon name="paste" />
-          {pending ? t('pasting') : t('paste')}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onNew}
-          disabled={isBusy}
-          aria-label={mobile ? t('newText') : t('newCorrection')}
-        >
-          <Icon name="plus" /> {mobile ? t('newText') : t('newCorrection')}
-        </Button>
+        <EditorTextActions
+          onPaste={paste}
+          pasting={pending}
+          onNew={onNew}
+          newDisabled={isBusy}
+          newLabel={mobile ? 'newText' : 'newCorrection'}
+        />
       </div>
       <Textarea
         id="original"

@@ -122,9 +122,6 @@
     margin: 0 0 var(--space-3);
     align-self: center;
   }
-  .desktop-writing-card > .editor-heading button {
-    min-height: var(--control);
-  }
   .desktop-writing-card > .editor-heading {
     justify-content: flex-end;
   }
@@ -309,25 +306,14 @@
     overflow-wrap: anywhere;
     font: 600 18px/1.5 var(--font-sans);
   }
+  .desktop-version-actions,
   .desktop-variant-choices {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
-  .desktop-variant-choices > button {
-    justify-content: space-between;
-    padding: 12px;
-    text-align: start;
-    white-space: normal;
-  }
-  .desktop-variant-choices strong,
-  .desktop-variant-choices small {
-    display: block;
-  }
-  .desktop-variant-choices small {
-    margin-top: 4px;
-    color: var(--muted);
-    font-weight: 400;
+  .desktop-version-actions > .variant-model-actions {
+    margin-block-start: 0;
   }
   .desktop-corrections-list {
     list-style: none;

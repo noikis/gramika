@@ -77,14 +77,6 @@
     gap: var(--space-2);
   }
 
-  .mobile-original-editor .editor-heading button {
-    min-width: 0;
-    min-height: var(--control);
-    padding-inline: var(--space-2);
-    font-size: 12px;
-    white-space: normal;
-  }
-
   .mobile-original-editor .editor-input {
     min-height: clamp(155px, 22dvh, 220px);
     max-height: 36dvh;

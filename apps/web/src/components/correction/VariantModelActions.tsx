@@ -5,16 +5,18 @@ import { useLocale } from '../../i18n/use-locale'
 export function VariantModelActions({
   correction,
   onRequest,
+  variant = 'secondary',
 }: {
   correction: Correction
   onRequest?: () => void
+  variant?: 'secondary' | 'ghost'
 }) {
   const { t } = useLocale()
   return (
     <div className="variant-model-actions">
       <Button
         type="button"
-        variant="secondary"
+        variant={variant}
         disabled={!correction.canRequestOpinion}
         onClick={() => {
           onRequest?.()
@@ -25,7 +27,7 @@ export function VariantModelActions({
       </Button>
       <Button
         type="button"
-        variant="secondary"
+        variant={variant}
         disabled={!correction.canRegenerate}
         onClick={() => {
           onRequest?.()

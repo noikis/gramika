@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { WorkspaceResult } from '../../lib/workspace-storage'
 import { CorrectionMode } from '@gramota/contracts'
 import type { ChangeGroup } from '@gramota/text-diff'
@@ -10,6 +11,7 @@ import { useLocale } from '../../i18n/use-locale'
 
 export function DesktopVersionChoices({ correction }: { correction: Correction }) {
   const { t } = useLocale()
+  const hintId = useId()
   return (
     <details className="desktop-version-section correction-disclosure">
       <summary>
@@ -17,24 +19,31 @@ export function DesktopVersionChoices({ correction }: { correction: Correction }
         {t('moreVariant')}
         <Icon name="chevronDown" />
       </summary>
-      <div className="desktop-variant-choices">
-        {CorrectionMode.options.map((mode) => (
-          <Button
-            key={mode}
-            type="button"
-            variant="secondary"
-            disabled={correction.pending}
-            onClick={() => void correction.requestVariant(mode)}
-          >
-            <span>
-              <strong>{t(mode === 'strict' ? 'strictMode' : 'rewriteMode')}</strong>
-              <small>{t(mode === 'strict' ? 'strictDescription' : 'rewriteDescription')}</small>
-            </span>
-            <Icon name="plus" />
-          </Button>
-        ))}
+      <div className="desktop-version-actions">
+        <div className="desktop-variant-choices">
+          {CorrectionMode.options.map((mode) => {
+            const description = t(mode === 'strict' ? 'strictDescription' : 'rewriteDescription')
+            return (
+              <div key={mode}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={correction.pending}
+                  aria-describedby={`${hintId}-${mode}`}
+                  title={description}
+                  onClick={() => void correction.requestVariant(mode)}
+                >
+                  {t(mode === 'strict' ? 'strictMode' : 'rewriteMode')}
+                </Button>
+                <span className="sr-only" id={`${hintId}-${mode}`}>
+                  {description}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+        <VariantModelActions correction={correction} variant="ghost" />
       </div>
-      <VariantModelActions correction={correction} />
       <p className="metric-caption">{t('keepVariants')}</p>
     </details>
   )
