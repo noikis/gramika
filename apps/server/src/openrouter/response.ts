@@ -170,6 +170,7 @@ export function parseOpenRouterAnalysisReply(reply: OpenRouterHttpReply): Analys
   const status =
     httpStatus === HTTP_STATUS.OK && embedded.success ? embedded.data.error.code : httpStatus
   if (status !== HTTP_STATUS.OK) {
+    if (status === 413) return fail({ kind: 'permanent', code: 'oversize' })
     if (status === 408 || status === 425 || status === 429 || status >= 500) {
       return fail({ kind: 'retryable', code: 'provider-capacity' })
     }

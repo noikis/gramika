@@ -254,7 +254,7 @@ test('retains failed-call usage, separately scores classification and extraction
   assert.doesNotMatch(readFileSync(join(folder, 'report.html'), 'utf8'), /<img src=x>/u)
 })
 
-test('accounts for provider-rejected, unattempted and oversize batches without retries', async (t) => {
+test('accounts for provider-rejected, unattempted and misconfigured batches without retries', async (t) => {
   const data = smallFixture()
   const plan = prepareAnalysisBenchmark(data, configuration, 1, 2)
   let sent = 0
@@ -279,20 +279,20 @@ test('accounts for provider-rejected, unattempted and oversize batches without r
   assert.equal(summary.sample.notRunChanged, 3)
   assert.equal(summary.strictExtraction.fn, 1)
   assert.equal(summary.performance.costUsd.sumKnown, 0.01)
-  const oversize = prepareAnalysisBenchmark(
+  const invalidConfig = prepareAnalysisBenchmark(
     data,
     { ...configuration, limits: { maxRequestBytes: 2 } },
     2,
     1,
   )
-  assert.equal(oversize.maxRequests, 0)
+  assert.equal(invalidConfig.maxRequests, 0)
   const local = await runAnalysisBenchmark({
-    plan: oversize,
+    plan: invalidConfig,
     mode: 'mock',
-    transport: createAnalysisReplayTransport(oversize),
+    transport: createAnalysisReplayTransport(invalidConfig),
     outputRoot: output(t),
   })
-  assert.equal(local.summary.validity.errors.oversize, 2)
+  assert.equal(local.summary.validity.errors['invalid-config'], 2)
   assert.equal(local.summary.validity.unchangedSkipped, 1)
   assert.equal(local.summary.performance.calls, 0)
   assert.deepEqual(summarizeAnalysisRun(local.run), local.summary)

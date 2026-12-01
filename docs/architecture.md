@@ -115,7 +115,9 @@ The manual model benchmark is a separate, human-operated workflow. See `docs/ben
 
 ## Personal Mistake Analysis
 
-The taxonomy registry lives in `apps/server/src/insights/taxonomy/`. It defines separate, versioned English and Russian mistake hierarchies, stable terminal IDs, and a compact classifier export. The standalone service in `apps/server/src/insights/analysis/` analyzes approved Strict text pairs and validates exact UTF-16 anchors. It reuses the backend OpenRouter HTTP transport and has no application route or background processor. The [taxonomy guide](personal-mistake-analysis/taxonomy-guide.md) covers classification precedence and fixtures. The [Phase 2 handoff](personal-mistake-analysis/02-analysis-engine.md#10-engine-handoff) covers the service contract, and the [benchmark guide](benchmark.md#personal-mistake-analysis) covers human-operated evaluation.
+The taxonomy registry in `apps/server/src/insights/taxonomy/` defines versioned English and Russian mistake hierarchies. The service in `apps/server/src/insights/analysis/` classifies approved Strict text pairs and validates exact UTF-16 anchors. The Fastify resource lifecycle owns its optional scheduler and separate OpenRouter transport. SQLite stores settings, representative selection, reusable exact-pair results, mistakes and the provider spending ledger. Corrections can add a small discovery marker; processing and backfill run independently of correction requests.
+
+The internal Insights repositories share the eligibility rules for processing and reading observations. Personal analysis requires user opt-in. The server worker also requires explicit model and budget configuration. See the [taxonomy guide](personal-mistake-analysis/taxonomy-guide.md), [engine handoff](personal-mistake-analysis/02-analysis-engine.md#10-engine-handoff) and [processing handoff](personal-mistake-analysis/03-persistence-and-processing.md#10-handoff-to-phase-4).
 
 ## Text Comparison
 

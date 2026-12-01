@@ -103,7 +103,13 @@ function selectHistoryPage(db: DatabaseClient, query: HistorySearchQuery, userId
   const page = Math.min(query.page, Math.max(1, Math.ceil(total / HISTORY_PAGE_SIZE)))
   const direction = query.sort === 'oldest' ? asc : desc
   const rows = db
-    .select()
+    .select({
+      id: corrections.id,
+      createdAt: corrections.createdAt,
+      lastUsedAt: corrections.lastUsedAt,
+      language: corrections.language,
+      originalText: corrections.originalText,
+    })
     .from(corrections)
     .where(filter)
     .orderBy(direction(corrections.lastUsedAt), direction(corrections.id))
@@ -114,7 +120,10 @@ function selectHistoryPage(db: DatabaseClient, query: HistorySearchQuery, userId
   return { total, page, rows }
 }
 
-export function createHistoryRepository(db: DatabaseClient) {
+export function createHistoryRepository(
+  db: DatabaseClient,
+  onSoftDelete?: (correctionId: string, now: number) => void,
+) {
   return {
     list(query: HistorySearchQuery = HistorySearchQuery.parse({}), userId?: string) {
       const { total, page, rows } = selectHistoryPage(db, query, userId)
@@ -153,24 +162,50 @@ export function createHistoryRepository(db: DatabaseClient) {
     },
 
     softDelete(id: string, userId?: string) {
-      return (
-        db
-          .update(corrections)
-          .set({ deletedAt: new Date().toISOString() })
-          .where(and(eq(corrections.id, id), userId ? eq(corrections.userId, userId) : undefined, isNull(corrections.deletedAt)))
-          .run().changes === 1
+      return db.transaction(
+        (tx) => {
+          const now = new Date()
+          const deleted =
+            tx
+              .update(corrections)
+              .set({ deletedAt: now.toISOString() })
+              .where(
+                and(
+                  eq(corrections.id, id),
+                  userId ? eq(corrections.userId, userId) : undefined,
+                  isNull(corrections.deletedAt),
+                ),
+              )
+              .run().changes === 1
+          if (deleted) onSoftDelete?.(id, now.getTime())
+          return deleted
+        },
+        { behavior: 'immediate' },
       )
     },
 
     get(id: string, userId?: string) {
       const correction = db
-        .select()
+        .select({
+          id: corrections.id,
+          createdAt: corrections.createdAt,
+          lastUsedAt: corrections.lastUsedAt,
+          language: corrections.language,
+          originalText: corrections.originalText,
+        })
         .from(corrections)
-        .where(and(eq(corrections.id, id), userId ? eq(corrections.userId, userId) : undefined, isNull(corrections.deletedAt)))
+        .where(
+          and(
+            eq(corrections.id, id),
+            userId ? eq(corrections.userId, userId) : undefined,
+            isNull(corrections.deletedAt),
+          ),
+        )
         .get()
       if (!correction) return null
 
-      const { correctionId, ...requestColumns } = getTableColumns(modelRequests)
+      const { correctionId, analysisApproved, ...requestColumns } = getTableColumns(modelRequests)
+      void analysisApproved // Approval is added to the public contract in Phase 4.
       const rows = db
         .select(requestColumns)
         .from(modelRequests)

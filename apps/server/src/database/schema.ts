@@ -1,11 +1,30 @@
 import { sql } from 'drizzle-orm'
-import { check, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import {
+  type AnySQLiteColumn,
+  check,
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
 import type {
   ExplanationAttempt,
   ExplanationRequest,
   CorrectionLanguage,
   HistoryRequest,
 } from '@gramota/contracts'
+import type { AnalysisSpan } from '../insights/types'
+import { defaultAnalysisSettings, type AnalysisJobStatus } from '../insights/processing-types'
+
+// Match ECMAScript trim and normalize CRLF and lone CR without altering internal text.
+export const normalizedAnalysisOriginal = (column: AnySQLiteColumn) => sql<string>`trim(
+  replace(replace(${column}, char(13, 10), char(10)), char(13), char(10)),
+  char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197,
+       8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)
+)`
 
 export const user = sqliteTable('user', {
   id: text('id').primaryKey().notNull(),
@@ -57,15 +76,29 @@ export const verification = sqliteTable('verification', {
   updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
 })
 
-export const corrections = sqliteTable('corrections', {
-  id: text('id').primaryKey().notNull(),
-  userId: text('user_id').references(() => user.id),
-  createdAt: text('created_at').notNull(),
-  lastUsedAt: text('last_used_at').notNull().default(''),
-  deletedAt: text('deleted_at'),
-  originalText: text('original_text').notNull(),
-  language: text('language').$type<CorrectionLanguage>().notNull().default('ru'),
-})
+export const corrections = sqliteTable(
+  'corrections',
+  {
+    id: text('id').primaryKey().notNull(),
+    userId: text('user_id').references(() => user.id),
+    createdAt: text('created_at').notNull(),
+    lastUsedAt: text('last_used_at').notNull().default(''),
+    deletedAt: text('deleted_at'),
+    originalText: text('original_text').notNull(),
+    language: text('language').$type<CorrectionLanguage>().notNull().default('ru'),
+    analysisOriginal: text('analysis_original').generatedAlwaysAs(
+      (): ReturnType<typeof normalizedAnalysisOriginal> =>
+        normalizedAnalysisOriginal(corrections.originalText),
+      { mode: 'virtual' },
+    ),
+  },
+  (table) => [
+    index('corrections_analysis_original')
+      .on(table.userId, table.language, table.analysisOriginal, table.createdAt, table.id)
+      .where(sql`${table.userId} IS NOT NULL`),
+    index('corrections_analysis_scan').on(table.userId, table.language, table.createdAt, table.id),
+  ],
+)
 export const modelRequests = sqliteTable(
   'model_requests',
   {
@@ -101,10 +134,12 @@ export const modelRequests = sqliteTable(
     isByok: integer('is_byok', { mode: 'boolean' }),
     finishReason: text('finish_reason'),
     status: text('status').$type<HistoryRequest['status']>().notNull(),
+    analysisApproved: integer('analysis_approved', { mode: 'boolean' }).notNull().default(true),
     errorCode: text('error_code'),
     errorMessage: text('error_message'),
   },
   (table) => [
+    index('model_requests_correction').on(table.correctionId),
     check('requests_mode', sql`${table.mode} IN ('strict', 'gentle-rewrite')`),
     check('requests_parameters_json', sql`json_valid(${table.parameters})`),
     ...[
@@ -212,3 +247,212 @@ export const explanationAttempts = sqliteTable(
   },
   (table) => [check('explanation_attempt_record_json', sql`json_valid(${table.record})`)],
 )
+
+export const analysisSettings = sqliteTable('analysis_settings', {
+  userId: text('user_id')
+    .primaryKey()
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  enabled: integer('enabled', { mode: 'boolean' })
+    .notNull()
+    .default(defaultAnalysisSettings.enabled),
+  includePunctuation: integer('include_punctuation', { mode: 'boolean' })
+    .notNull()
+    .default(defaultAnalysisSettings.includePunctuation),
+  prioritizeRecent: integer('prioritize_recent', { mode: 'boolean' })
+    .notNull()
+    .default(defaultAnalysisSettings.prioritizeRecent),
+  weeklyReportsEnabled: integer('weekly_reports_enabled', { mode: 'boolean' })
+    .notNull()
+    .default(defaultAnalysisSettings.weeklyReportsEnabled),
+})
+
+export const analysisActivations = sqliteTable(
+  'analysis_activations',
+  {
+    id: integer('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => analysisSettings.userId, { onDelete: 'cascade' }),
+    startedAt: integer('started_at').notNull(),
+    endedAt: integer('ended_at'),
+  },
+  (table) => [
+    index('analysis_activations_user').on(table.userId, table.startedAt),
+    uniqueIndex('analysis_activations_open')
+      .on(table.userId)
+      .where(sql`${table.endedAt} IS NULL`),
+  ],
+)
+
+export const analysisScopes = sqliteTable(
+  'analysis_scopes',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => analysisSettings.userId, { onDelete: 'cascade' }),
+    language: text('language').$type<CorrectionLanguage>().notNull(),
+    scanDate: text('scan_date'),
+    scanId: text('scan_id'),
+    scanComplete: integer('scan_complete', { mode: 'boolean' }).notNull().default(false),
+    manualRequested: integer('manual_requested', { mode: 'boolean' }).notNull().default(false),
+    lastServed: integer('last_served').notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.language] })],
+)
+
+export const analysisDirtyCorrections = sqliteTable(
+  'analysis_dirty_corrections',
+  {
+    correctionId: text('correction_id')
+      .primaryKey()
+      .notNull()
+      .references(() => corrections.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => analysisSettings.userId, { onDelete: 'cascade' }),
+    language: text('language').$type<CorrectionLanguage>().notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [
+    index('analysis_dirty_scope').on(
+      table.userId,
+      table.language,
+      table.createdAt,
+      table.correctionId,
+    ),
+  ],
+)
+
+export const analysisSubmissions = sqliteTable(
+  'analysis_submissions',
+  {
+    id: text('id')
+      .primaryKey()
+      .notNull()
+      .references(() => corrections.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => analysisSettings.userId, { onDelete: 'cascade' }),
+    language: text('language').$type<CorrectionLanguage>().notNull(),
+    submittedAt: text('submitted_at').notNull(),
+    representativeRequestId: text('representative_request_id').references(() => modelRequests.id, {
+      onDelete: 'set null',
+    }),
+    analysisId: integer('analysis_id').references((): AnySQLiteColumn => correctionAnalyses.id, {
+      onDelete: 'set null',
+    }),
+  },
+  (table) => [
+    index('analysis_submission_scope').on(
+      table.userId,
+      table.language,
+      table.submittedAt,
+      table.id,
+    ),
+  ],
+)
+
+export const correctionAnalyses = sqliteTable(
+  'correction_analyses',
+  {
+    id: integer('id').primaryKey(),
+    submissionId: text('submission_id')
+      .notNull()
+      .references(() => analysisSubmissions.id, { onDelete: 'cascade' }),
+    sourceRequestId: text('source_request_id')
+      .notNull()
+      .references(() => modelRequests.id, { onDelete: 'cascade' }),
+    status: text('status').$type<AnalysisJobStatus>().notNull().default('pending'),
+    attemptCount: integer('attempt_count').notNull().default(0),
+    manualRetries: integer('manual_retries').notNull().default(0),
+    retryAt: integer('retry_at'),
+    claimId: text('claim_id').references(() => analysisAttempts.id),
+    failureCode: text('failure_code'),
+    failureRetryable: integer('failure_retryable', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at').notNull(),
+    completedAt: integer('completed_at'),
+    requestedModel: text('requested_model'),
+    returnedModel: text('returned_model'),
+    analysisVersion: text('analysis_version'),
+    promptVersion: text('prompt_version'),
+    taxonomyVersion: integer('taxonomy_version'),
+  },
+  (table) => [
+    uniqueIndex('analysis_source_request').on(table.sourceRequestId),
+    index('analysis_pair_submission').on(table.submissionId),
+    index('analysis_retry').on(table.status, table.retryAt),
+    index('analysis_claim').on(table.claimId),
+  ],
+)
+
+export const mistakes = sqliteTable(
+  'mistakes',
+  {
+    id: integer('id').primaryKey(),
+    analysisId: integer('analysis_id')
+      .notNull()
+      .references(() => correctionAnalyses.id, { onDelete: 'cascade' }),
+    ruleId: text('rule_id').notNull(),
+    spans: text('spans_json', { mode: 'json' }).$type<AnalysisSpan[]>().notNull(),
+    dismissed: integer('dismissed', { mode: 'boolean' }).notNull().default(false),
+  },
+  (table) => [index('mistakes_analysis_rule').on(table.analysisId, table.ruleId)],
+)
+
+export const analysisAttempts = sqliteTable(
+  'analysis_attempts',
+  {
+    id: text('id').primaryKey().notNull(),
+    claimedAt: integer('claimed_at').notNull(),
+    leaseUntil: integer('lease_until').notNull(),
+    startedAt: integer('started_at'),
+    finishedAt: integer('finished_at'),
+    requestedModel: text('requested_model').notNull(),
+    returnedModel: text('returned_model'),
+    durationMs: integer('duration_ms'),
+    inputTokens: integer('input_tokens'),
+    outputTokens: integer('output_tokens'),
+    totalTokens: integer('total_tokens'),
+    itemCount: integer('item_count'),
+    estimatedInputTokens: integer('estimated_input_tokens'),
+    actualCostUsd: real('actual_cost_usd'),
+    reservedMicros: integer('reserved_micros').notNull(),
+    outcome: text('outcome'),
+    failureCode: text('failure_code'),
+  },
+  (table) => [
+    uniqueIndex('analysis_single_active_attempt')
+      .on(sql`(1)`)
+      .where(sql`${table.finishedAt} IS NULL`),
+    index('analysis_attempts_budget_window').on(table.startedAt),
+  ],
+)
+
+export const analysisAttemptItems = sqliteTable(
+  'analysis_attempt_items',
+  {
+    attemptId: text('attempt_id')
+      .notNull()
+      .references(() => analysisAttempts.id, { onDelete: 'cascade' }),
+    analysisId: integer('analysis_id')
+      .notNull()
+      .references(() => correctionAnalyses.id, { onDelete: 'cascade' }),
+    requestId: text('request_id')
+      .notNull()
+      .references(() => modelRequests.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.attemptId, table.analysisId] }),
+    index('analysis_attempt_items_analysis').on(table.analysisId),
+  ],
+)
+
+export const analysisRuntime = sqliteTable('analysis_runtime', {
+  id: integer('id').primaryKey(),
+  lastDailySlot: integer('last_daily_slot'),
+  dailyActive: integer('daily_active', { mode: 'boolean' }).notNull().default(false),
+  sequence: integer('sequence').notNull().default(0),
+  manualStreak: integer('manual_streak').notNull().default(0),
+  blockedConfiguration: text('blocked_configuration'),
+})

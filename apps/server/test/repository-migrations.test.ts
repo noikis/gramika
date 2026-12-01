@@ -246,7 +246,12 @@ test('language migration preserves preexisting owned corrections and their depen
         connection
           .prepare('SELECT * FROM ' + table + ' ORDER BY rowid')
           .all()
-          .map((row) => ({ ...(row as object) })),
+          .map((row) => {
+            const columns = { ...(row as Record<string, unknown>) }
+            delete columns.analysis_approved
+            delete columns.analysis_original
+            return columns
+          }),
       ]),
     )
   let before: ReturnType<typeof snapshot>
@@ -296,6 +301,12 @@ test('language migration preserves preexisting owned corrections and their depen
   const database = new SqliteDatabase(path)
   try {
     assert.deepEqual(snapshot(database.db), before)
+    assert.deepEqual(
+      database.db
+        .prepare('SELECT DISTINCT analysis_approved AS approved FROM model_requests')
+        .all(),
+      [{ approved: 1 }],
+    )
     assert.deepEqual(database.db.pragma('foreign_key_check'), [])
     assert.equal(database.db.pragma('foreign_keys', { simple: true }), 1)
     assert.throws(() => database.db.exec("UPDATE corrections SET user_id = 'missing'"))

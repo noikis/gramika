@@ -13,6 +13,9 @@ import {
 } from './repositories/correction-repository'
 import { createHistoryRepository, registerHistorySearch } from './repositories/history-repository'
 import { createModelPreferenceRepository } from './repositories/model-preference-repository'
+import { createAnalysisSettingsRepository } from './repositories/analysis-settings-repository'
+import { createInsightsRepository } from './repositories/insights-repository'
+import { createAnalysisQueueRepository } from './repositories/analysis-queue-repository'
 import * as schema from './schema'
 
 const BUSY_TIMEOUT_MS = 5000
@@ -25,6 +28,9 @@ export class SqliteDatabase {
   readonly corrections: ReturnType<typeof createCorrectionRepository>
   readonly history: ReturnType<typeof createHistoryRepository>
   readonly modelPreferences: ReturnType<typeof createModelPreferenceRepository>
+  readonly analysisSettings: ReturnType<typeof createAnalysisSettingsRepository>
+  readonly insights: ReturnType<typeof createInsightsRepository>
+  readonly analysisQueue: ReturnType<typeof createAnalysisQueueRepository>
   readonly drizzle
 
   constructor(path: string, now = new Date().toISOString()) {
@@ -40,7 +46,12 @@ export class SqliteDatabase {
 
       this.explanations = createExplanationRepository(database)
       this.corrections = createCorrectionRepository(database)
-      this.history = createHistoryRepository(database)
+      this.analysisSettings = createAnalysisSettingsRepository(database)
+      this.insights = createInsightsRepository(database)
+      this.analysisQueue = createAnalysisQueueRepository(database, this.insights)
+      this.history = createHistoryRepository(database, (id, timestamp) =>
+        this.insights.reconcile(id, timestamp, false),
+      )
       this.modelPreferences = createModelPreferenceRepository(database)
     } catch (error) {
       this.db.close()

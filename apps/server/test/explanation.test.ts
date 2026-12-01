@@ -502,23 +502,26 @@ test('additive migration preserves existing data and is applied once', () => {
       VALUES ('saved-result', 'synthetic', ?, 'strict', 'strict-v3', '{}', ?, ?, 10, 'succeeded', 'Текст!', 0.01)`,
       )
       .run(DEFAULT_MODEL_ID, at, at)
-    const before = ['corrections', 'model_requests', 'model_preference'].map((table) =>
-      raw.prepare(`SELECT * FROM ${table}`).all(),
-    )
+    const [oldCorrections, oldRequests, oldPreference] = [
+      'corrections',
+      'model_requests',
+      'model_preference',
+    ].map((table) => raw.prepare(`SELECT * FROM ${table}`).all())
     migrateDatabase(drizzle(raw))
     assert.deepEqual(
       ['corrections', 'model_requests', 'model_preference'].map((table) =>
         raw.prepare(`SELECT * FROM ${table}`).all(),
       ),
-      before.map((rows, index) =>
-        index === 1
-          ? rows
-          : rows.map((row) => ({
-              ...(row as object),
-              user_id: null,
-              ...(index === 0 ? { last_used_at: at } : {}),
-            })),
-      ),
+      [
+        oldCorrections.map((row) => ({
+          ...(row as object),
+          user_id: null,
+          last_used_at: at,
+          analysis_original: 'Текст.',
+        })),
+        oldRequests.map((row) => ({ ...(row as object), analysis_approved: 1 })),
+        oldPreference.map((row) => ({ ...(row as object), user_id: null })),
+      ],
     )
     assert.deepEqual(raw.prepare('SELECT * FROM explanations').all(), [])
     migrateDatabase(drizzle(raw))

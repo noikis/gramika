@@ -28,6 +28,7 @@ export function createAuth(
       enabled: true,
       requireEmailVerification: false,
     },
+    user: { deleteUser: { enabled: true } },
     socialProviders: {
       google: {
         clientId: environment.GOOGLE_CLIENT_ID || '',

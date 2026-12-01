@@ -1,6 +1,6 @@
 # Gramika — Personal Mistake Analysis (Insights)
 
-**Status:** Product and architecture planning approved. Phases 1 and 2 are implemented. The Phase 2 human benchmark and quality approval are pending.
+**Status:** Product and architecture planning approved. Phases 1–3 are implemented. The owner confirmed Phase 2 benchmark approval before Phase 3 processing integration. Deployment requires the approved model configuration and explicit analysis budgets.
 
 **Scope:** MVP, Russian and English.  
 **Target repository location:** `docs/personal-mistake-analysis/specification.md`.
@@ -408,4 +408,4 @@ The MVP is ready for release review when:
 
 ---
 
-Implementation status and verification are recorded in the phase documents. See the [Phase 1 handoff](taxonomy-guide.md) for registry and fixture details. The live benchmark remains human-operated under §14.
+Implementation status and verification are recorded in the phase documents. See the [Phase 1 handoff](taxonomy-guide.md) for registry and fixture details and the [Phase 3 handoff](03-persistence-and-processing.md#10-handoff-to-phase-4) for the observation, progress and settings contracts. The live benchmark remains human-operated under §14.

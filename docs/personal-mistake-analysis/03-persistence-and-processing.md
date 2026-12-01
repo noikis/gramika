@@ -1,7 +1,8 @@
 # Phase 3 — Persistence, correction approval and background processing
 
 **Project:** Gramika Personal Mistake Analysis (Insights)  
-**Status:** Approved phase scope; implementation not started.  
+**Status:** Implemented. The owner confirmed benchmark approval. Runtime activation requires the approved engine configuration and explicit spending limits.
+
 **Repository location:** `docs/personal-mistake-analysis/03-persistence-and-processing.md`  
 **Dependencies:** [Master specification](specification.md), [Phase 1](01-taxonomy.md), [Phase 2](02-analysis-engine.md), and explicit human approval of live benchmark quality and model parameters.
 
@@ -145,13 +146,64 @@ Use deterministic clocks, injected mocked analysis service/transport and tempora
 
 Completion checklist:
 
-- [ ] Existing backend remains a modular monolith; no new queue infrastructure, no live provider calls.
-- [ ] Additive migration and repository layer preserve existing data and enforce ownership/identity invariants.
-- [ ] Durable worker processes only eligible unique results, can resume after restart, and exposes bounded progress.
-- [ ] Approval/dismissal/restoration and settings behave consistently before, during and after analysis.
-- [ ] Cost, retry, scheduling and large-text policies are documented and tested.
-- [ ] Relevant tests/lint/build and regressions pass, or unexecuted/failing checks are explicitly reported.
+- [x] Fastify and SQLite own the scheduler, claims and storage. Verification uses mocked provider calls.
+- [x] The additive migration preserves existing data and keeps Drizzle metadata synchronized.
+- [x] The durable worker processes eligible unique results, recovers expired claims and exposes progress.
+- [x] Approval, dismissal, restoration and settings are covered before, during and after analysis.
+- [x] Cost, retry, scheduling and large-text policies are documented and tested.
+- [x] Phase 3 and migration checks pass. The full regression results and unrelated failures are recorded below.
 
 ## 10. Handoff to Phase 4
 
-Provide schema/migration identifiers, repository/service contracts, eligibility and representative policy, stable date and word-count convention (coordinate final analytics tokenization before relying on stored counts), progress-state meanings, activation history, cost/attempt semantics, configuration defaults, tests and known limitations. Ensure Phase 4 can query exactly one completed eligible observation per submission and its non-dismissed mistakes without duplicating SQL semantics. Phase 4 adds reports and protected API endpoints and must reuse these invariants rather than define another analysis identity. No deployment or paid operation is authorized by this specification.
+### Storage and account lifecycle
+
+Migration [0011_analysis-persistence.sql](../../apps/server/drizzle/0011_analysis-persistence.sql) adds `model_requests.analysis_approved` with a true default and a virtual normalized-original column on `corrections`. Both changes use SQLite `ALTER TABLE ... ADD`. The migration creates analysis tables, supporting indexes and triggers, then verifies foreign-key integrity. The Drizzle journal and snapshot advance to 0011. Existing correction results, cache lookup, history and explanation tables retain their existing fields and behavior.
+
+- `analysis_settings` persists per-user preferences. `analysis_activations` stores each enabled interval as UTC epoch milliseconds, inclusive at the start and exclusive at the end. A null end represents the current activation.
+- `analysis_submissions` stores a stable correction anchor, original writing date, current representative request and its exact-pair analysis. `correction_analyses` records the pair's provenance, job status, retries and engine versions. `mistakes` stores rule IDs, exact UTF-16 half-open spans and dismissal.
+- `analysis_scopes` keeps a cursor, manual flag and fair scheduling position per owner and language. The correction-success trigger adds a small durable marker for previously opted-in scopes. Discovery reads up to 64 history rows and 64 dirty markers per turn. Scope, date, correction-result and normalized equality indexes support the scan and lookups.
+- `analysis_attempts` records one anonymous ledger entry per claimed batch. `analysis_attempt_items` links the attempt to the exact representative requests dispatched and their analysis jobs. The active-attempt unique index allows one open claim across database connections.
+- Better Auth account deletion uses the existing authenticated `POST /api/auth/delete-user` route. A database trigger removes legacy history and explanation records under the existing foreign keys. Settings, activation intervals, observations, mistakes and attempt associations cascade in the same statement. The remaining batch ledger contains model and cost metadata without user or request IDs. Feedback and weekly reports need additive Phase 4 tables with the same deletion behavior.
+
+### Identity and observation contract
+
+Submission identity uses owner, language and binary equality on the normalized original. Normalization converts CRLF and lone CR to LF and trims ECMAScript whitespace from the two ends. A generated-column index makes exact matching independent of hashing. Group identity and its date are anchored to the earliest matching correction by `createdAt` and correction ID at discovery, including soft-deleted duplicates. The anchor stays stable after dismissal, cache use, processing or representative replacement. Ordering assumes ordinary app writes use their original submission timestamp. Imported or backdated records added after discovery keep the established group date.
+
+The current approved, owned, successful Strict result stays selected while eligible. When it drops out, the repository prefers an eligible alternative with a completed exact-pair analysis, then parent creation time, parent ID, request start time and request ID. Restoring a result leaves a still-eligible replacement selected. It can reuse any completed analysis for its exact original and corrected strings within the same owner's language and submission. Exact-pair lookup compares both strings and serializes inserts with SQLite writes. Pair provenance identifies the initial exact source, and attempt items identify the eligible request used for each dispatch. Anchors and mistake dismissal follow the exact pair across identical copies. The observation identifies the current eligible parent and request for navigation. An unchanged pair completes locally with zero mistakes.
+
+Use the following internal interfaces with the authenticated owner and a language:
+
+- `SqliteDatabase.analysisSettings.get/update/activations` reads and applies partial preference updates and exposes the activation timeline. Defaults are analysis off, punctuation included, recency prioritization on and weekly reports off. Apply reporting eligibility to the activation intervals. A reactivation opens a new interval and preserves historical observations. Phase 4 defines the reporting behavior for partial weeks that overlap an interval.
+- `SqliteDatabase.insights.getApproval/setApproval` accepts owned, successful Strict results under live parents. `setMistakeDismissed` changes the owned mistake independently of its result's approval. History soft deletion reconciles the known representative in the same transaction.
+- `SqliteDatabase.insights.completedObservations(scope, { from?, to? })` returns the one current completed eligible observation per submission, with its active mistakes and exact text pair. Dates use the stable writing timestamp and a half-open range. Disabled scopes return an empty observation list. Phase 4 should apply further filtering here or reuse this eligibility boundary for larger queries.
+- `createAppResources(...).analysisProcessing` provides `requestManual(scope)` and `progress(scope)`. Manual requests mark a scope immediately and return false for disabled scopes. Progress counts unique eligible writing submissions, including unmaterialized history. `pending` includes `retryPending`, and completed includes unchanged and reused work. `processing` and `failed` are separate states. Coverage counts remain available while disabled. State is `disabled`, `ready`, `paused-budget` or `paused-configuration`. `SqliteDatabase.insights.processingIssues(scope, limit?)` provides a bounded list of sanitized failure codes and retry times.
+
+Word count is reproducible from the exact observation original. Choose the shared EN/RU word tokenization in Phase 4 before storing or aggregating counts. Resolve stored rules with the observation's language and taxonomy version. Use completed observations as the denominator for mistake statistics, with pending and failed work represented in coverage. Phase 4 also owns public endpoints, shared contracts, reporting snapshots and mistake feedback.
+
+### Worker and operating configuration
+
+The scheduler runs in Fastify. It catches up the latest daily slot in UTC, then records that slot durably. A restart in the same slot resumes unfinished work. New or newly eligible history enters the next daily pass or an accepted manual run. Due retries can run between daily passes. The worker takes one batch per turn, spreads turns across owner/language scopes by their least recently served position and gives manual work up to three consecutive turns before a scheduled scope with work gets a turn. Inactive polling runs every 15 seconds. The worker yields for 25 ms between productive turns.
+
+| Environment setting | Default and behavior |
+| --- | --- |
+| `INSIGHTS_PROCESSING_ENABLED` | Off. Set to `true` only with the approved engine configuration, limits and existing OpenRouter configuration. The application requires an explicit injected analysis transport to run the scheduler in tests. |
+| `INSIGHTS_ANALYSIS_CONFIGURATION` | Required JSON object with the approved `model`. Supports the Phase 2 `limits`, `timeoutMs`, `providers`, `responseFormat`, `promptVersion` and `taxonomyVersion`. The owner supplies the approved values at deployment. Values omitted from this object use the Phase 2 defaults, including eight items, 24,576 request bytes, 32,768 estimated total tokens and 4,096 maximum output tokens. |
+| `INSIGHTS_DAILY_UTC` | `02:00` UTC, a configurable low-traffic default. |
+| `INSIGHTS_DAILY_BUDGET_USD` | Required positive USD cap across analysis batches, reset at UTC midnight. |
+| `INSIGHTS_MAX_CALL_USD` | Required positive USD reservation per call, at most the daily cap. Use a conservative amount for the approved model route and input/output limits. Both price fields accept up to six decimal places. |
+| `INSIGHTS_MAX_ATTEMPTS` | 3 total automatic attempts per pair. |
+| `INSIGHTS_MANUAL_RETRIES` | 1 additional attempt per pair for retryable failures after automatic exhaustion. Repeated triggers share this allowance. |
+| `INSIGHTS_RETRY_BASE_SECONDS` | 300 seconds, doubling after each failed attempt up to 24 hours. |
+| `INSIGHTS_CONFIGURATION_REVISION` | Optional revision string. Change it after correcting a provider rejection caused by credentials or external routing when engine parameters stay the same. A change to the validated engine parameters also clears the gate for that configuration. |
+
+Phase 2 enforces the request limits and exact spans. Configuration must fit the taxonomy, prompt and smallest possible pair for both languages. Oversize pairs receive a permanent issue and can be seen as failed work. A provider HTTP 413 marks the affected batch as oversized and leaves other work eligible. Other permanent provider rejections pause dispatch for that configuration to avoid repeating costly failures. The scheduler retries transient provider failures and invalid or missing items. Claim and dispatch both check the current retry deadline and manual allowance. Changed texts that fit are grouped by owner and language.
+
+A batch reserves the configured charge before dispatch. The ledger counts the provider-reported cost once, including billed failures, and rounds known charges up to USD millionths for the budget comparison. Unknown cost retains the full reservation for the dispatch day. Attempts demonstrably canceled before transport release the reservation. After interruption the scheduler waits for the lease to expire before recovering. Dispatch renews the lease for the engine timeout plus 15 seconds. A late outcome can settle an interrupted charge once, while the stale claim cannot write insights. Actual upstream fees can exceed an operator's estimate, and a crash can lose a billed provider response.
+
+Fastify shutdown stops claiming, aborts the in-flight analysis and gives the worker up to one second to stop waiting for the result. Resources close after the worker settles the claim or leaves it for lease recovery. Valid independently returned pairs can be retained after an opt-out, dismissal or soft deletion. The current eligibility query controls visibility. A physically deleted account cannot regain records from an in-flight reply.
+
+### Verification
+
+The Phase 3 tests use temporary SQLite databases, deterministic clocks, the actual Better Auth deletion path and an injected Phase 2 transport. They exercise migration compatibility, paged discovery, identity, atomic rollback, retries, expiry, partial output, fair scheduling, spending and shutdown. Drizzle generation confirms that the current schema matches the migration snapshot. See [analysis-persistence.test.ts](../../apps/server/test/analysis-persistence.test.ts) and [repository-migrations.test.ts](../../apps/server/test/repository-migrations.test.ts).
+
+All 23 focused Phase 3 and repository migration checks passed. SQLite query plans used the new normalized-original, history cursor and dirty-scope indexes. Both workspaces passed lint and build, and the web suite passed 86 tests. The full server suite passed 445 of 450 checks. The model-preference reset and missing-static-asset assertions also failed on clean local master `931b07b`. Three unchanged text-diff report tests failed during Windows file replacement. Isolated report tests reproduced `EPERM` while renaming temporary JSON or Markdown files.

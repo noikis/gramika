@@ -164,7 +164,7 @@ test('DELETE validates IDs and returns safe missing/unavailable/storage-failure 
     assert.equal(missing.statusCode, isMissing ? 503 : 404)
     if (!isMissing) {
       const { correctionId } = begin(db)
-      db.db.exec('DROP TABLE model_requests; DROP TABLE corrections')
+      db.db.pragma('query_only = ON')
       const failed = await app.inject({ method: 'DELETE', url: '/api/history/' + correctionId })
       assert.equal(failed.statusCode, 503)
       assert.equal(failed.json().error.code, 'HISTORY_UNAVAILABLE')
@@ -234,8 +234,12 @@ test('soft-delete migration preserves populated V2.2 records and defaults to vis
       user_id: null,
       last_used_at: at,
       deleted_at: null,
+      analysis_original: original.original_text,
     })
-    assert.deepEqual(raw.prepare('SELECT * FROM model_requests').all(), requests)
+    assert.deepEqual(
+      raw.prepare('SELECT * FROM model_requests').all(),
+      requests.map((row) => ({ ...(row as object), analysis_approved: 1 })),
+    )
     assert.deepEqual(raw.pragma('foreign_key_check'), [])
     migrateDatabase(drizzle(raw))
     assert.equal(raw.prepare('SELECT * FROM __drizzle_migrations').all().length, migrations.length)

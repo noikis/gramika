@@ -64,11 +64,14 @@ test('mode migration preserves every old request field, status and relation tran
     const preference = raw.prepare('SELECT * FROM model_preference').get()
     migrateDatabase(drizzle(raw))
     const migrated = raw
-      .prepare<unknown[], { mode: string }>('SELECT * FROM model_requests ORDER BY id')
+      .prepare<unknown[], { mode: string; analysis_approved: number }>(
+        'SELECT * FROM model_requests ORDER BY id',
+      )
       .all()
     assert.deepEqual(
-      migrated.map(({ mode, ...fields }) => {
+      migrated.map(({ mode, analysis_approved, ...fields }) => {
         assert.equal(mode, 'strict')
+        assert.equal(analysis_approved, 1)
         return fields
       }),
       requests,
@@ -78,6 +81,7 @@ test('mode migration preserves every old request field, status and relation tran
       user_id: null,
       deleted_at: null,
       last_used_at: group!.created_at,
+      analysis_original: 'Синтетический текст 👋',
     })
     assert.deepEqual(raw.prepare('SELECT * FROM model_preference').get(), {
       ...(preference as object),

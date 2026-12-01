@@ -62,6 +62,56 @@ export function readAnalysisConfiguration(input: AnalysisConfiguration) {
 }
 
 type Settings = NonNullable<ReturnType<typeof readAnalysisConfiguration>>
+const FRAMING_TOKENS = 256
+const minimumPair = JSON.stringify([{ id: 1, original: 'a', corrected: 'b' }])
+
+function requestFits(bytes: number, { limits }: Settings) {
+  return (
+    bytes <= limits.maxRequestBytes &&
+    bytes + FRAMING_TOKENS + limits.maxOutputTokens <= limits.maxTotalTokens
+  )
+}
+
+function analysisRequest(language: AnalysisItem['language'], settings: Settings) {
+  let taxonomyVersion: number
+  try {
+    taxonomyVersion = getTaxonomy(language, settings.taxonomyVersion).version
+  } catch (error) {
+    if (error instanceof RangeError) return null
+    throw error
+  }
+  const taxonomy = formatClassifierTaxonomy(language, taxonomyVersion)
+  const system = analysisPrompt(language, settings.promptVersion, taxonomy)
+  const buildBody = (content: string) => ({
+    model: settings.model,
+    stream: false,
+    reasoning: { enabled: false },
+    max_tokens: settings.limits.maxOutputTokens,
+    provider: {
+      require_parameters: true,
+      allow_fallbacks: false,
+      ...(settings.providers ? { only: settings.providers } : {}),
+    },
+    ...(settings.responseFormat === 'json_schema'
+      ? { response_format: structuredAnalysisFormat }
+      : {}),
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content },
+    ],
+  })
+  if (
+    Buffer.byteLength(taxonomy) > settings.limits.maxTaxonomyBytes ||
+    !requestFits(Buffer.byteLength(JSON.stringify(buildBody(minimumPair))), settings)
+  )
+    return null
+  return { taxonomyVersion, buildBody }
+}
+
+export function supportsAnalysisRequest(language: AnalysisItem['language'], settings: Settings) {
+  return analysisRequest(language, settings) !== null
+}
+
 type ReadyItem = { id: number; item: AnalysisItem }
 type Preparation =
   | { status: 'rejected'; error: AnalysisError; skipUnchanged: boolean }
@@ -105,15 +155,12 @@ export function prepareAnalysisBatch(
   }
   if (!first) return { status: 'unchanged' }
 
-  let taxonomyVersion: number
-  try {
-    taxonomyVersion = getTaxonomy(first.language, settings.taxonomyVersion).version
-  } catch (error) {
-    if (!(error instanceof RangeError)) throw error
+  const request = analysisRequest(first.language, settings)
+  if (!request) {
     return {
       status: 'rejected',
       error: { kind: 'permanent', code: 'invalid-config' },
-      skipUnchanged: false,
+      skipUnchanged: true,
     }
   }
 
@@ -129,42 +176,20 @@ export function prepareAnalysisBatch(
     }
   }
 
-  const taxonomy = formatClassifierTaxonomy(first.language, taxonomyVersion)
-  const body = {
-    model: settings.model,
-    stream: false,
-    reasoning: { enabled: false },
-    max_tokens: settings.limits.maxOutputTokens,
-    provider: {
-      require_parameters: true,
-      allow_fallbacks: false,
-      ...(settings.providers ? { only: settings.providers } : {}),
-    },
-    ...(settings.responseFormat === 'json_schema'
-      ? { response_format: structuredAnalysisFormat }
-      : {}),
-    messages: [
-      { role: 'system', content: analysisPrompt(first.language, settings.promptVersion, taxonomy) },
-      {
-        role: 'user',
-        content: JSON.stringify(
-          changed.map(({ id, item }) => ({
-            id,
-            original: item.originalText,
-            corrected: item.correctedText,
-          })),
-        ),
-      },
-    ],
-  }
+  const { taxonomyVersion, buildBody } = request
+  const body = buildBody(
+    JSON.stringify(
+      changed.map(({ id, item }) => ({
+        id,
+        original: item.originalText,
+        corrected: item.correctedText,
+      })),
+    ),
+  )
   const requestBytes = Buffer.byteLength(JSON.stringify(body))
   // Budget one token per serialized UTF-8 byte plus room for provider framing.
-  const estimatedInputTokens = requestBytes + 256
-  if (
-    Buffer.byteLength(taxonomy) > settings.limits.maxTaxonomyBytes ||
-    requestBytes > settings.limits.maxRequestBytes ||
-    estimatedInputTokens + settings.limits.maxOutputTokens > settings.limits.maxTotalTokens
-  ) {
+  const estimatedInputTokens = requestBytes + FRAMING_TOKENS
+  if (!requestFits(requestBytes, settings)) {
     return {
       status: 'rejected',
       error: { kind: 'permanent', code: 'oversize' },

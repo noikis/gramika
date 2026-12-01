@@ -131,7 +131,7 @@ test('skips unchanged locally and rejects mixed, duplicate, malformed and oversi
     { maxTotalTokens: 5000 },
   ]) {
     const response = await analyze([first, unchanged], { ...config, limits })
-    assert.equal(failure(response.results[0]).code, 'oversize')
+    assert.equal(failure(response.results[0]).code, 'invalid-config')
     assert.equal(response.results[1].status, 'skipped')
   }
   assert.equal(
