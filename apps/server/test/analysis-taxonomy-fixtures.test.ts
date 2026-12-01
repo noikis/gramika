@@ -73,7 +73,7 @@ for (const language of supportedTaxonomyLanguages) {
     const file = join(__dirname, '../benchmark-fixtures/analysis', `${language}.json`)
     const dataset = JSON.parse(readFileSync(file, 'utf8')) as Dataset
     assert.equal(dataset.language, language)
-    assert.equal(dataset.fixtureVersion, 1)
+    assert.equal(dataset.fixtureVersion, language === 'ru' ? 2 : 1)
     assert.equal(dataset.taxonomyVersion, 1)
     assert.equal(dataset.provenance, 'synthetic-agent-authored')
     assert.ok(Array.isArray(dataset.fixtures))

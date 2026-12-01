@@ -36,6 +36,8 @@ The measurements are local `string.length` and `Buffer.byteLength(string, 'utf8'
 
 An annotation can use a contiguous span for tightly connected reordered or rebuilt wording, or several spans to preserve intervening unchanged material. An independent inner repair can be anchored between the two spans of a grouped pair. See `en-080` and `ru-080`.
 
+The insertion of sentence-initial `It` in `en-014` is one missing-subject repair. If the verb was originally capitalized, group the dependent change to lowercase with the subject insertion.
+
 ### English precedence
 
 | Overlap | Classify by the decisive evidence |
@@ -69,7 +71,7 @@ The [research proposal](deep-research-on-taxonomy.md) informed the design. Its d
 
 ## Fixture format and coverage
 
-Use the [English](../../apps/server/benchmark-fixtures/analysis/en.json) and [Russian](../../apps/server/benchmark-fixtures/analysis/ru.json) fixture files with `fixtureVersion: 1` and taxonomy version 1 for both languages. Each file declares the language, taxonomy version, and provenance. Stable item IDs are `en-001` through `en-100` and `ru-001` through `ru-100`. Each item carries exact texts, language, and `expectedMistakes`. Each mistake carries one `ruleId`, one or more paired `spans`, and a `note` when grouping or a boundary warrants explanation. Every span's `original` and `corrected` anchors have `start`, `end`, and exact `text`.
+Use the [English fixture v1](../../apps/server/benchmark-fixtures/analysis/en.json) and [Russian fixture v2](../../apps/server/benchmark-fixtures/analysis/ru.json), both with taxonomy v1. Russian fixture v2 isolates the lexical replacement in `ru-045` and makes the habitual cycling context explicit in `ru-032`. Each file declares the language, fixture version, taxonomy version, and provenance. Stable item IDs are `en-001` through `en-100` and `ru-001` through `ru-100`. Each item carries exact texts, language, and `expectedMistakes`. Each mistake carries one `ruleId`, one or more paired `spans`, and a `note` when grouping or a boundary warrants explanation. Every span's `original` and `corrected` anchors have `start`, `end`, and exact `text`.
 
 Offsets are zero-based, half-open JS UTF-16 ranges, and preserve case, normalization, whitespace and line endings exactly as stored. An insertion has an empty original anchor, and a deletion has an empty corrected anchor. Include a space in an anchor if the edit adds or removes it. To anchor an ambiguous repeated fragment, use its actual range in the source and target. Whole-word anchors are appropriate for lexical or morphological replacements. Punctuation may use one-character spans. Changes outside the annotated spans are forbidden in these fixtures. Anchors are evaluation data. Production model anchoring and scoring are specified separately in Phase 2.
 
@@ -79,9 +81,9 @@ The four batch arrays in each file list fixture IDs in scenario order. They incl
 | --- | ---: | ---: |
 | Text pairs | 100 | 100 |
 | Unchanged controls | 14 | 14 |
-| Items with multiple independent errors | 8 | 6 |
+| Items with multiple independent errors | 8 | 5 |
 | Mistakes with multiple span pairs | 4 | 6 |
-| Total annotated mistakes | 94 | 92 |
+| Total annotated mistakes | 94 | 91 |
 | Covered topics | 14 of 14 | 16 of 16 |
 | Covered specific rules | 37 of 37 | 49 of 49 |
 | Explicit topic and category fallback examples | 1 each | 1 each |
@@ -93,21 +95,21 @@ The following counts are mistakes by topic. The category fallback is counted dir
 | --- | --- | --- |
 | Grammar | **50**. Determiners 5, nouns 5, pronouns 5, verbs 21, prepositions 3, syntax 11. | **46**. Case 9, agreement 9, nominals 5, verbs 10, motion 3, numerals 4, syntax 6. |
 | Lexical usage | **11**. Choice 4, combinations 7. | **6**. Choice 3, combinations 3. |
-| Orthography | **20**. Word 8, boundaries 4, capitalization 3, apostrophes 5. | **26**. Word 13, boundaries 3, negation 4, verb endings 3, capitalization 3. |
+| Orthography | **20**. Word 8, boundaries 4, capitalization 3, apostrophes 5. | **25**. Word 12, boundaries 3, negation 4, verb endings 3, capitalization 3. |
 | Punctuation | **13**. Structure 8, marks 4, category fallback 1. | **14**. Structure 10, marks 3, category fallback 1. |
 
 Additional edge coverage includes adjacent punctuation and spelling, repeated errors with identical source and target fragments, Cyrillic/Latin confusables, emoji before anchors, decomposed accents, and LF/CRLF. These are diagnostic examples. Their relative counts do not estimate real-world prevalence, and many rules have only one example. The fixtures provide no accuracy, latency, or cost measurements for any model.
 
 ## Annotation provenance and human review
 
-The implementing agent independently composed the synthetic pairs, assigned rules and spans case by case, and reviewed the labels. The automated tests verify structural agreement with the registry and exact alignment. No human linguist has reviewed the annotations yet. A corpus of verified human gold requires that independent review before the benchmark quality gate. Keep the fixture version fixed for a comparison, and record a new fixture version if expected corrections, groups or labels change.
+The implementing agent independently composed the synthetic pairs, assigned rules and spans case by case, and reviewed the labels. The automated tests verify structural agreement with the registry and exact alignment. Independent human linguistic review is required before using the fixtures as verified gold at the benchmark quality gate. Keep the fixture version fixed for a comparison, and record a new fixture version if expected corrections, groups or labels change.
 
-`reviewNote` flags priorities for that review. The strict annotation is explicit for every case. There are no alternate gold labels in fixture v1.
+`reviewNote` flags priorities for that review. Each case has an explicit strict annotation. The current datasets contain no alternate gold labels.
 
 - English `en-040` needs the intended lexical context confirmed. `en-067` needs the introductory clause comma reviewed. `en-092` tests preservation of British collective-noun agreement.
-- Russian `ru-017` tests grouped propagation of a noun's gender. `ru-032` tests whether repeated round trips require a motion-verb change in this context. `ru-047` tests word formation versus spelling. `ru-073` tests ending spelling versus conjugation. `ru-084` tests the selected sentence boundary in an asyndetic pair. `ru-089` and `ru-090` are controls for meaning and the optional use of `ё`.
+- Russian `ru-017` tests grouped propagation of a noun's gender. `ru-047` tests word formation versus spelling. `ru-084` tests the selected sentence boundary in an asyndetic pair. `ru-089` and `ru-090` are controls for meaning and the optional use of `ё`.
 - In the broader review, check English countability against article choice and lexical against grammatical prepositions. Check Russian government versus agreement, aspect versus motion, `НЕ/НИ`, and mandatory versus optional punctuation. These distinctions most affect consistency when the evidence is limited.
 
 ## Verification
 
-The eight focused [registry](../../apps/server/test/taxonomy.test.ts) and [fixture](../../apps/server/test/analysis-taxonomy-fixtures.test.ts) tests pass. Server lint and the TypeScript build pass. The full server suite passed 416 of 418 tests. Both failures reproduce in isolation in existing code. The unauthenticated model-preference test expects the stored fallback to be reset, and the missing-static-asset test expects HTTP 404 where the SPA fallback serves HTTP 200. No live provider requests were involved.
+The eight focused [registry](../../apps/server/test/taxonomy.test.ts) and [fixture](../../apps/server/test/analysis-taxonomy-fixtures.test.ts) tests pass. Server lint and the TypeScript build pass. The previous full server suite passed 416 of 418 tests. Both failures also reproduced in a local snapshot of `master` at `4dbbaeb`. The unauthenticated model-preference test expects the stored fallback to be reset, and the missing-static-asset test expects HTTP 404 where the SPA fallback serves HTTP 200. No live provider requests were involved.

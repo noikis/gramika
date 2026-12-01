@@ -244,7 +244,8 @@
               "original": { "start": 0, "end": 0, "text": "" },
               "corrected": { "start": 0, "end": 3, "text": "It " }
             }
-          ]
+          ],
+          "note": "The inserted dummy subject takes a capital at the start of the sentence. Both are part of the same missing-subject repair."
         }
       ]
     },
