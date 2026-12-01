@@ -115,7 +115,7 @@ The manual model benchmark is a separate, human-operated workflow. See `docs/ben
 
 ## Personal Mistake Analysis
 
-The Phase 1 taxonomy registry lives in `apps/server/src/insights/taxonomy/`. It defines separate, versioned English and Russian mistake hierarchies, stable terminal IDs, and a compact classifier export. The taxonomy is a standalone module awaiting analysis engine integration. The [taxonomy guide](personal-mistake-analysis/taxonomy-guide.md) documents classification precedence, versioning, and the synthetic benchmark fixtures.
+The taxonomy registry lives in `apps/server/src/insights/taxonomy/`. It defines separate, versioned English and Russian mistake hierarchies, stable terminal IDs, and a compact classifier export. The standalone service in `apps/server/src/insights/analysis/` analyzes approved Strict text pairs and validates exact UTF-16 anchors. It reuses the backend OpenRouter HTTP transport and has no application route or background processor. The [taxonomy guide](personal-mistake-analysis/taxonomy-guide.md) covers classification precedence and fixtures. The [Phase 2 handoff](personal-mistake-analysis/02-analysis-engine.md#10-engine-handoff) covers the service contract, and the [benchmark guide](benchmark.md#personal-mistake-analysis) covers human-operated evaluation.
 
 ## Text Comparison
 

@@ -2,6 +2,7 @@ import { ErrorCode } from '@gramota/contracts'
 import { z } from 'zod'
 import { CorrectionError, MessageRole, type Outcome, type CorrectionReply } from '../correction'
 import { HTTP_STATUS } from '../http-status'
+import type { AnalysisError, AnalysisTransportReply } from '../insights/types'
 
 const TokenCount = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
 
@@ -78,7 +79,12 @@ const Success = z.object({
   ]),
 })
 
-function readResponseMetadata(data: unknown): Partial<Outcome> {
+export type OpenRouterMetadata = Omit<
+  Outcome,
+  'status' | 'correctedText' | 'endedAt' | 'durationMs' | 'errorCode' | 'errorMessage'
+>
+
+function readResponseMetadata(data: unknown): OpenRouterMetadata {
   const parsed = Metadata.safeParse(data)
   if (!parsed.success) return {}
 
@@ -116,6 +122,7 @@ function readCorrectionMessage(data: unknown) {
 }
 
 export type OpenRouterReply = { status: number; data: unknown }
+export type OpenRouterHttpReply = OpenRouterReply & { bodyError?: 'oversize' | 'malformed' }
 
 export function parseOpenRouterReply(
   reply: OpenRouterReply,
@@ -151,4 +158,28 @@ export function parseOpenRouterReply(
 
     return { correctedText: null, details, errorCode: error.code }
   }
+}
+
+const ProviderError = z.object({ error: z.object({ code: z.int().min(400).max(599) }) })
+
+export function parseOpenRouterAnalysisReply(reply: OpenRouterHttpReply): AnalysisTransportReply {
+  const details = readResponseMetadata(reply.data)
+  const httpStatus = reply.status
+  const fail = (error: AnalysisError): AnalysisTransportReply => ({ details, httpStatus, error })
+  const embedded = ProviderError.safeParse(reply.data)
+  const status =
+    httpStatus === HTTP_STATUS.OK && embedded.success ? embedded.data.error.code : httpStatus
+  if (status !== HTTP_STATUS.OK) {
+    if (status === 408 || status === 425 || status === 429 || status >= 500) {
+      return fail({ kind: 'retryable', code: 'provider-capacity' })
+    }
+    return fail({ kind: 'permanent', code: 'provider-rejected' })
+  }
+  if (reply.bodyError === 'oversize')
+    return fail({ kind: 'invalid-output', code: 'response-too-large' })
+  if (details.finishReason === 'length')
+    return fail({ kind: 'invalid-output', code: 'truncated-response' })
+  const parsed = Success.safeParse(reply.data)
+  if (!parsed.success) return fail({ kind: 'invalid-output', code: 'malformed-response' })
+  return { details, httpStatus, content: parsed.data.choices[0].message.content }
 }

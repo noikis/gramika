@@ -1,6 +1,6 @@
 # Gramika — Personal Mistake Analysis (Insights)
 
-**Status:** Product and architecture planning approved. Phase 1 is implemented.
+**Status:** Product and architecture planning approved. Phases 1 and 2 are implemented. The Phase 2 human benchmark and quality approval are pending.
 
 **Scope:** MVP, Russian and English.  
 **Target repository location:** `docs/personal-mistake-analysis/specification.md`.

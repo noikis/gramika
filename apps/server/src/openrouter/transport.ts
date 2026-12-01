@@ -1,9 +1,14 @@
 import { HTTP_STATUS } from '../http-status'
 import { ErrorCode } from '@gramota/contracts'
 import { CorrectionError, type CorrectionTransport } from '../correction'
-import { parseOpenRouterReply } from './response'
+import {
+  parseOpenRouterAnalysisReply,
+  parseOpenRouterReply,
+  type OpenRouterHttpReply,
+} from './response'
 import { Agent, ProxyAgent, request, type Dispatcher } from 'undici'
 import type { ServerConfig } from '../config'
+import type { AnalysisTransport } from '../insights/types'
 
 const MAX_RESPONSE_BYTES = 1024 * 1024
 
@@ -16,10 +21,7 @@ const dispatchers: DispatcherFactories = {
   proxy: (url) => new ProxyAgent(url),
 }
 
-export function createTransport(
-  config: ServerConfig,
-  factories: DispatcherFactories = dispatchers,
-): CorrectionTransport {
+function createChatTransport(config: ServerConfig, factories: DispatcherFactories) {
   const url = 'https://openrouter.ai/api/v1/chat/completions'
   const dispatcher = config.proxyUrl ? factories.proxy(config.proxyUrl) : factories.direct()
   const headers = {
@@ -29,7 +31,7 @@ export function createTransport(
   }
 
   return {
-    async send(body, signal, isRejectReasoning = true) {
+    async send(body: object, signal: AbortSignal): Promise<OpenRouterHttpReply> {
       const response = await request(url, {
         dispatcher,
         method: 'POST',
@@ -44,25 +46,56 @@ export function createTransport(
         size += chunk.length
         if (size > MAX_RESPONSE_BYTES) {
           response.body.destroy()
-          throw new CorrectionError(ErrorCode.enum.INVALID_RESPONSE)
+          return { status: response.statusCode, data: null, bodyError: 'oversize' }
         }
         chunks.push(Buffer.from(chunk))
       }
 
-      let data: unknown
       try {
-        data = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        return {
+          status: response.statusCode,
+          data: JSON.parse(Buffer.concat(chunks).toString('utf8')),
+        }
       } catch {
-        throw new CorrectionError(
-          response.statusCode === HTTP_STATUS.OK
-            ? ErrorCode.enum.INVALID_RESPONSE
-            : ErrorCode.enum.UPSTREAM_ERROR,
-        )
+        return { status: response.statusCode, data: null, bodyError: 'malformed' }
       }
-      return parseOpenRouterReply({ status: response.statusCode, data }, isRejectReasoning)
     },
     async close() {
       await dispatcher.close()
     },
+  }
+}
+
+export function createTransport(
+  config: ServerConfig,
+  factories: DispatcherFactories = dispatchers,
+): CorrectionTransport {
+  const transport = createChatTransport(config, factories)
+  return {
+    async send(body, signal, isRejectReasoning = true) {
+      const reply = await transport.send(body, signal)
+      if (reply.bodyError) {
+        throw new CorrectionError(
+          reply.bodyError === 'oversize' || reply.status === HTTP_STATUS.OK
+            ? ErrorCode.enum.INVALID_RESPONSE
+            : ErrorCode.enum.UPSTREAM_ERROR,
+        )
+      }
+      return parseOpenRouterReply(reply, isRejectReasoning)
+    },
+    close: transport.close,
+  }
+}
+
+export function createAnalysisTransport(
+  config: ServerConfig,
+  factories: DispatcherFactories = dispatchers,
+): AnalysisTransport {
+  const transport = createChatTransport(config, factories)
+  return {
+    async send(body, signal) {
+      return parseOpenRouterAnalysisReply(await transport.send(body, signal))
+    },
+    close: transport.close,
   }
 }

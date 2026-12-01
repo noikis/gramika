@@ -255,3 +255,70 @@ Judge explanations manually for accuracy, focus, contextual reasoning, honesty
 about optional or questionable edits, clear language matching the correction and the five-sentence ceiling.
 Agents may test helper functions with mocked transport only and must never invoke
 the benchmark CLI, including preview.
+
+## Personal Mistake Analysis
+
+The analysis benchmark uses prewritten Strict correction pairs and independently annotated mistakes from the [Phase 1 fixtures](personal-mistake-analysis/taxonomy-guide.md#fixture-format-and-coverage). It requires no correction run or SQLite database. The human owner runs all commands in this section from the repository root. npm resolves relative fixture and output paths from `apps/server`.
+
+Preview validates the fixture and settings and prints the maximum provider request count. Mock mode passes fixture-derived JSON through the actual service and validator and writes an offline report. Both modes run offline and leave provider credentials unread. Mock scores measure only the tooling. Preview only prints the plan.
+
+```powershell
+npm run benchmark:analysis -w apps/server -- --language en --model google/gemma-4-26b-a4b-it --batch-size 1 --repeats 2
+npm run benchmark:analysis -w apps/server -- --language ru --batch-size 4 --repeats 2 --mock
+```
+
+For paid execution, add `--execute` to the preview command and type the displayed `RUN N` confirmation in an interactive terminal.
+
+```powershell
+npm run benchmark:analysis -w apps/server -- --language en --model google/gemma-4-26b-a4b-it --batch-size 1 --repeats 2 --execute
+```
+
+Compare the languages independently at sizes 1, 2 and 4 or another bounded set. The following PowerShell loop previews the same comparison matrix for a Gemma 4 candidate and an alternative already in the correction benchmark catalog. Substitute the model IDs you want to test. Add `--execute` only to combinations you intend to run and authorize each invocation at its prompt.
+
+```powershell
+foreach ($analysisLanguage in @('en', 'ru')) {
+  foreach ($analysisModel in @('google/gemma-4-26b-a4b-it', 'google/gemini-3.1-flash-lite')) {
+    foreach ($analysisBatchSize in @(1, 2, 4)) {
+      npm run benchmark:analysis -w apps/server -- --language $analysisLanguage --model $analysisModel --batch-size $analysisBatchSize --repeats 2
+    }
+  }
+}
+```
+
+### Analysis options
+
+| Option | Default and behavior |
+| --- | --- |
+| `--language en\|ru` | Required. Each run uses one language. |
+| `--fixture PATH` | `benchmark-fixtures/analysis/<language>.json`. The built-in files are English fixture v1 and Russian fixture v2, both using taxonomy v1. A custom file uses the same validated format. |
+| `--model OWNER/MODEL` | Required for preview and live runs. Mock mode defaults to `mock/replay`. Model selection is independent of correction preferences. |
+| `--batch-size N` | 1. Counts planned fixture items, including unchanged controls. The service removes unchanged pairs before sending each batch. |
+| `--repeats N` | 1, allowed 1–10. Every repeat uses the same deterministic order. Scenario batches appear first in their fixture order, then all remaining cases in file order. |
+| `--prompt-version VERSION` | `v1`, currently the only prompt version. |
+| `--taxonomy-version N` | The taxonomy version declared in the selected fixture. An explicit value must match it. |
+| `--timeout-ms N` | 60,000, allowed 1–300,000. Applies to each request. |
+| `--provider NAME` | Optional OpenRouter provider restriction. Repeat the flag for up to eight named providers. |
+| `--verified-json-schema` | Enables strict provider JSON Schema for routes you have verified support it for this model. Requires at least one named `--provider`. Leave it off when support is unknown. Default mode sends JSON-only instructions and applies the same local validator. |
+| `--max-items N` | 8, allowed 1–32. Upper bound on input items per batch. |
+| `--max-request-bytes N` | 24,576, allowed 1–131,072. Serialized UTF-8 request limit. |
+| `--max-taxonomy-bytes N` | 12,000, allowed 1–65,536. Compact taxonomy input limit. |
+| `--max-total-tokens N` | 32,768, allowed 2–131,072. Conservative input estimate plus the reserved output budget. Must exceed the output limit. |
+| `--max-output-tokens N` | 4,096, allowed 1–16,384. Provider output budget per call. |
+| `--max-response-bytes N` | 48,000, allowed 1–524,288. Local limit on the assistant's JSON content. |
+| `--output PATH` | `benchmark-data/analysis-runs`. Each mock or live run gets a new directory. Keep custom fixtures and reports with real writing samples local. |
+| `--mock`, `--execute`, `--help` | Mock replay and paid execution are mutually exclusive. With neither, the command previews. `--help` prints usage. |
+
+Live mode uses the backend OpenRouter configuration and routing safeguards. Confirming `RUN N` limits the request count. Charges depend on provider usage and can include failed requests. Requests are sequential and use no automatic retries. Invalid output and retryable failures are recorded so later batches can still be evaluated. A permanent provider rejection stops the run, as does Ctrl+C after the current batch is recorded. A new invocation starts a new run. If every batch is local-only, live mode exits before reading credentials and mock mode can generate the local report.
+
+`run.json` contains the exact fixture snapshot, a SHA-256 of the validated dataset, model/configuration/versions, ordered case IDs, attempts and final metrics. `attempts.ndjson` records each finished batch as a checkpoint. Open `report.html` offline to browse metrics and filter cases to failures or scoring differences. If a run is force-stopped, the checkpoint can contain more attempts than the initial manifest.
+
+### Scoring and interpretation
+
+- **Strict extraction.** A prediction matches one gold mistake only if its complete set of paired original/corrected ranges and exact fragments matches. Each span uses half-open UTF-16 offsets, including the zero-width side of an insertion or deletion. The match ignores rule labels and array order. Identical match keys are paired by input indexes. Unmatched predictions are false positives and unmatched gold mistakes are false negatives. Attempted failed changed items contribute their gold mistakes as false negatives. Items left unattempted by an interrupted run are reported separately and excluded from scoring. The fixtures specify one annotation per case. Scoring accepts no alternate annotations and reports no relaxed score. Review and version the fixture before changing gold, then rerun the comparison.
+- **Classification.** Category, topic and exact rule accuracy use strict extraction matches. Topic accuracy excludes gold category fallbacks, which have no topic. A predicted category fallback misses the topic when the gold has one. The report shows exact accuracy for specific and fallback gold, predicted/gold fallback counts, unmatched counts and category breakdowns. Matched and missed extraction counts use the gold category. Unmatched predictions use their predicted category.
+- **Grouping.** Exact grouped recovery is the strict match count. A split is one unmatched gold group recovered by at least two unmatched predictions whose combined ranges exactly cover it on both texts. A merge reverses that relationship. Touching ranges are joined in each footprint and isolated zero-width points remain. Boundary and grouping mismatches outside these exact partitions stay in the unmatched counts.
+- **Validity and grounding.** Review batch validation, item outcomes and failure codes alongside extraction. Unsupported fragments, ambiguous anchors and incomplete structural coverage appear as separate rejection counts. These are counts of rejected items with that primary diagnosis. A malformed response can conceal other errors. Structural acceptance verifies correspondence to the text pair, while a human comparison remains necessary to assess linguistic validity.
+- **Consistency.** For two or more repeats, compare normalized groups, anchors and labels for changed cases that succeeded in every repeat. Ordering is immaterial. The report gives the denominator and counts cases without enough successful repeats separately.
+- **Cost, usage and latency.** Inspect the returned model/provider and actual provider batch sizes alongside the requested model/batch size. Usage and cost totals include failed calls with known values. Means per call or submitted item use only calls with that value and expose the corresponding denominators. Missing values are unavailable. Batch latency includes failed attempts and uses nearest-rank p50 and p95. Mock latency measures local processing. The input estimate enforces a size budget and is never substituted for observed provider tokens. Unchanged controls are local skips and do not enter provider-use denominators.
+
+Review the synthetic annotations before treating them as gold. Compare like fixture hashes and versions, inspect representative misses by language and category, and weigh quality and validity before cost. The human owner establishes acceptance targets and selects the model and parameters at the [Phase 2 quality gate](personal-mistake-analysis/02-analysis-engine.md#9-human-quality-gate-and-handoff).

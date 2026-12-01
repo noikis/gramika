@@ -1,7 +1,8 @@
 # Phase 2 — LLM analysis engine and manual benchmark
 
 **Project:** Gramika Personal Mistake Analysis (Insights)  
-**Status:** Approved phase scope; implementation not started.  
+**Status:** Implemented and verified locally with mocks. Human benchmark and quality approval pending.
+
 **Repository location:** `docs/personal-mistake-analysis/02-analysis-engine.md`  
 **Dependencies:** [specification.md](specification.md), completed [Phase 1](01-taxonomy.md), reviewed taxonomy registry and benchmark fixtures.
 
@@ -134,15 +135,46 @@ Run relevant server tests, lint and `npm run build:ts -w apps/server` according 
 
 ## 8. Deliverables and acceptance criteria
 
-- [ ] Direct injectable analysis service with versioned prompts and compact taxonomy input.
-- [ ] Strict structured validation and deterministic anchored output; no unsupported classifications/positions pass.
-- [ ] Bounded single-user/single-language batching, unchanged skip, partial failure isolation and batch-level usage metadata.
-- [ ] Reused OpenRouter integration with no correction/explanation regressions.
-- [ ] Separate manual benchmark CLI and reproducible scoring/reporting; mocked tests pass and human-run instructions provided.
-- [ ] Document engine API, normalized output/offset semantics, model/config options, retry categories, limitations and observed mock test results.
+- [x] Direct injectable analysis service with versioned prompts and compact taxonomy input.
+- [x] Strict structured validation and deterministic anchored output.
+- [x] Bounded single-user/single-language batching, unchanged skip, partial failure isolation and batch-level usage metadata.
+- [x] Reused OpenRouter integration with correction and explanation regression coverage.
+- [x] Separate manual benchmark CLI, reproducible scoring and human-run instructions.
+- [x] Engine API, offset semantics, configuration, retry categories, limitations and mock verification documented.
 
 ## 9. Human quality gate and handoff
 
 Phase 2 code completion is not approval for production analysis. The human owner runs the live benchmark, compares Gemma 4 against inexpensive alternatives and batch sizes, reviews extraction/classification/grouping precision, failure behavior and costs, and agrees on numerical acceptance targets and model/parameters. If insufficient, improve taxonomy/prompt or engine and repeat the human-operated evaluation; do not integrate a failing model. Agents never execute this evaluation. Do not invent benchmark results or acceptance thresholds in advance.
 
 Hand Phase 3 the approved model/configuration, taxonomy/prompt/analysis versions, input/output types, normalized range convention, error semantics, batch limits, usage metadata and actual human-approved benchmark decision. Keep the analyzer independent from persistence so scheduling can be changed without rewriting the analysis engine.
+
+## 10. Engine handoff
+
+The server-side entry point is [`src/insights/index.ts`](../../apps/server/src/insights/index.ts). Inject an `AnalysisTransport` into `createAnalysisService({ transport, clock? })`, then call the returned `analyze(items, configuration, signal?)`. The caller owns transport shutdown. The standalone `createAnalysisTransport` adapter uses the existing OpenRouter configuration and HTTP implementation. It is not created by application startup.
+
+```ts
+const batch = await analyze(
+  [{
+    requestId: 'approved-result-id',
+    userId: 'local-owner-id',
+    language: 'en',
+    originalText: 'She go home.',
+    correctedText: 'She goes home.',
+  }],
+  { model: selectedAnalysisModel, promptVersion: 'v1', taxonomyVersion: 1 },
+)
+```
+
+- Every item must use the same language and ownership metadata. If supplied, all `userId` values must match. The caller must enforce ownership when metadata is absent. Item IDs are unique within a batch. Nonblank, well-formed texts are kept verbatim. Originals use the correction input limit of 5,000 Unicode code points. A corrected text may grow beyond that limit, up to 10,000 UTF-16 code units within the request budgets.
+- The service emits one result per item in input order. `skipped` carries an empty mistake list for exactly unchanged pairs. A valid changed item returns `succeeded` and classified mistakes. Failed items return a bounded error code. Provider aliases are numeric and local to the changed items sent in each request. Internal IDs and ownership metadata stay server-side.
+- Normalized mistakes contain `ruleId` and ordered `spans`. Each span's `original` and `corrected` contains `{ start, end, text }`. The zero-based, half-open JS UTF-16 range slices the exact input string and never splits a surrogate pair. A replacement of `go` with `goes` in the example uses original `[4, 6)` and corrected `[4, 8)`. An insertion or deletion has an empty interval and empty text on one side. Interleaved groups are allowed if their individual edits do not overlap.
+- The model returns ordered verbatim edit pairs. A repeated positive group number links edits caused by one mistake. Optional short shared left/right anchors disambiguate repeated fragments. The validator requires a unique, monotonic alignment with identical untouched gaps and suffix, capped at 96 edits and 100,000 anchor search steps per item. It rejects edit runs that leave their enclosed text unchanged. It drops grounded `ruleId: null` edits from normalized output. A changed item with no classified mistakes fails as `empty-changed-result`, including a pair with only unclassified edits.
+- The service reports permanent input/configuration/size and provider-rejection errors, retryable timeout/cancellation/transport/provider-capacity errors, and invalid or incomplete model output. A malformed envelope affects the whole sent batch. Duplicate IDs invalidate their assigned item. Foreign or unassignable rows are rejected and diagnosed separately. Missing and malformed items fail independently. Valid assigned items survive a partial batch. There are no automatic retries.
+- A batch has one `call` record for its provider attempt, including measured duration, request size, token estimate, requested and returned model, provider metadata, finish status, available usage/cost and version identifiers. No provider attempt means `call: null`. Absent usage and cost remain unknown. Content and reasoning are excluded from diagnostics.
+- Version `analysis-v1` uses prompt `v1` and the selected registered taxonomy version. The engine defaults to the latest taxonomy for the language when no version is supplied. Configuration includes model, timeout, provider restriction, response format and optional limit overrides. The default limits and equivalent flags are in the [benchmark guide](../benchmark.md#analysis-options). It budgets one token per serialized UTF-8 byte plus 256 tokens for framing, then reserves the configured output limit. The estimate is conservative and model-independent, while the actual context limit and tokenization depend on the selected route. Oversize changed items fail explicitly. The service sends whole texts and has no truncation or segmentation policy.
+
+The prompt asks for strict JSON by default. Provider-side JSON Schema is opt-in for explicitly named providers after the owner has verified support for the chosen routes. Local validation runs in both modes. Structural coverage can reject a response for an omitted cosmetic edit, unresolved repetition or a noncanonical ordering. A reconstructed pair still cannot establish that its classifications and linguistic groups are correct. Strict benchmark scoring can also penalize plausible anchors that differ from the single gold annotation.
+
+The mocked benchmark tests replay both tracked 100-case datasets twice at planned batch size four. The validator recovers all 188 English and 182 Russian annotated mistake observations and skips all 56 unchanged observations locally. Golden replay verifies the tooling. Model quality, provider support and observed live cost remain for the human checkpoint. See the [benchmark guide](../benchmark.md#personal-mistake-analysis) for commands, score interpretation and output files.
+
+All 16 Phase 2 tests passed, including the network-disabled transport tests. Server lint and the TypeScript build passed. The full server suite passed 432 of 434 tests. The unauthenticated model-preference reset assertion and missing static-asset assertion reproduced on the untouched Phase 1 commit `0381780`. Correction and explanation regressions passed.
