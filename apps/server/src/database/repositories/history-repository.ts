@@ -49,6 +49,7 @@ export function registerHistorySearch(db: Database.Database) {
 }
 
 function historyFilter(db: DatabaseClient, query: HistorySearchQuery, userId?: string) {
+  const approval = query.approval ?? 'all'
   const matchingAttempt = db
     .select({ id: modelRequests.id })
     .from(modelRequests)
@@ -56,6 +57,13 @@ function historyFilter(db: DatabaseClient, query: HistorySearchQuery, userId?: s
       and(
         eq(modelRequests.correctionId, corrections.id),
         query.model ? eq(modelRequests.requestedModel, query.model) : undefined,
+        approval === 'all'
+          ? undefined
+          : and(
+              eq(modelRequests.status, 'succeeded'),
+              eq(modelRequests.mode, 'strict'),
+              eq(modelRequests.analysisApproved, approval === 'approved'),
+            ),
         query.result === 'corrected'
           ? and(
               eq(modelRequests.status, 'succeeded'),
@@ -83,7 +91,7 @@ function historyFilter(db: DatabaseClient, query: HistorySearchQuery, userId?: s
     )
 
   return and(
-    userId ? eq(corrections.userId, userId) : undefined,
+    userId ? eq(corrections.userId, userId) : isNull(corrections.userId),
     isNull(corrections.deletedAt),
     query.search
       ? or(
@@ -91,7 +99,9 @@ function historyFilter(db: DatabaseClient, query: HistorySearchQuery, userId?: s
           exists(matchingText),
         )
       : undefined,
-    query.model || query.result !== 'all' ? exists(matchingAttempt) : undefined,
+    query.model || query.result !== 'all' || approval !== 'all'
+      ? exists(matchingAttempt)
+      : undefined,
     query.from === null ? undefined : gte(corrections.lastUsedAt, query.from),
     query.to === null ? undefined : lt(corrections.lastUsedAt, query.to),
   )
@@ -131,7 +141,12 @@ export function createHistoryRepository(
         .selectDistinct({ model: modelRequests.requestedModel })
         .from(modelRequests)
         .innerJoin(corrections, eq(modelRequests.correctionId, corrections.id))
-        .where(isNull(corrections.deletedAt))
+        .where(
+          and(
+            isNull(corrections.deletedAt),
+            userId ? eq(corrections.userId, userId) : isNull(corrections.userId),
+          ),
+        )
         .orderBy(modelRequests.requestedModel)
         .all()
         .map((row) => row.model)
@@ -140,24 +155,33 @@ export function createHistoryRepository(
         total,
         page,
         models,
-        items: rows.map((row) => ({
-          id: row.id,
-          createdAt: row.createdAt,
-          lastUsedAt: row.lastUsedAt,
-          language: row.language,
-          preview: createHistoryPreview(row.originalText),
-          models: [
-            ...new Set(
-              db
-                .select({ model: modelRequests.requestedModel })
-                .from(modelRequests)
-                .where(eq(modelRequests.correctionId, row.id))
-                .orderBy(modelRequests.startedAt, modelRequests.id)
-                .all()
-                .map((request) => request.model),
-            ),
-          ],
-        })),
+        items: rows.map((row) => {
+          const attempts = db
+            .select({
+              model: modelRequests.requestedModel,
+              mode: modelRequests.mode,
+              status: modelRequests.status,
+              analysisApproved: modelRequests.analysisApproved,
+            })
+            .from(modelRequests)
+            .where(eq(modelRequests.correctionId, row.id))
+            .orderBy(modelRequests.startedAt, modelRequests.id)
+            .all()
+          const approval = { approved: 0, dismissed: 0 }
+          for (const attempt of attempts) {
+            if (attempt.status === 'succeeded' && attempt.mode === 'strict')
+              approval[attempt.analysisApproved ? 'approved' : 'dismissed']++
+          }
+          return {
+            id: row.id,
+            createdAt: row.createdAt,
+            lastUsedAt: row.lastUsedAt,
+            language: row.language,
+            preview: createHistoryPreview(row.originalText),
+            models: [...new Set(attempts.map(({ model }) => model))],
+            approval,
+          }
+        }),
       })
     },
 
@@ -172,7 +196,7 @@ export function createHistoryRepository(
               .where(
                 and(
                   eq(corrections.id, id),
-                  userId ? eq(corrections.userId, userId) : undefined,
+                  userId ? eq(corrections.userId, userId) : isNull(corrections.userId),
                   isNull(corrections.deletedAt),
                 ),
               )
@@ -197,15 +221,14 @@ export function createHistoryRepository(
         .where(
           and(
             eq(corrections.id, id),
-            userId ? eq(corrections.userId, userId) : undefined,
+            userId ? eq(corrections.userId, userId) : isNull(corrections.userId),
             isNull(corrections.deletedAt),
           ),
         )
         .get()
       if (!correction) return null
 
-      const { correctionId, analysisApproved, ...requestColumns } = getTableColumns(modelRequests)
-      void analysisApproved // Approval is added to the public contract in Phase 4.
+      const { correctionId, ...requestColumns } = getTableColumns(modelRequests)
       const rows = db
         .select(requestColumns)
         .from(modelRequests)
@@ -219,7 +242,11 @@ export function createHistoryRepository(
         lastUsedAt: correction.lastUsedAt,
         originalText: correction.originalText,
         language: correction.language,
-        requests: rows,
+        requests: rows.map((row) => ({
+          ...row,
+          analysisApproved:
+            row.status === 'succeeded' && row.mode === 'strict' ? row.analysisApproved : null,
+        })),
       })
     },
   }

@@ -1,7 +1,8 @@
 # Phase 4 — Analytics, weekly reports and backend API
 
 **Project:** Gramika Personal Mistake Analysis (Insights)  
-**Status:** Approved phase scope; implementation not started.  
+**Status:** Implemented. See the [API handoff](phase-4-handoff.md) and [implementation verification](#implementation-verification).
+
 **Repository location:** `docs/personal-mistake-analysis/04-analytics-and-api.md`  
 **Dependencies:** [Master specification](specification.md), [Phase 1](01-taxonomy.md), [Phase 2](02-analysis-engine.md) with human quality approval, and completed [Phase 3](03-persistence-and-processing.md).
 
@@ -159,13 +160,23 @@ Use independently calculated test fixtures and temporary SQLite databases. Tests
 
 Completion checklist:
 
-- [ ] One consistent, owner-scoped analytical observation definition underlies all endpoints and reports.
-- [ ] All approved metrics, time filters, hierarchy, recurrence and ranking behavior are implemented and independently tested.
-- [ ] Weekly reports are localized-template-ready immutable snapshots, coverage-aware and generated without AI/notifications.
-- [ ] Protected endpoints and shared Zod contracts support all frontend operations, including result approval and source navigation.
-- [ ] Feedback/reporting is independent of dismissal; no unrelated UI/learning/notification functionality is added.
-- [ ] Relevant server tests, lint, TypeScript build and regression checks pass, or failures/skipped checks are accurately recorded. No live OpenRouter execution.
+- [x] One consistent, owner-scoped analytical observation definition underlies all endpoints and reports.
+- [x] All approved metrics, time filters, hierarchy, recurrence and ranking behavior are implemented and independently tested.
+- [x] Weekly reports are localized-template-ready immutable snapshots, coverage-aware and generated without AI/notifications.
+- [x] Protected endpoints and shared Zod contracts support all frontend operations, including result approval and source navigation.
+- [x] Feedback/reporting is independent of dismissal. This phase is backend-only.
+- [x] Relevant server tests, lint, TypeScript build and regression checks pass, or failures are recorded below. Verification used mocked transports.
 
 ## 10. Handoff to Phase 5
 
 Provide the endpoint/contract reference, representative API response examples for disabled/empty/processing/incomplete/normal/error states, taxonomy localization keys/version behavior, metric definitions, filters, stable date/word-count conventions, weekly report templates/snapshot schema, settings defaults and source-navigation IDs. Document approval filtering for mixed alternatives and how the frontend should invalidate/poll queries. Identify any unresolved visual/presentation choices without changing approved behavior. Supply test results and mock data suitable for frontend development; never require paid API calls for UI testing.
+
+The [implementation handoff](phase-4-handoff.md) documents the API and delegated policies. The [synthetic responses](phase-4-mock-responses.json) can be used as frontend fixtures.
+
+## Implementation verification
+
+The 43 targeted Insights, taxonomy, Phase 3 worker, and SQLite migration checks passed. They include the 13 Phase 4 cases and a 384-submission fixture whose actual SQL plans used the scoped submission, normalized-original, and mistake indexes. Drizzle generation confirmed that the schema and migration snapshot agree. Both workspaces passed lint and build, and the web suite passed all 86 tests.
+
+The full server suite passed 462 of 466 checks. The model-preference reset and missing-static-asset assertions are known baseline failures from [Phase 3 verification](03-persistence-and-processing.md#verification). Two existing text-diff benchmark report tests failed during temporary-file replacement on Windows with `EPERM`. All Insights and relevant History, correction, and explanation regressions passed. Provider interactions in verification used mocks.
+
+After the compatibility and retry fixes, 50 targeted server tests passed, including three new regressions. Server lint and build passed. The full server suite passed 464 of 469 checks, with the two known baseline assertions and three existing text-diff benchmark test failures, including Windows `EPERM` errors.

@@ -15,6 +15,7 @@ import type {
   ExplanationRequest,
   CorrectionLanguage,
   HistoryRequest,
+  InsightsReportSnapshot,
 } from '@gramota/contracts'
 import type { AnalysisSpan } from '../insights/types'
 import { defaultAnalysisSettings, type AnalysisJobStatus } from '../insights/processing-types'
@@ -398,6 +399,30 @@ export const mistakes = sqliteTable(
     dismissed: integer('dismissed', { mode: 'boolean' }).notNull().default(false),
   },
   (table) => [index('mistakes_analysis_rule').on(table.analysisId, table.ruleId)],
+)
+
+export const mistakeFeedback = sqliteTable('mistake_feedback', {
+  mistakeId: integer('mistake_id')
+    .primaryKey()
+    .references(() => mistakes.id, { onDelete: 'cascade' }),
+  reason: text('reason'),
+  createdAt: integer('created_at').notNull(),
+})
+
+export const weeklyAnalysisReports = sqliteTable(
+  'weekly_analysis_reports',
+  {
+    id: integer('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    language: text('language').$type<CorrectionLanguage>().notNull(),
+    weekStart: text('week_start').notNull(),
+    snapshot: text('snapshot_json', { mode: 'json' }).$type<InsightsReportSnapshot>().notNull(),
+  },
+  (table) => [
+    uniqueIndex('weekly_analysis_report_scope').on(table.userId, table.language, table.weekStart),
+  ],
 )
 
 export const analysisAttempts = sqliteTable(

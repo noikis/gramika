@@ -13,6 +13,10 @@ export const HistorySummary = z.strictObject({
   preview: z.string(),
   language: CorrectionLanguage,
   models: z.array(z.string()),
+  approval: z.strictObject({
+    approved: z.int().nonnegative(),
+    dismissed: z.int().nonnegative(),
+  }).optional(),
 });
 export type HistorySummary = z.infer<typeof HistorySummary>;
 
@@ -25,6 +29,7 @@ export const HistoryRequest = z
     status: z.enum(["pending", "succeeded", "failed"]),
     errorCode: NullableText,
     errorMessage: NullableText,
+    analysisApproved: z.boolean().nullable().optional(),
   })
   .superRefine((value, ctx) => {
     const valid =
@@ -66,6 +71,7 @@ export const HistorySearchQuery = z
     to: Timestamp.nullable().default(null),
     sort: z.enum(["newest", "oldest"]).default("newest"),
     page: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER).default(1),
+    approval: z.enum(["all", "approved", "dismissed"]).optional(),
   })
   .refine(
     (value) =>

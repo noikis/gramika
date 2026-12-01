@@ -23,13 +23,18 @@ import {
   type AnalysisScope,
   type DueAnalysis,
   type createInsightsRepository,
+  automaticRetryCapReached,
+  automaticRetryDue,
   dueStatus,
+  isConfigurationRejection,
+  retryableFailure,
   selectedAnalysis,
   selectedEligibility,
 } from './insights-repository'
 
 const DAY_MS = 86_400_000
 const MANUAL_BURST = 3
+const RETRY_REQUEST_LIMIT = 32
 const firstRuntimeRow = eq(analysisRuntime.id, 1)
 
 type Plan = { status: 'idle' | 'worked' } | { status: 'planned'; candidates: DueAnalysis[] }
@@ -110,21 +115,41 @@ export function createAnalysisQueueRepository(
     return spending(now).chargedMicros + config.reservedMicrosPerCall <= config.dailyBudgetMicros
   }
 
+  function workerState(
+    scope: AnalysisScope,
+    now: number,
+    config: AnalysisProcessingConfiguration | null,
+  ): AnalysisProcessingState {
+    if (
+      !db.get(sql`SELECT 1 FROM analysis_settings WHERE user_id = ${scope.userId} AND enabled = 1`)
+    )
+      return 'disabled'
+    if (!config || runtime()?.blockedConfiguration === config.configurationKey)
+      return 'paused-configuration'
+    return affordable(now, config) ? 'ready' : 'paused-budget'
+  }
+
+  const scoped = ({ userId, language }: AnalysisScope) =>
+    sql`s.user_id = ${userId} AND s.language = ${language}`
+  function retryStatus(scope: AnalysisScope, manualRetries: number) {
+    const queuedRetry = sql`(${retryableFailure(manualRetries)} AND (a.retry_at IS NOT NULL OR a.claim_id IS NOT NULL))
+      OR (a.status = 'processing' AND a.manual_retries > 0)`
+    return db.get<{ pending: number; eligible: number; retryDeadline: number | null }>(sql`
+      SELECT count(*) FILTER (WHERE ${queuedRetry}) AS pending,
+        count(*) FILTER (WHERE ${retryableFailure(manualRetries)} AND a.retry_at IS NULL AND a.claim_id IS NULL) AS eligible,
+        min(a.retry_at) FILTER (WHERE a.status = 'retry-pending') AS retryDeadline
+      ${selectedAnalysis} WHERE ${scoped(scope)} AND ${selectedEligibility}
+    `)!
+  }
+
   return {
     spending,
+    workerState,
     progress(scope: AnalysisScope, now: number, config: AnalysisProcessingConfiguration | null) {
-      return db.transaction(() => {
-        const enabled = db.get(
-          sql`SELECT 1 FROM analysis_settings WHERE user_id = ${scope.userId} AND enabled = 1`,
-        )
-        let state: AnalysisProcessingState = 'disabled'
-        if (enabled) {
-          if (!config || runtime()?.blockedConfiguration === config.configurationKey)
-            state = 'paused-configuration'
-          else state = affordable(now, config) ? 'ready' : 'paused-budget'
-        }
-        return { ...insights.progress(scope), state }
-      })
+      return db.transaction(() => ({
+        ...insights.progress(scope),
+        state: workerState(scope, now, config),
+      }))
     },
     requestManual({ userId, language }: AnalysisScope) {
       return (
@@ -135,12 +160,53 @@ export function createAnalysisQueueRepository(
       `).changes === 1
       )
     },
+    scheduling(scope: AnalysisScope, manualRetries: number) {
+      const retries = retryStatus(scope, manualRetries)
+      const scopeRow = db
+        .select({ manual: analysisScopes.manualRequested })
+        .from(analysisScopes)
+        .where(
+          and(eq(analysisScopes.userId, scope.userId), eq(analysisScopes.language, scope.language)),
+        )
+        .get()
+      return {
+        manual: scopeRow?.manual ?? false,
+        retryQueued: retries.pending > 0,
+        eligibleRetries: retries.eligible,
+        retryDeadline: retries.retryDeadline,
+        daily: runtime()?.dailyActive ?? false,
+      }
+    },
+    requestRetry(scope: AnalysisScope, now: number, config: AnalysisProcessingConfiguration) {
+      return db.transaction(
+        () => {
+          if (runtime()?.blockedConfiguration === config.configurationKey) return false
+          if (retryStatus(scope, config.manualRetries).pending) return true
+          return (
+            db.run(sql`
+          UPDATE correction_analyses SET retry_at = ${now} WHERE id IN (
+            SELECT a.id ${selectedAnalysis} WHERE ${scoped(scope)} AND ${selectedEligibility}
+              AND ${retryableFailure(config.manualRetries)} AND a.retry_at IS NULL AND a.claim_id IS NULL
+            ORDER BY s.submitted_at DESC, s.id DESC LIMIT ${RETRY_REQUEST_LIMIT}
+          )
+        `).changes > 0
+          )
+        },
+        { behavior: 'immediate' },
+      )
+    },
     plan(now: number, config: AnalysisProcessingConfiguration, limit: number): Plan {
       return db.transaction(
         () => {
           const open = active()
           if (open && open.leaseUntil > now) return { status: 'idle' }
           if (open) recover(open, now, config)
+
+          db.run(sql`
+            UPDATE correction_analyses AS a SET status = 'failed', retry_at = NULL
+            WHERE a.status = 'retry-pending' AND a.claim_id IS NULL
+              AND ${automaticRetryCapReached(config.maxAttempts)}
+          `)
 
           db.insert(analysisRuntime).values({ id: 1 }).onConflictDoNothing().run()
           let current = runtime()!
@@ -160,14 +226,15 @@ export function createAnalysisQueueRepository(
           const retryDue =
             canSpend &&
             db.get(sql`
-          SELECT 1 FROM correction_analyses WHERE status = 'retry-pending' AND retry_at <= ${now} LIMIT 1
+          SELECT 1 FROM correction_analyses a WHERE ${automaticRetryDue(now, config.maxAttempts)}
+            OR (${retryableFailure(config.manualRetries)} AND a.retry_at <= ${now}) LIMIT 1
         `)
           const needsDiscovery = sql`w.scan_complete = 0 OR EXISTS (
           SELECT 1 FROM analysis_dirty_corrections d WHERE d.user_id = w.user_id AND d.language = w.language
         )`
           const hasDue = (retryOnly: boolean) => sql`EXISTS (
           SELECT 1 ${selectedAnalysis} WHERE s.user_id = w.user_id AND s.language = w.language
-            AND ${selectedEligibility} AND ${dueStatus(now, retryOnly, 0)}
+            AND ${selectedEligibility} AND ${dueStatus(now, retryOnly, config)}
         )`
           const daily = Number(current.dailyActive)
           const next = db.get<AnalysisScope>(sql`
@@ -194,15 +261,7 @@ export function createAnalysisQueueRepository(
           const scope = db.select().from(analysisScopes).where(scopeKey).get()!
           const ordinary = current.dailyActive || scope.manualRequested
           const more = ordinary && insights.discover(scope, now)
-          const candidates = canSpend
-            ? insights.due(
-                next,
-                now,
-                limit,
-                !ordinary,
-                scope.manualRequested ? config.manualRetries : 0,
-              )
-            : []
+          const candidates = canSpend ? insights.due(next, now, limit, !ordinary, config) : []
           const sequence = current.sequence + 1
           db.update(analysisScopes)
             .set({
@@ -260,7 +319,7 @@ export function createAnalysisQueueRepository(
           )
             return null
           const eligible = candidates.filter((candidate) =>
-            insights.canClaim(candidate, now, config.manualRetries),
+            insights.canClaim(candidate, now, config),
           )
           if (!eligible.length) return null
           const id = randomUUID()
@@ -304,7 +363,7 @@ export function createAnalysisQueueRepository(
             recover(attempt, now, config)
             return []
           }
-          const eligible = insights.eligibleClaim(id, now, config.manualRetries)
+          const eligible = insights.eligibleClaim(id, now, config)
           if (!eligible.length) {
             recover(attempt, now, config)
             return []
@@ -316,7 +375,9 @@ export function createAnalysisQueueRepository(
                 .set({
                   status: 'processing',
                   attemptCount: job.attemptCount + 1,
-                  manualRetries: job.manualRetries + Number(job.status === 'failed'),
+                  manualRetries:
+                    job.manualRetries +
+                    Number(job.status === 'failed' && !isConfigurationRejection(job.failureCode)),
                 })
                 .where(eq(correctionAnalyses.id, job.id))
                 .run()
@@ -373,10 +434,12 @@ export function createAnalysisQueueRepository(
             }
             return false
           }
+          const callRejected =
+            call?.error && isConfigurationRejection(call.error.code) ? call.error.code : null
           const configurationRejected =
-            call?.error?.code === 'provider-rejected' ||
+            callRejected !== null ||
             batch?.results.some(
-              (result) => result.status === 'failed' && result.error.code === 'invalid-config',
+              (result) => result.status === 'failed' && isConfigurationRejection(result.error.code),
             )
           if (configurationRejected) {
             db.update(analysisRuntime)
@@ -422,16 +485,32 @@ export function createAnalysisQueueRepository(
                 .where(eq(correctionAnalyses.id, job.id))
                 .run()
             } else {
+              const configurationError =
+                callRejected ??
+                (result?.status === 'failed' && isConfigurationRejection(result.error.code)
+                  ? result.error.code
+                  : null)
               const error =
                 result?.status === 'failed'
                   ? {
                       code: result.error.code,
-                      retryable:
-                        result.error.kind !== 'permanent' || Boolean(configurationRejected),
+                      retryable: result.error.kind !== 'permanent',
                     }
                   : { code: batch ? 'missing-result' : problem, retryable: true }
               db.update(correctionAnalyses)
-                .set(failureFields(job, error, now, config))
+                .set(
+                  configurationError === null
+                    ? failureFields(job, error, now, config)
+                    : {
+                        // A rejected configuration blocks dispatch until it changes. Recovery remains
+                        // available even if this call used the pair's last attempt.
+                        status: 'retry-pending',
+                        failureCode: configurationError,
+                        failureRetryable: true,
+                        retryAt: now,
+                        claimId: null,
+                      },
+                )
                 .where(eq(correctionAnalyses.id, job.id))
                 .run()
             }

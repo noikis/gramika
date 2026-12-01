@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { ErrorCode, CorrectionInput, CorrectionSuccess } from '@gramota/contracts'
 import { AttemptError, type createCorrectionService } from '../correction'
+import { includeAnalysisApproval } from './analysis-approval-response'
 import {
   createCorrectionStorageFailureLogger,
   sendCorrectionFailure,
@@ -25,17 +26,20 @@ export async function correctionRoutes(
         try {
           if (!parsed.success) throw new AttemptError(ErrorCode.enum.INVALID_INPUT, null)
 
+          const result = await correct(
+            parsed.data.text,
+            parsed.data.modelId,
+            parsed.data.correctionId,
+            createCorrectionStorageFailureLogger(request),
+            parsed.data.mode,
+            parsed.data.forceRefresh,
+            request.authUserId,
+            parsed.data.language,
+          )
           return CorrectionSuccess.parse(
-            await correct(
-              parsed.data.text,
-              parsed.data.modelId,
-              parsed.data.correctionId,
-              createCorrectionStorageFailureLogger(request),
-              parsed.data.mode,
-              parsed.data.forceRefresh,
-              request.authUserId,
-              parsed.data.language,
-            ),
+            includeAnalysisApproval(request, reply)
+              ? result
+              : { ...result, analysisApproved: undefined },
           )
         } catch (error) {
           if (!(error instanceof AttemptError)) throw error

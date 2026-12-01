@@ -34,23 +34,31 @@ export function getTaxonomy(language: string, version?: number): MistakeTaxonomy
   return taxonomy
 }
 
-export function resolveTaxonomyId(language: string, version: number, id: string): TaxonomyPath {
-  const taxonomy = getTaxonomy(language, version)
-  for (const category of taxonomy.categories) {
-    if (category.fallback.id === id) {
-      return { category, topic: null, rule: category.fallback }
-    }
+const paths = new WeakMap<MistakeTaxonomy, ReadonlyMap<string, TaxonomyPath>>()
 
-    for (const topic of category.topics) {
-      const rule =
-        topic.fallback.id === id
-          ? topic.fallback
-          : topic.rules.find((candidate) => candidate.id === id)
-      if (rule) {
-        return { category, topic, rule }
-      }
+export function getTaxonomyPaths(
+  language: string,
+  version: number,
+): ReadonlyMap<string, TaxonomyPath> {
+  const taxonomy = getTaxonomy(language, version)
+  let index = paths.get(taxonomy)
+  if (!index) {
+    const entries = new Map<string, TaxonomyPath>()
+    for (const category of taxonomy.categories) {
+      entries.set(category.fallback.id, { category, topic: null, rule: category.fallback })
+      for (const topic of category.topics)
+        for (const rule of [topic.fallback, ...topic.rules])
+          entries.set(rule.id, { category, topic, rule })
     }
+    index = entries
+    paths.set(taxonomy, index)
   }
+  return index
+}
+
+export function resolveTaxonomyId(language: string, version: number, id: string): TaxonomyPath {
+  const path = getTaxonomyPaths(language, version).get(id)
+  if (path) return path
   throw new RangeError(`Unknown taxonomy rule for ${language} v${version}: ${id}`)
 }
 

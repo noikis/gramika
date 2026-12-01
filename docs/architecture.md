@@ -119,6 +119,8 @@ The taxonomy registry in `apps/server/src/insights/taxonomy/` defines versioned 
 
 The internal Insights repositories share the eligibility rules for processing and reading observations. Personal analysis requires user opt-in. The server worker also requires explicit model and budget configuration. See the [taxonomy guide](personal-mistake-analysis/taxonomy-guide.md), [engine handoff](personal-mistake-analysis/02-analysis-engine.md#10-engine-handoff) and [processing handoff](personal-mistake-analysis/03-persistence-and-processing.md#10-handoff-to-phase-4).
 
+Authenticated Insights routes serve live analytics, source exploration, settings, and processing status using shared contracts. Weekly reports use the same statistical definitions and persist immutable SQLite snapshots. Feedback is stored separately from dismissals. Analytics and report generation consist of local reads and computation. See the [Phase 4 API and handoff](personal-mistake-analysis/phase-4-handoff.md).
+
 ## Text Comparison
 
 The text-diff implementation is a separate shared package:

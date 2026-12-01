@@ -16,6 +16,8 @@ import { createModelPreferenceRepository } from './repositories/model-preference
 import { createAnalysisSettingsRepository } from './repositories/analysis-settings-repository'
 import { createInsightsRepository } from './repositories/insights-repository'
 import { createAnalysisQueueRepository } from './repositories/analysis-queue-repository'
+import { createReportRepository } from './repositories/report-repository'
+import { countOriginalWords } from '../insights/analytics/statistics'
 import * as schema from './schema'
 
 const BUSY_TIMEOUT_MS = 5000
@@ -31,6 +33,7 @@ export class SqliteDatabase {
   readonly analysisSettings: ReturnType<typeof createAnalysisSettingsRepository>
   readonly insights: ReturnType<typeof createInsightsRepository>
   readonly analysisQueue: ReturnType<typeof createAnalysisQueueRepository>
+  readonly reports: ReturnType<typeof createReportRepository>
   readonly drizzle
 
   constructor(path: string, now = new Date().toISOString()) {
@@ -38,6 +41,7 @@ export class SqliteDatabase {
 
     try {
       registerHistorySearch(this.db)
+      this.db.function('insights_words', { deterministic: true }, countOriginalWords)
       const database = this.createDrizzleClient()
       this.drizzle = database
       migrateDatabase(database)
@@ -49,6 +53,7 @@ export class SqliteDatabase {
       this.analysisSettings = createAnalysisSettingsRepository(database)
       this.insights = createInsightsRepository(database)
       this.analysisQueue = createAnalysisQueueRepository(database, this.insights)
+      this.reports = createReportRepository(database)
       this.history = createHistoryRepository(database, (id, timestamp) =>
         this.insights.reconcile(id, timestamp, false),
       )

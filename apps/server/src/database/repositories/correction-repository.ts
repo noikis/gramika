@@ -93,6 +93,7 @@ export function createCorrectionRepository(db: DatabaseClient): CorrectionReposi
             correctionId: saved.correctionId,
             requestId: saved.id,
             correctedText: saved.correctedText,
+            analysisApproved: saved.analysisApproved,
           }
         },
         { behavior: 'immediate' },

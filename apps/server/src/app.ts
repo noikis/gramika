@@ -6,6 +6,7 @@ import { createCorrectionService } from './correction'
 import rootRoutes, { type RootOptions } from './routes/root'
 import { correctionRoutes } from './routes/corrections'
 import { historyRoutes } from './routes/history'
+import { insightsRoutes } from './routes/insights'
 import { modelSettingsRoutes } from './routes/model-settings'
 import { healthRoutes } from './routes/health'
 import { LogOperation, loggingOptions } from './logging'
@@ -30,7 +31,8 @@ export interface AppOptions extends FastifyServerOptions, RootOptions {
 const options: AppOptions = loggingOptions
 
 const app: FastifyPluginAsync<AppOptions> = async (fastify, opts): Promise<void> => {
-  const { config, database, sqliteDatabase, transport } = createAppResources(fastify, opts.correction)
+  const { config, database, sqliteDatabase, transport, analysisProcessing, clock } =
+    createAppResources(fastify, opts.correction)
 
   const environment = readEnvironment()
   if (
@@ -102,6 +104,7 @@ const app: FastifyPluginAsync<AppOptions> = async (fastify, opts): Promise<void>
     }),
   )
   await historyRoutes(fastify, database?.history ?? null)
+  await insightsRoutes(fastify, sqliteDatabase, analysisProcessing, clock)
   await modelSettingsRoutes(fastify, database?.modelPreferences ?? null, config.available)
 }
 

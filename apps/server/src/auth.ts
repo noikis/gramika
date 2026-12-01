@@ -2,6 +2,8 @@ import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { fromNodeHeaders } from 'better-auth/node'
 import type { FastifyInstance } from 'fastify'
+import { INSIGHTS_ERROR_MESSAGES, InsightsFailure } from '@gramota/contracts'
+import { HTTP_STATUS } from './http-status'
 import type { SqliteDatabase } from './database/sqlite-database'
 
 export function createAuth(
@@ -64,7 +66,7 @@ export function registerAuthRoutes(
     if (!session) return reply.code(401).send({ error: 'Unauthorized' })
     return { user: session.user, session: session.session }
   })
-  fastify.addHook('onRequest', async (request) => {
+  fastify.addHook('onRequest', async (request, reply) => {
     if (
       request.url.startsWith('/api/auth/') ||
       request.url === '/api/me' ||
@@ -74,6 +76,15 @@ export function registerAuthRoutes(
     const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
     request.authUserId = session?.user.id
     if (request.url.startsWith('/api/') && !request.authUserId) {
+      if (request.url.startsWith('/api/insights/'))
+        return reply
+          .header('Cache-Control', 'private, no-store')
+          .code(HTTP_STATUS.UNAUTHORIZED)
+          .send(
+            InsightsFailure.parse({
+              error: { code: 'UNAUTHORIZED', message: INSIGHTS_ERROR_MESSAGES.UNAUTHORIZED },
+            }),
+          )
       const error = new Error('Unauthorized')
       Object.assign(error, { statusCode: 401 })
       throw error

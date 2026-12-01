@@ -1,6 +1,6 @@
 # Gramika — Personal Mistake Analysis (Insights)
 
-**Status:** Product and architecture planning approved. Phases 1–3 are implemented. The owner confirmed Phase 2 benchmark approval before Phase 3 processing integration. Deployment requires the approved model configuration and explicit analysis budgets.
+**Status:** Product and architecture planning approved. Phases 1–4 are implemented. The owner confirmed Phase 2 benchmark approval before Phase 3 processing integration. Deployment requires the approved model configuration and explicit analysis budgets.
 
 **Scope:** MVP, Russian and English.  
 **Target repository location:** `docs/personal-mistake-analysis/specification.md`.

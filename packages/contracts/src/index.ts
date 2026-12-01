@@ -7,3 +7,4 @@ export * from "./request-metrics.js";
 export * from "./translation.js";
 export * from "./dictionary.js";
 export * from "./word.js";
+export * from "./insights.js";

@@ -9,7 +9,8 @@ import { readAnalysisProcessingConfiguration } from './insights/processing-confi
 import { createAnalysisScheduler } from './insights/scheduler'
 import type { AnalysisProcessingConfiguration } from './insights/processing-types'
 import type { AnalysisTransport } from './insights/types'
-import type { AnalysisScope } from './database/repositories/insights-repository'
+import { createWeeklyReports } from './insights/reports/service'
+import { createInsightsProcessing } from './insights/processing-service'
 
 export type AppResourcesOptions = {
   environment?: Environment
@@ -75,16 +76,34 @@ export function createAppResources(app: FastifyInstance, options: AppResourcesOp
         })
       : null
   const analysisProcessing = sqliteDatabase
-    ? {
-        progress: (scope: AnalysisScope) =>
-          sqliteDatabase.analysisQueue.progress(scope, clock(), analysisConfiguration),
-        requestManual(scope: AnalysisScope) {
-          const requested = sqliteDatabase.analysisQueue.requestManual(scope)
-          if (requested) scheduler?.wake()
-          return requested
-        },
-      }
+    ? createInsightsProcessing(sqliteDatabase, analysisConfiguration, clock, () =>
+        scheduler?.wake(),
+      )
     : null
+  if (sqliteDatabase && !isTest) {
+    const reports = createWeeklyReports(
+      sqliteDatabase,
+      analysisConfiguration?.dailyUtcMinute ?? 120,
+      scheduler !== null,
+    )
+    let timer: ReturnType<typeof setInterval> | undefined
+    const tick = () => {
+      try {
+        reports.tick(clock())
+      } catch {
+        app.log.warn(
+          { code: 'INSIGHTS_REPORT_GENERATION_ERROR' },
+          'Weekly report generation failed',
+        )
+      }
+    }
+    app.addHook('onReady', async () => {
+      tick()
+      timer = setInterval(tick, 60_000)
+      timer.unref()
+    })
+    app.addHook('preClose', async () => clearInterval(timer))
+  }
   if (scheduler) {
     app.addHook('onReady', async () => scheduler.start())
     app.addHook('preClose', async () => scheduler.stop())
@@ -105,5 +124,5 @@ export function createAppResources(app: FastifyInstance, options: AppResourcesOp
     app.log.info('Application resources closed')
   })
 
-  return { config, database, sqliteDatabase, transport, analysisProcessing }
+  return { config, database, sqliteDatabase, transport, analysisProcessing, clock }
 }

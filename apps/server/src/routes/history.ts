@@ -1,10 +1,20 @@
 import { HTTP_STATUS } from '../http-status'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { HistoryErrorCode, HistoryFailure, HistorySearchQuery } from '@gramota/contracts'
+import {
+  HistoryErrorCode,
+  HistoryFailure,
+  HistorySearchQuery,
+  type HistoryList,
+} from '@gramota/contracts'
 import type { HistoryRepository } from '../database'
 import { LogOperation } from '../logging'
 import '../fastify-types'
+import { includeAnalysisApproval } from './analysis-approval-response'
+
+function withoutApprovalCounts(list: ReturnType<typeof HistoryList.parse>) {
+  return { ...list, items: list.items.map((item) => ({ ...item, approval: undefined })) }
+}
 
 export async function historyRoutes(
   app: FastifyInstance,
@@ -56,14 +66,16 @@ export async function historyRoutes(
 
     history.get('/api/history', async (request, reply) => {
       if (!historyRepository) return reply.code(HTTP_STATUS.SERVICE_UNAVAILABLE).send(unavailable())
-      return historyRepository.list(undefined, request.authUserId)
+      const list = historyRepository.list(undefined, request.authUserId)
+      return includeAnalysisApproval(request, reply) ? list : withoutApprovalCounts(list)
     })
 
     history.post('/api/history/search', async (request, reply) => {
       const parsed = HistorySearchQuery.safeParse(request.body)
       if (!parsed.success) return reply.code(HTTP_STATUS.BAD_REQUEST).send(invalidQuery())
       if (!historyRepository) return reply.code(HTTP_STATUS.SERVICE_UNAVAILABLE).send(unavailable())
-      return historyRepository.list(parsed.data, request.authUserId)
+      const list = historyRepository.list(parsed.data, request.authUserId)
+      return includeAnalysisApproval(request, reply) ? list : withoutApprovalCounts(list)
     })
 
     history.delete<{ Params: { correctionId: string } }>(
@@ -121,7 +133,15 @@ export async function historyRoutes(
               },
             }),
           )
-        return detail
+        return includeAnalysisApproval(request, reply)
+          ? detail
+          : {
+              ...detail,
+              requests: detail.requests.map((result) => ({
+                ...result,
+                analysisApproved: undefined,
+              })),
+            }
       },
     )
   })

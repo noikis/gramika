@@ -287,6 +287,7 @@ test('backfill starts with the newest writing dates, stores partial success and 
       status: 'retry-pending',
       failureCode: 'missing-result',
       retryAt: now + 1000,
+      canRetry: 0,
     },
   ])
   time += 999
@@ -513,6 +514,94 @@ for (const manual of [false, true]) {
   })
 }
 
+test('lowering the automatic attempt limit invalidates queued retries and existing claims', async (t) => {
+  const db = open(t)
+  let time = now
+  db.analysisSettings.update(en.userId, { enabled: true }, time)
+  changed(db, 'retry')
+  const transient = mockTransport(async () => ({
+    details: { costUsd: 0.0001 },
+    error: { kind: 'retryable', code: 'provider-capacity' },
+  }))
+  await drain(worker(db, transient, () => time))
+  assert.equal(db.insights.progress(en).retryPending, 1)
+
+  time += config.retryBaseMs
+  const stale = db.analysisQueue.plan(time, config, 1)
+  if (stale.status !== 'planned') assert.fail('Expected a retry plan')
+  const lowered = { ...config, maxAttempts: 1, manualRetries: 0 }
+  assert.equal(db.analysisQueue.claim(stale.candidates, time, time + 100, lowered), null)
+  const claim = db.analysisQueue.claim(stale.candidates, time, time + 100, config)
+  assert.ok(claim)
+  assert.deepEqual(db.analysisQueue.dispatch(claim, time, lowered), [])
+  await drain(
+    worker(
+      db,
+      mockTransport(async () => assert.fail('Retry exceeded current cap')),
+      () => time,
+      lowered,
+    ),
+  )
+
+  assert.equal(db.insights.progress(en).retryPending, 0)
+  assert.equal(db.insights.progress(en).failed, 1)
+  assert.equal(db.insights.processingIssues(en)[0].retryAt, null)
+  assert.equal(db.analysisQueue.spending(time).calls, 1)
+})
+
+test('configuration repair resumes rejected jobs at the attempt cap and retains their charges', async (t) => {
+  const db = open(t)
+  let time = now
+  const capped = { ...config, maxAttempts: 1, manualRetries: 0 }
+  db.analysisSettings.update(en.userId, { enabled: true }, time)
+  changed(db, 'rejected')
+  changed(db, 'legacy')
+  const oldWorker = worker(
+    db,
+    mockTransport(async () => ({
+      details: { costUsd: 0.0002 },
+      error: { kind: 'permanent', code: 'provider-rejected' },
+    })),
+    () => time,
+    capped,
+  )
+  await drain(oldWorker)
+  assert.equal(db.insights.progress(en).retryPending, 2)
+  assert.equal(db.analysisQueue.progress(en, time, capped).state, 'paused-configuration')
+  assert.equal(db.analysisQueue.requestRetry(en, time, capped), false)
+  time += capped.retryBaseMs
+  await drain(oldWorker)
+  assert.equal(db.analysisQueue.spending(time).calls, 1)
+
+  // Databases used with the previous worker can already have terminal configuration failures.
+  db.drizzle
+    .update(correctionAnalyses)
+    .set({ status: 'failed', retryAt: null })
+    .where(eq(correctionAnalyses.sourceRequestId, 'legacy'))
+    .run()
+  await drain(
+    worker(
+      db,
+      mockTransport(async (body) => reply(providerItems(body))),
+      () => time,
+      { ...capped, configurationKey: 'fixture-corrected-revision' },
+    ),
+  )
+  assert.equal(db.insights.progress(en).completed, 2)
+  assert.ok(
+    db.drizzle
+      .select()
+      .from(correctionAnalyses)
+      .all()
+      .every((job) => job.manualRetries === 0),
+  )
+  assert.deepEqual(db.analysisQueue.spending(time), {
+    chargedMicros: 400,
+    unknownCosts: 0,
+    calls: 2,
+  })
+})
+
 test('oversize fails locally and a rejected provider configuration pauses until it is corrected', async (t) => {
   const db = open(t)
   let time = now
@@ -584,7 +673,10 @@ test('active processing is single-flight and commits reusable results without pu
   assert.equal(db.analysisQueue.requestManual(en), false)
   response.resolve(reply(items))
   assert.equal(await running, true)
-  assert.deepEqual(db.insights.completedObservations(en), [])
+  assert.deepEqual(
+    db.insights.completedObservations(en).map(({ requestId }) => requestId),
+    ['disabled'],
+  )
   assert.equal(db.insights.progress(en).total, 1)
   assert.equal(
     db.drizzle
@@ -1004,7 +1096,7 @@ test('sticky representatives keep stable dates and reuse exact pairs across dele
   assert.notEqual(normalized.analysisId, first.analysisId)
   assert.equal(normalized.submittedAt, first.submittedAt)
   db.analysisSettings.update(en.userId, { enabled: false }, now + 1)
-  assert.deepEqual(db.insights.completedObservations(en), [])
+  assert.deepEqual(db.insights.completedObservations(en), [normalized])
   assert.equal(db.insights.progress(en).completed, 1)
   db.analysisSettings.update(en.userId, { enabled: true }, now + 2)
   assert.equal(db.insights.completedObservations(en)[0].analysisId, normalized.analysisId)

@@ -1,0 +1,773 @@
+{
+  "settingsDisabled": {
+    "enabled": false,
+    "includePunctuation": true,
+    "prioritizeRecent": true,
+    "weeklyReportsEnabled": false,
+    "processing": {
+      "en": {
+        "state": "disabled",
+        "worker": "disabled",
+        "scheduled": false,
+        "eligibleRetries": 0,
+        "coverage": {
+          "total": 0,
+          "completed": 0,
+          "pending": 0,
+          "processing": 0,
+          "failed": 0,
+          "retryPending": 0,
+          "remaining": 0
+        },
+        "nextRetryAt": null
+      },
+      "ru": {
+        "state": "disabled",
+        "worker": "disabled",
+        "scheduled": false,
+        "eligibleRetries": 0,
+        "coverage": {
+          "total": 0,
+          "completed": 0,
+          "pending": 0,
+          "processing": 0,
+          "failed": 0,
+          "retryPending": 0,
+          "remaining": 0
+        },
+        "nextRetryAt": null
+      }
+    }
+  },
+  "statusEmpty": {
+    "language": "en",
+    "state": "idle",
+    "worker": "ready",
+    "scheduled": false,
+    "eligibleRetries": 0,
+    "coverage": {
+      "total": 0,
+      "completed": 0,
+      "pending": 0,
+      "processing": 0,
+      "failed": 0,
+      "retryPending": 0,
+      "remaining": 0
+    },
+    "issues": [],
+    "nextRetryAt": null
+  },
+  "statusProcessing": {
+    "language": "en",
+    "state": "processing",
+    "worker": "ready",
+    "scheduled": true,
+    "eligibleRetries": 0,
+    "coverage": {
+      "total": 5,
+      "completed": 2,
+      "pending": 2,
+      "processing": 1,
+      "failed": 0,
+      "retryPending": 0,
+      "remaining": 3
+    },
+    "issues": [],
+    "nextRetryAt": null
+  },
+  "statusIncomplete": {
+    "language": "en",
+    "state": "incomplete",
+    "worker": "ready",
+    "scheduled": false,
+    "eligibleRetries": 0,
+    "coverage": {
+      "total": 5,
+      "completed": 2,
+      "pending": 3,
+      "processing": 0,
+      "failed": 0,
+      "retryPending": 0,
+      "remaining": 3
+    },
+    "issues": [],
+    "nextRetryAt": null
+  },
+  "statusBudgetPaused": {
+    "language": "en",
+    "state": "paused-budget",
+    "worker": "paused-budget",
+    "scheduled": true,
+    "eligibleRetries": 1,
+    "coverage": {
+      "total": 5,
+      "completed": 4,
+      "pending": 0,
+      "processing": 0,
+      "failed": 1,
+      "retryPending": 0,
+      "remaining": 1
+    },
+    "issues": [
+      {
+        "requestId": "53851bee-5522-4c97-8894-08e4cbe59ca4",
+        "correctionId": "22d77407-3692-4671-a9e1-62d3e459ba83",
+        "status": "failed",
+        "failureCode": "timeout",
+        "retryAt": null,
+        "canRetry": true
+      }
+    ],
+    "nextRetryAt": null
+  },
+  "statusFailed": {
+    "language": "en",
+    "state": "failed",
+    "worker": "ready",
+    "scheduled": false,
+    "eligibleRetries": 1,
+    "coverage": {
+      "total": 5,
+      "completed": 4,
+      "pending": 0,
+      "processing": 0,
+      "failed": 1,
+      "retryPending": 0,
+      "remaining": 1
+    },
+    "issues": [
+      {
+        "requestId": "53851bee-5522-4c97-8894-08e4cbe59ca4",
+        "correctionId": "22d77407-3692-4671-a9e1-62d3e459ba83",
+        "status": "failed",
+        "failureCode": "timeout",
+        "retryAt": null,
+        "canRetry": true
+      }
+    ],
+    "nextRetryAt": null
+  },
+  "statusComplete": {
+    "language": "en",
+    "state": "complete",
+    "worker": "ready",
+    "scheduled": false,
+    "eligibleRetries": 0,
+    "coverage": {
+      "total": 4,
+      "completed": 4,
+      "pending": 0,
+      "processing": 0,
+      "failed": 0,
+      "retryPending": 0,
+      "remaining": 0
+    },
+    "issues": [],
+    "nextRetryAt": null
+  },
+  "overviewEmpty": {
+    "language": "en",
+    "period": "all",
+    "range": {
+      "from": null,
+      "to": "2026-11-30T12:00:00.000Z"
+    },
+    "includePunctuation": true,
+    "category": null,
+    "coverage": {
+      "total": 0,
+      "completed": 0,
+      "pending": 0,
+      "processing": 0,
+      "failed": 0,
+      "retryPending": 0,
+      "remaining": 0
+    },
+    "metrics": {
+      "texts": 0,
+      "words": 0,
+      "mistakes": 0,
+      "mistakesPer100Words": null,
+      "errorFreeTexts": 0,
+      "errorFreePercent": null
+    },
+    "distribution": {
+      "categories": [],
+      "topics": [],
+      "rules": []
+    },
+    "granularity": "month",
+    "trends": []
+  },
+  "overviewNormal": {
+    "language": "en",
+    "period": "all",
+    "range": {
+      "from": null,
+      "to": "2026-11-30T12:00:00.000Z"
+    },
+    "includePunctuation": true,
+    "category": null,
+    "coverage": {
+      "total": 5,
+      "completed": 4,
+      "pending": 0,
+      "processing": 0,
+      "failed": 1,
+      "retryPending": 0,
+      "remaining": 1
+    },
+    "metrics": {
+      "texts": 4,
+      "words": 120,
+      "mistakes": 5,
+      "mistakesPer100Words": 4.1667,
+      "errorFreeTexts": 1,
+      "errorFreePercent": 25
+    },
+    "distribution": {
+      "categories": [
+        {
+          "id": "grammar",
+          "label": "Grammar",
+          "labelKey": "insights.taxonomy.en.grammar",
+          "categoryId": "grammar",
+          "topicId": null,
+          "occurrences": 4,
+          "affectedTexts": 3
+        },
+        {
+          "id": "punctuation",
+          "label": "Punctuation",
+          "labelKey": "insights.taxonomy.en.punctuation",
+          "categoryId": "punctuation",
+          "topicId": null,
+          "occurrences": 1,
+          "affectedTexts": 1
+        }
+      ],
+      "topics": [
+        {
+          "id": "grammar.determiners",
+          "label": "Articles and determiners",
+          "labelKey": "insights.taxonomy.en.grammar.determiners",
+          "categoryId": "grammar",
+          "topicId": "grammar.determiners",
+          "occurrences": 4,
+          "affectedTexts": 3
+        },
+        {
+          "id": "punctuation.structure",
+          "label": "Sentence structure",
+          "labelKey": "insights.taxonomy.en.punctuation.structure",
+          "categoryId": "punctuation",
+          "topicId": "punctuation.structure",
+          "occurrences": 1,
+          "affectedTexts": 1
+        }
+      ],
+      "rules": [
+        {
+          "id": "grammar.determiners.article",
+          "label": "Article choice",
+          "labelKey": "insights.taxonomy.en.grammar.determiners.article",
+          "kind": "specific",
+          "categoryId": "grammar",
+          "topicId": "grammar.determiners",
+          "occurrences": 4,
+          "affectedTexts": 3
+        },
+        {
+          "id": "punctuation.structure.clause_comma",
+          "label": "Commas between clauses",
+          "labelKey": "insights.taxonomy.en.punctuation.structure.clause_comma",
+          "kind": "specific",
+          "categoryId": "punctuation",
+          "topicId": "punctuation.structure",
+          "occurrences": 1,
+          "affectedTexts": 1
+        }
+      ]
+    },
+    "granularity": "month",
+    "trends": [
+      {
+        "from": "2026-11-01T00:00:00.000Z",
+        "to": "2026-11-30T12:00:00.000Z",
+        "coverage": {
+          "total": 5,
+          "completed": 4,
+          "pending": 0,
+          "processing": 0,
+          "failed": 1,
+          "retryPending": 0,
+          "remaining": 1
+        },
+        "metrics": {
+          "texts": 4,
+          "words": 120,
+          "mistakes": 5,
+          "mistakesPer100Words": 4.1667,
+          "errorFreeTexts": 1,
+          "errorFreePercent": 25
+        },
+        "topics": [
+          {
+            "id": "grammar.determiners",
+            "label": "Articles and determiners",
+            "labelKey": "insights.taxonomy.en.grammar.determiners",
+            "mistakes": 4,
+            "words": 120,
+            "mistakesPer100Words": 3.3333
+          },
+          {
+            "id": "punctuation.structure",
+            "label": "Sentence structure",
+            "labelKey": "insights.taxonomy.en.punctuation.structure",
+            "mistakes": 1,
+            "words": 120,
+            "mistakesPer100Words": 0.8333
+          }
+        ]
+      }
+    ]
+  },
+  "weaknesses": {
+    "language": "en",
+    "period": "all",
+    "range": {
+      "from": null,
+      "to": "2026-11-30T12:00:00.000Z"
+    },
+    "recentFrom": "2026-10-31T12:00:00.000Z",
+    "prioritizeRecent": true,
+    "includePunctuation": true,
+    "filters": {
+      "category": null,
+      "topic": null,
+      "rule": null
+    },
+    "coverage": {
+      "total": 5,
+      "completed": 4,
+      "pending": 0,
+      "processing": 0,
+      "failed": 1,
+      "retryPending": 0,
+      "remaining": 1
+    },
+    "frequency": {
+      "period": {
+        "occurrences": 5,
+        "affectedTexts": 3
+      },
+      "recent": {
+        "occurrences": 5,
+        "affectedTexts": 3
+      },
+      "allTime": {
+        "occurrences": 5,
+        "affectedTexts": 3
+      }
+    },
+    "items": [
+      {
+        "classification": {
+          "version": 1,
+          "category": {
+            "id": "grammar",
+            "label": "Grammar",
+            "labelKey": "insights.taxonomy.en.grammar"
+          },
+          "topic": {
+            "id": "grammar.determiners",
+            "label": "Articles and determiners",
+            "labelKey": "insights.taxonomy.en.grammar.determiners"
+          },
+          "rule": {
+            "id": "grammar.determiners.article",
+            "label": "Article choice",
+            "labelKey": "insights.taxonomy.en.grammar.determiners.article",
+            "kind": "specific"
+          }
+        },
+        "period": {
+          "occurrences": 4,
+          "affectedTexts": 3
+        },
+        "recent": {
+          "occurrences": 4,
+          "affectedTexts": 3
+        },
+        "allTime": {
+          "occurrences": 4,
+          "affectedTexts": 3
+        },
+        "recurringSince": "2026-11-25T10:00:00.000Z",
+        "rank": 1
+      }
+    ]
+  },
+  "affected": {
+    "items": [
+      {
+        "submittedAt": "2026-11-25T10:00:00.000Z",
+        "correctionId": "c640459e-5caf-42ce-9882-0896c937faf0",
+        "requestId": "4335b946-316d-4c54-865c-2d686f3e80c4",
+        "words": 3,
+        "mistakes": 1
+      }
+    ],
+    "nextBefore": null
+  },
+  "taxonomySample": {
+    "language": "en",
+    "version": 1,
+    "versions": [
+      1
+    ],
+    "categories": [
+      {
+        "id": "grammar",
+        "label": "Grammar",
+        "labelKey": "insights.taxonomy.en.grammar",
+        "fallback": {
+          "id": "grammar.other",
+          "label": "Other",
+          "labelKey": "insights.taxonomy.en.grammar.other",
+          "kind": "category-fallback"
+        },
+        "topics": [
+          {
+            "id": "grammar.determiners",
+            "label": "Articles and determiners",
+            "labelKey": "insights.taxonomy.en.grammar.determiners",
+            "fallback": {
+              "id": "grammar.determiners.other",
+              "label": "Other",
+              "labelKey": "insights.taxonomy.en.grammar.determiners.other",
+              "kind": "topic-fallback"
+            },
+            "rules": [
+              {
+                "id": "grammar.determiners.article",
+                "label": "Article choice",
+                "labelKey": "insights.taxonomy.en.grammar.determiners.article",
+                "kind": "specific"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "mistakes": {
+    "items": [
+      {
+        "id": 1,
+        "language": "en",
+        "submittedAt": "2026-11-25T10:00:00.000Z",
+        "classification": {
+          "version": 1,
+          "category": {
+            "id": "grammar",
+            "label": "Grammar",
+            "labelKey": "insights.taxonomy.en.grammar"
+          },
+          "topic": {
+            "id": "grammar.determiners",
+            "label": "Articles and determiners",
+            "labelKey": "insights.taxonomy.en.grammar.determiners"
+          },
+          "rule": {
+            "id": "grammar.determiners.article",
+            "label": "Article choice",
+            "labelKey": "insights.taxonomy.en.grammar.determiners.article",
+            "kind": "specific"
+          }
+        },
+        "spans": [
+          {
+            "original": {
+              "start": 6,
+              "end": 6,
+              "text": ""
+            },
+            "corrected": {
+              "start": 6,
+              "end": 8,
+              "text": "a "
+            }
+          }
+        ],
+        "context": [
+          {
+            "original": {
+              "start": 0,
+              "text": "I saw bird."
+            },
+            "corrected": {
+              "start": 0,
+              "text": "I saw a bird."
+            }
+          }
+        ],
+        "dismissed": false,
+        "included": true,
+        "reported": false,
+        "correctionId": "c640459e-5caf-42ce-9882-0896c937faf0",
+        "requestId": "4335b946-316d-4c54-865c-2d686f3e80c4"
+      }
+    ],
+    "nextBefore": null
+  },
+  "reports": {
+    "items": [
+      {
+        "id": 1,
+        "language": "en",
+        "period": {
+          "from": "2026-11-23T00:00:00.000Z",
+          "to": "2026-11-30T00:00:00.000Z"
+        },
+        "generatedAt": "2026-11-30T12:00:00.000Z",
+        "coverage": {
+          "total": 5,
+          "completed": 4,
+          "pending": 0,
+          "processing": 0,
+          "failed": 1,
+          "retryPending": 0,
+          "remaining": 1
+        },
+        "metrics": {
+          "texts": 4,
+          "words": 120,
+          "mistakes": 5,
+          "mistakesPer100Words": 4.1667,
+          "errorFreeTexts": 1,
+          "errorFreePercent": 25
+        }
+      }
+    ],
+    "nextBefore": null
+  },
+  "report": {
+    "id": 1,
+    "snapshot": {
+      "version": 1,
+      "templateKey": "insights.reports.weekly.v1",
+      "language": "en",
+      "period": {
+        "from": "2026-11-23T00:00:00.000Z",
+        "to": "2026-11-30T00:00:00.000Z"
+      },
+      "generatedAt": "2026-11-30T12:00:00.000Z",
+      "preferences": {
+        "enabled": true,
+        "includePunctuation": true,
+        "prioritizeRecent": true,
+        "weeklyReportsEnabled": true
+      },
+      "activeRanges": [
+        {
+          "from": "2026-11-23T00:00:00.000Z",
+          "to": "2026-11-30T00:00:00.000Z"
+        }
+      ],
+      "coverage": {
+        "total": 5,
+        "completed": 4,
+        "pending": 0,
+        "processing": 0,
+        "failed": 1,
+        "retryPending": 0,
+        "remaining": 1
+      },
+      "metrics": {
+        "texts": 4,
+        "words": 120,
+        "mistakes": 5,
+        "mistakesPer100Words": 4.1667,
+        "errorFreeTexts": 1,
+        "errorFreePercent": 25
+      },
+      "comparison": {
+        "previous": {
+          "period": {
+            "from": "2026-11-16T00:00:00.000Z",
+            "to": "2026-11-23T00:00:00.000Z"
+          },
+          "coverage": {
+            "total": 3,
+            "completed": 3,
+            "pending": 0,
+            "processing": 0,
+            "failed": 0,
+            "retryPending": 0,
+            "remaining": 0
+          },
+          "metrics": {
+            "texts": 3,
+            "words": 120,
+            "mistakes": 3,
+            "mistakesPer100Words": 2.5,
+            "errorFreeTexts": 1,
+            "errorFreePercent": 33.3333
+          }
+        },
+        "state": "incomplete-coverage",
+        "direction": null,
+        "changePer100Words": null,
+        "relativeChangePercent": null
+      },
+      "categories": [
+        {
+          "id": "grammar",
+          "label": "Grammar",
+          "labelKey": "insights.taxonomy.en.grammar",
+          "categoryId": "grammar",
+          "topicId": null,
+          "occurrences": 4,
+          "affectedTexts": 3
+        },
+        {
+          "id": "punctuation",
+          "label": "Punctuation",
+          "labelKey": "insights.taxonomy.en.punctuation",
+          "categoryId": "punctuation",
+          "topicId": null,
+          "occurrences": 1,
+          "affectedTexts": 1
+        }
+      ],
+      "topics": [
+        {
+          "id": "grammar.determiners",
+          "label": "Articles and determiners",
+          "labelKey": "insights.taxonomy.en.grammar.determiners",
+          "categoryId": "grammar",
+          "topicId": "grammar.determiners",
+          "occurrences": 4,
+          "affectedTexts": 3
+        },
+        {
+          "id": "punctuation.structure",
+          "label": "Sentence structure",
+          "labelKey": "insights.taxonomy.en.punctuation.structure",
+          "categoryId": "punctuation",
+          "topicId": "punctuation.structure",
+          "occurrences": 1,
+          "affectedTexts": 1
+        }
+      ],
+      "recurring": [
+        {
+          "classification": {
+            "version": 1,
+            "category": {
+              "id": "grammar",
+              "label": "Grammar",
+              "labelKey": "insights.taxonomy.en.grammar"
+            },
+            "topic": {
+              "id": "grammar.determiners",
+              "label": "Articles and determiners",
+              "labelKey": "insights.taxonomy.en.grammar.determiners"
+            },
+            "rule": {
+              "id": "grammar.determiners.article",
+              "label": "Article choice",
+              "labelKey": "insights.taxonomy.en.grammar.determiners.article",
+              "kind": "specific"
+            }
+          },
+          "period": {
+            "occurrences": 4,
+            "affectedTexts": 3
+          },
+          "recent": {
+            "occurrences": 4,
+            "affectedTexts": 3
+          },
+          "allTime": {
+            "occurrences": 4,
+            "affectedTexts": 3
+          },
+          "recurringSince": "2026-11-25T10:00:00.000Z"
+        }
+      ],
+      "newRecurring": {
+        "state": "incomplete-history",
+        "items": []
+      }
+    }
+  },
+  "historyDetail": {
+    "id": "c640459e-5caf-42ce-9882-0896c937faf0",
+    "createdAt": "2026-11-25T10:00:00.000Z",
+    "lastUsedAt": "2026-11-25T10:00:00.000Z",
+    "language": "en",
+    "originalText": "I saw bird.",
+    "requests": [
+      {
+        "id": "4335b946-316d-4c54-865c-2d686f3e80c4",
+        "analysisApproved": true,
+        "requestedModel": "openai/gpt-oss-20b",
+        "returnedModel": null,
+        "provider": null,
+        "openrouterGenerationId": null,
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": null,
+        "reasoningTokens": null,
+        "cachedInputTokens": null,
+        "cacheWriteTokens": null,
+        "costUsd": null,
+        "generationTimeMs": null,
+        "upstreamInferenceCostUsd": null,
+        "upstreamPromptCostUsd": null,
+        "upstreamCompletionCostUsd": null,
+        "routingStrategy": null,
+        "routingRegion": null,
+        "routingAttempt": null,
+        "isByok": null,
+        "finishReason": null,
+        "promptVersion": "v1",
+        "parameters": {},
+        "startedAt": "2026-11-25T10:00:00.000Z",
+        "endedAt": "2026-11-25T10:00:00.000Z",
+        "appRequestTimeMs": 100,
+        "mode": "strict",
+        "correctedText": "I saw a bird.",
+        "status": "succeeded",
+        "errorCode": null,
+        "errorMessage": null
+      }
+    ]
+  },
+  "accepted": {
+    "language": "en",
+    "accepted": true,
+    "scheduled": true,
+    "worker": "paused-budget"
+  },
+  "unauthorized": {
+    "error": {
+      "code": "UNAUTHORIZED",
+      "message": "Sign in to access Insights."
+    }
+  },
+  "invalid": {
+    "error": {
+      "code": "INVALID_INPUT",
+      "message": "The Insights request is invalid."
+    }
+  },
+  "unavailable": {
+    "error": {
+      "code": "INSIGHTS_UNAVAILABLE",
+      "message": "Could not complete the Insights request. Please try again later."
+    }
+  }
+}

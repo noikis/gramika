@@ -59,7 +59,7 @@ export interface CorrectionRepository {
     correctionId?: string
     forceRefresh: boolean
     usedAt: string
-  }): (Attempt & { correctedText: string }) | null
+  }): (Attempt & { correctedText: string; analysisApproved?: boolean }) | null
   beginAttempt(input: StartAttempt): void
   finishAttempt(requestId: string, outcome: Outcome): void
 }

@@ -99,6 +99,7 @@ export function createCorrectionService(deps: Dependencies) {
           modelId: input.data.modelId,
           mode: input.data.mode,
           isCached: true,
+          analysisApproved: input.data.mode === 'strict' ? (saved.analysisApproved ?? true) : null,
         }
     } catch (error) {
       if (error instanceof InvalidCorrectionReference)
@@ -203,6 +204,7 @@ export function createCorrectionService(deps: Dependencies) {
 
     return {
       isCached: false,
+      analysisApproved: input.data.mode === 'strict' ? true : null,
       ...ids,
       originalText: text,
       language: input.data.language,

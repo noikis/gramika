@@ -5,7 +5,18 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import Fastify from 'fastify'
-import { DEFAULT_MODEL_ID, MODELS, HistorySearchQuery } from '@gramota/contracts'
+import {
+  ANALYSIS_APPROVAL_RESPONSE_HEADER,
+  CorrectionSuccess,
+  DEFAULT_MODEL_ID,
+  HistoryDetail,
+  HistoryList,
+  HistoryRequest,
+  HistorySearchQuery,
+  HistorySummary,
+  MODELS,
+} from '@gramota/contracts'
+import { z } from 'zod'
 import { SqliteDatabase } from '../src/database'
 import { createCorrectionService, AttemptError, type CorrectionTransport } from '../src/correction'
 import { OPENROUTER_REQUEST_DEFAULTS, STRICT_PROMPT_VERSION } from '../src/correction/constants'
@@ -254,6 +265,65 @@ test('API validates cache controls and storage lookup failures never call transp
   }
   assert.equal((await post()).json().error.code, 'STORAGE_ERROR')
   assert.equal(f.calls(), 2)
+})
+
+test('approval metadata is opt-in and legacy correction and History schemas still accept responses', async (t) => {
+  const db = new SqliteDatabase(':memory:')
+  const f = fixture(db)
+  const app = Fastify()
+  t.after(() => app.close())
+  await application(app, {
+    correction: {
+      database: db,
+      transport: f.transport,
+      environment: { NODE_ENV: 'development', OPENROUTER_API_KEY: 'fictional-key' },
+    },
+  })
+  const legacyCorrection = CorrectionSuccess.omit({ analysisApproved: true })
+  const legacyHistoryList = HistoryList.extend({
+    items: z.array(HistorySummary.omit({ approval: true })),
+  })
+  const legacyHistoryDetail = HistoryDetail.extend({
+    requests: z.array(z.strictObject(HistoryRequest.shape).omit({ analysisApproved: true })),
+  })
+  const optIn = { [ANALYSIS_APPROVAL_RESPONSE_HEADER]: '1' }
+  const post = (headers = {}) =>
+    app.inject({
+      method: 'POST',
+      url: '/api/corrections',
+      headers,
+      payload: { language: 'ru', text: original, modelId: DEFAULT_MODEL_ID },
+    })
+  const initial = await post()
+  assert.equal(initial.statusCode, 200)
+  assert.equal(initial.headers.vary, ANALYSIS_APPROVAL_RESPONSE_HEADER)
+  const saved = legacyCorrection.parse(initial.json())
+  assert.equal(CorrectionSuccess.parse((await post(optIn)).json()).analysisApproved, true)
+  db.db.prepare('UPDATE model_requests SET analysis_approved = 0 WHERE id = ?').run(saved.requestId)
+  const cached = CorrectionSuccess.parse((await post(optIn)).json())
+  assert.equal(cached.isCached, true)
+  assert.equal(cached.analysisApproved, false)
+  legacyCorrection.parse((await post()).json())
+
+  for (const route of [
+    { method: 'GET', url: '/api/history' },
+    { method: 'POST', url: '/api/history/search', payload: {} },
+  ] as const) {
+    const legacy = await app.inject(route)
+    assert.equal(legacy.headers.vary, ANALYSIS_APPROVAL_RESPONSE_HEADER)
+    assert.equal(legacyHistoryList.parse(legacy.json()).items[0].id, saved.correctionId)
+    const approval = HistoryList.parse((await app.inject({ ...route, headers: optIn })).json())
+      .items[0].approval
+    assert.deepEqual(approval, { approved: 0, dismissed: 1 })
+  }
+  const url = '/api/history/' + saved.correctionId
+  assert.equal(
+    legacyHistoryDetail.parse((await app.inject(url)).json()).requests[0].id,
+    saved.requestId,
+  )
+  const detail = await app.inject({ url, headers: optIn })
+  assert.equal(HistoryDetail.parse(detail.json()).requests[0].analysisApproved, false)
+  assert.equal(f.calls(), 1)
 })
 
 test('both modes and models reuse independently; last-used sorting moves reused entries', async (t) => {

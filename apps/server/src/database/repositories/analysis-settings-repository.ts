@@ -1,20 +1,16 @@
-import { CorrectionLanguage } from '@gramota/contracts'
+import {
+  AnalysisSettingsPatch,
+  CorrectionLanguage,
+  type AnalysisSettings,
+} from '@gramota/contracts'
 import { and, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 import { analysisActivations, analysisScopes, analysisSettings } from '../schema'
 import type { DatabaseClient } from '../sqlite-database'
 import { defaultAnalysisSettings } from '../../insights/processing-types'
 
-const Settings = z.strictObject({
-  enabled: z.boolean(),
-  includePunctuation: z.boolean(),
-  prioritizeRecent: z.boolean(),
-  weeklyReportsEnabled: z.boolean(),
-})
-const SettingsPatch = Settings.partial()
-
 export function createAnalysisSettingsRepository(db: DatabaseClient) {
-  function get(userId: string): z.infer<typeof Settings> {
+  function get(userId: string): z.infer<typeof AnalysisSettings> {
     const row = db.select().from(analysisSettings).where(eq(analysisSettings.userId, userId)).get()
     return {
       enabled: row?.enabled ?? defaultAnalysisSettings.enabled,
@@ -27,8 +23,8 @@ export function createAnalysisSettingsRepository(db: DatabaseClient) {
 
   return {
     get,
-    update(userId: string, patch: z.input<typeof SettingsPatch>, now: number) {
-      const values = SettingsPatch.parse(patch)
+    update(userId: string, patch: z.input<typeof AnalysisSettingsPatch>, now: number) {
+      const values = AnalysisSettingsPatch.parse(patch)
       return db.transaction(
         (tx) => {
           const previous = get(userId)

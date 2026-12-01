@@ -52,6 +52,7 @@ export const CorrectionSuccess = z.strictObject({
   language: CorrectionLanguage,
   mode: CorrectionMode,
   correctedText: z.string().refine((text) => text.trim().length > 0),
+  analysisApproved: z.boolean().nullable().optional(),
   modelId: ModelId,
 });
 export type CorrectionResult = z.infer<typeof CorrectionSuccess>;
