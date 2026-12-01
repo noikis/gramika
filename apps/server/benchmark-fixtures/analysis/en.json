@@ -1,0 +1,1699 @@
+{
+  "fixtureVersion": 1,
+  "language": "en",
+  "taxonomyVersion": 1,
+  "provenance": "synthetic-agent-authored",
+  "fixtures": [
+    {
+      "id": "en-001",
+      "language": "en",
+      "originalText": "Mara bought lantern for the trip.",
+      "correctedText": "Mara bought a lantern for the trip.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.determiners.article",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 12, "text": "" },
+              "corrected": { "start": 12, "end": 14, "text": "a " }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-002",
+      "language": "en",
+      "originalText": "I waited a hour for the ferry.",
+      "correctedText": "I waited an hour for the ferry.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.determiners.article",
+          "spans": [
+            {
+              "original": { "start": 9, "end": 10, "text": "a" },
+              "corrected": { "start": 9, "end": 11, "text": "an" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-003",
+      "language": "en",
+      "originalText": "Mara bought a latnern for the trip.",
+      "correctedText": "Mara bought a lantern for the trip.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.transposition",
+          "spans": [
+            {
+              "original": { "start": 14, "end": 21, "text": "latnern" },
+              "corrected": { "start": 14, "end": 21, "text": "lantern" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-004",
+      "language": "en",
+      "originalText": "Both of this keys fit the lock.",
+      "correctedText": "Both of these keys fit the lock.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.determiners.determiner",
+          "spans": [
+            {
+              "original": { "start": 8, "end": 12, "text": "this" },
+              "corrected": { "start": 8, "end": 13, "text": "these" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-005",
+      "language": "en",
+      "originalText": "We have fewer luggage than we had last time.",
+      "correctedText": "We have less luggage than we had last time.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.determiners.determiner",
+          "spans": [
+            {
+              "original": { "start": 8, "end": 13, "text": "fewer" },
+              "corrected": { "start": 8, "end": 12, "text": "less" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-006",
+      "language": "en",
+      "originalText": "Three childs climbed onto the bus.",
+      "correctedText": "Three children climbed onto the bus.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.nouns.number",
+          "spans": [
+            {
+              "original": { "start": 6, "end": 12, "text": "childs" },
+              "corrected": { "start": 6, "end": 14, "text": "children" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-007",
+      "language": "en",
+      "originalText": "One buttons had fallen off my coat.",
+      "correctedText": "One button had fallen off my coat.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.nouns.number",
+          "spans": [
+            {
+              "original": { "start": 4, "end": 11, "text": "buttons" },
+              "corrected": { "start": 4, "end": 10, "text": "button" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-008",
+      "language": "en",
+      "originalText": "Her advices helped me finish the application.",
+      "correctedText": "Her advice helped me finish the application.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.nouns.countability",
+          "spans": [
+            {
+              "original": { "start": 4, "end": 11, "text": "advices" },
+              "corrected": { "start": 4, "end": 10, "text": "advice" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-009",
+      "language": "en",
+      "originalText": "We have many valuable equipments in storage.",
+      "correctedText": "We have much valuable equipment in storage.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.nouns.countability",
+          "spans": [
+            {
+              "original": { "start": 8, "end": 12, "text": "many" },
+              "corrected": { "start": 8, "end": 12, "text": "much" }
+            },
+            {
+              "original": { "start": 22, "end": 32, "text": "equipments" },
+              "corrected": { "start": 22, "end": 31, "text": "equipment" }
+            }
+          ],
+          "note": "One countability error affects both the quantifier and the noun."
+        }
+      ]
+    },
+    {
+      "id": "en-010",
+      "language": "en",
+      "originalText": "That is the bicycle Nina. She rides it to work every day.",
+      "correctedText": "That is Nina's bicycle. She rides it to work every day.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.nouns.possessive",
+          "spans": [
+            {
+              "original": { "start": 8, "end": 24, "text": "the bicycle Nina" },
+              "corrected": { "start": 8, "end": 22, "text": "Nina's bicycle" }
+            }
+          ],
+          "note": "The intended relation is possession. Removing the article is part of replacing the noun phrase with a genitive construction."
+        }
+      ]
+    },
+    {
+      "id": "en-011",
+      "language": "en",
+      "originalText": "The coach asked we to arrive by six.",
+      "correctedText": "The coach asked us to arrive by six.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.pronouns.case",
+          "spans": [
+            {
+              "original": { "start": 16, "end": 18, "text": "we" },
+              "corrected": { "start": 16, "end": 18, "text": "us" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-012",
+      "language": "en",
+      "originalText": "Raul and me share a locker.",
+      "correctedText": "Raul and I share a locker.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.pronouns.case",
+          "spans": [
+            {
+              "original": { "start": 9, "end": 11, "text": "me" },
+              "corrected": { "start": 9, "end": 10, "text": "I" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-013",
+      "language": "en",
+      "originalText": "Mina made himself some tea.",
+      "correctedText": "Mina made herself some tea.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.pronouns.choice",
+          "spans": [
+            {
+              "original": { "start": 10, "end": 17, "text": "himself" },
+              "corrected": { "start": 10, "end": 17, "text": "herself" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-014",
+      "language": "en",
+      "originalText": "is raining again.",
+      "correctedText": "It is raining again.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.pronouns.presence",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 0, "text": "" },
+              "corrected": { "start": 0, "end": 3, "text": "It " }
+            }
+          ],
+          "note": "The inserted dummy subject takes a capital at the start of the sentence. Both are part of the same missing-subject repair."
+        }
+      ]
+    },
+    {
+      "id": "en-015",
+      "language": "en",
+      "originalText": "When I rang, was already asleep. I tried again the next morning.",
+      "correctedText": "When I rang, she was already asleep. I tried again the next morning.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.pronouns.presence",
+          "spans": [
+            {
+              "original": { "start": 13, "end": 13, "text": "" },
+              "corrected": { "start": 13, "end": 17, "text": "she " }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-016",
+      "language": "en",
+      "originalText": "My sister live near the station.",
+      "correctedText": "My sister lives near the station.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.agreement",
+          "spans": [
+            {
+              "original": { "start": 10, "end": 14, "text": "live" },
+              "corrected": { "start": 10, "end": 15, "text": "lives" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-017",
+      "language": "en",
+      "originalText": "The labels on the box is peeling off.",
+      "correctedText": "The labels on the box are peeling off.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.agreement",
+          "spans": [
+            {
+              "original": { "start": 22, "end": 24, "text": "is" },
+              "corrected": { "start": 22, "end": 25, "text": "are" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-018",
+      "language": "en",
+      "originalText": "Does these chairs fold?",
+      "correctedText": "Do these chairs fold?",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.agreement",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 4, "text": "Does" },
+              "corrected": { "start": 0, "end": 2, "text": "Do" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-019",
+      "language": "en",
+      "originalText": "I see the eclipse last night. I watched it from the roof.",
+      "correctedText": "I saw the eclipse last night. I watched it from the roof.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.tense_aspect",
+          "spans": [
+            {
+              "original": { "start": 2, "end": 5, "text": "see" },
+              "corrected": { "start": 2, "end": 5, "text": "saw" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-020",
+      "language": "en",
+      "originalText": "We have delivered the keys at exactly 6:10 yesterday.",
+      "correctedText": "We delivered the keys at exactly 6:10 yesterday.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.tense_aspect",
+          "spans": [
+            {
+              "original": { "start": 3, "end": 17, "text": "have delivered" },
+              "corrected": { "start": 3, "end": 12, "text": "delivered" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-021",
+      "language": "en",
+      "originalText": "My aunt can plays the violin.",
+      "correctedText": "My aunt can play the violin.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.auxiliary",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 17, "text": "plays" },
+              "corrected": { "start": 12, "end": 16, "text": "play" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-022",
+      "language": "en",
+      "originalText": "The parcel did not arrived yesterday.",
+      "correctedText": "The parcel did not arrive yesterday.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.auxiliary",
+          "spans": [
+            {
+              "original": { "start": 19, "end": 26, "text": "arrived" },
+              "corrected": { "start": 19, "end": 25, "text": "arrive" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-023",
+      "language": "en",
+      "originalText": "Where you locked it last night?",
+      "correctedText": "Where did you lock it last night?",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.auxiliary",
+          "spans": [
+            {
+              "original": { "start": 6, "end": 6, "text": "" },
+              "corrected": { "start": 6, "end": 10, "text": "did " }
+            },
+            {
+              "original": { "start": 10, "end": 16, "text": "locked" },
+              "corrected": { "start": 14, "end": 18, "text": "lock" }
+            }
+          ],
+          "note": "One missing do-support construction requires both the auxiliary and the base form."
+        }
+      ]
+    },
+    {
+      "id": "en-024",
+      "language": "en",
+      "originalText": "The parcel has went to the wrong address.",
+      "correctedText": "The parcel has gone to the wrong address.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.participle",
+          "spans": [
+            {
+              "original": { "start": 15, "end": 19, "text": "went" },
+              "corrected": { "start": 15, "end": 19, "text": "gone" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-025",
+      "language": "en",
+      "originalText": "The window was broke by a falling branch.",
+      "correctedText": "The window was broken by a falling branch.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.participle",
+          "spans": [
+            {
+              "original": { "start": 15, "end": 20, "text": "broke" },
+              "corrected": { "start": 15, "end": 21, "text": "broken" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-026",
+      "language": "en",
+      "originalText": "Tessa avoided to answer the question.",
+      "correctedText": "Tessa avoided answering the question.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.nonfinite",
+          "spans": [
+            {
+              "original": { "start": 14, "end": 23, "text": "to answer" },
+              "corrected": { "start": 14, "end": 23, "text": "answering" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-027",
+      "language": "en",
+      "originalText": "I hope visit next autumn.",
+      "correctedText": "I hope to visit next autumn.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.nonfinite",
+          "spans": [
+            {
+              "original": { "start": 7, "end": 7, "text": "" },
+              "corrected": { "start": 7, "end": 10, "text": "to " }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-028",
+      "language": "en",
+      "originalText": "The meeting starts on noon.",
+      "correctedText": "The meeting starts at noon.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.prepositions.relation",
+          "spans": [
+            {
+              "original": { "start": 19, "end": 21, "text": "on" },
+              "corrected": { "start": 19, "end": 21, "text": "at" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-029",
+      "language": "en",
+      "originalText": "The key is at the sealed envelope.",
+      "correctedText": "The key is in the sealed envelope.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.prepositions.relation",
+          "spans": [
+            {
+              "original": { "start": 11, "end": 13, "text": "at" },
+              "corrected": { "start": 11, "end": 13, "text": "in" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-030",
+      "language": "en",
+      "originalText": "We first met in a Tuesday.",
+      "correctedText": "We first met on a Tuesday.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.prepositions.relation",
+          "spans": [
+            {
+              "original": { "start": 13, "end": 15, "text": "in" },
+              "corrected": { "start": 13, "end": 15, "text": "on" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-031",
+      "language": "en",
+      "originalText": "I wonder where is the switch.",
+      "correctedText": "I wonder where the switch is.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.word_order",
+          "spans": [
+            {
+              "original": { "start": 9, "end": 28, "text": "where is the switch" },
+              "corrected": { "start": 9, "end": 28, "text": "where the switch is" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-032",
+      "language": "en",
+      "originalText": "Never I have seen such a clear night.",
+      "correctedText": "Never have I seen such a clear night.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.word_order",
+          "spans": [
+            {
+              "original": { "start": 6, "end": 17, "text": "I have seen" },
+              "corrected": { "start": 6, "end": 17, "text": "have I seen" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-033",
+      "language": "en",
+      "originalText": "This is the woman which found the notebook.",
+      "correctedText": "This is the woman who found the notebook.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.relative",
+          "spans": [
+            {
+              "original": { "start": 18, "end": 23, "text": "which" },
+              "corrected": { "start": 18, "end": 21, "text": "who" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-034",
+      "language": "en",
+      "originalText": "That's the file that I saved it yesterday.",
+      "correctedText": "That's the file that I saved yesterday.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.relative",
+          "spans": [
+            {
+              "original": { "start": 28, "end": 31, "text": " it" },
+              "corrected": { "start": 28, "end": 28, "text": "" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-035",
+      "language": "en",
+      "originalText": "We stayed inside because of the streets had flooded.",
+      "correctedText": "We stayed inside because the streets had flooded.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.connector",
+          "spans": [
+            {
+              "original": { "start": 24, "end": 27, "text": " of" },
+              "corrected": { "start": 24, "end": 24, "text": "" }
+            }
+          ],
+          "note": "Because introduces a finite clause here. Because of takes a nominal complement."
+        }
+      ]
+    },
+    {
+      "id": "en-036",
+      "language": "en",
+      "originalText": "Although the stairs were steep, but we climbed them.",
+      "correctedText": "Although the stairs were steep, we climbed them.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.connector",
+          "spans": [
+            {
+              "original": { "start": 32, "end": 36, "text": "but " },
+              "corrected": { "start": 32, "end": 32, "text": "" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-037",
+      "language": "en",
+      "originalText": "That rope is more long than this one.",
+      "correctedText": "That rope is longer than this one.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.comparison",
+          "spans": [
+            {
+              "original": { "start": 13, "end": 22, "text": "more long" },
+              "corrected": { "start": 13, "end": 19, "text": "longer" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-038",
+      "language": "en",
+      "originalText": "This ladder is more shorter than the old one.",
+      "correctedText": "This ladder is shorter than the old one.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.comparison",
+          "spans": [
+            {
+              "original": { "start": 15, "end": 27, "text": "more shorter" },
+              "corrected": { "start": 15, "end": 22, "text": "shorter" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-039",
+      "language": "en",
+      "originalText": "Please borrow me your charger until noon.",
+      "correctedText": "Please lend me your charger until noon.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.choice.meaning",
+          "spans": [
+            {
+              "original": { "start": 7, "end": 13, "text": "borrow" },
+              "corrected": { "start": 7, "end": 11, "text": "lend" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-040",
+      "language": "en",
+      "originalText": "The nurse put a badge over the wound to stop the bleeding.",
+      "correctedText": "The nurse put a bandage over the wound to stop the bleeding.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.choice.meaning",
+          "spans": [
+            {
+              "original": { "start": 16, "end": 21, "text": "badge" },
+              "corrected": { "start": 16, "end": 23, "text": "bandage" }
+            }
+          ]
+        }
+      ],
+      "reviewNote": "Confirm the context supports the medical sense and excludes an improvised use of a different object."
+    },
+    {
+      "id": "en-041",
+      "language": "en",
+      "originalText": "The cable must be flexibility enough to bend around the corner.",
+      "correctedText": "The cable must be flexible enough to bend around the corner.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.choice.derivation",
+          "spans": [
+            {
+              "original": { "start": 18, "end": 29, "text": "flexibility" },
+              "corrected": { "start": 18, "end": 26, "text": "flexible" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-042",
+      "language": "en",
+      "originalText": "It was a disaster journey from start to finish.",
+      "correctedText": "It was a disastrous journey from start to finish.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.choice.derivation",
+          "spans": [
+            {
+              "original": { "start": 9, "end": 17, "text": "disaster" },
+              "corrected": { "start": 9, "end": 19, "text": "disastrous" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-043",
+      "language": "en",
+      "originalText": "He is fond with old maps.",
+      "correctedText": "He is fond of old maps.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.combinations.selected_preposition",
+          "spans": [
+            {
+              "original": { "start": 11, "end": 15, "text": "with" },
+              "corrected": { "start": 11, "end": 13, "text": "of" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-044",
+      "language": "en",
+      "originalText": "We listened the recording.",
+      "correctedText": "We listened to the recording.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.combinations.selected_preposition",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 12, "text": "" },
+              "corrected": { "start": 12, "end": 15, "text": "to " }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-045",
+      "language": "en",
+      "originalText": "Let's do a decision today.",
+      "correctedText": "Let's make a decision today.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.combinations.collocation",
+          "spans": [
+            {
+              "original": { "start": 6, "end": 8, "text": "do" },
+              "corrected": { "start": 6, "end": 10, "text": "make" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-046",
+      "language": "en",
+      "originalText": "The news made a surprise to everyone.",
+      "correctedText": "The news came as a surprise to everyone.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.combinations.collocation",
+          "spans": [
+            {
+              "original": { "start": 9, "end": 13, "text": "made" },
+              "corrected": { "start": 9, "end": 16, "text": "came as" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-047",
+      "language": "en",
+      "originalText": "Learning the strings took a week at my new job.",
+      "correctedText": "Learning the ropes took a week at my new job.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.combinations.fixed_expression",
+          "spans": [
+            {
+              "original": { "start": 13, "end": 20, "text": "strings" },
+              "corrected": { "start": 13, "end": 18, "text": "ropes" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-048",
+      "language": "en",
+      "originalText": "We should get the stone rolling before lunch.",
+      "correctedText": "We should get the ball rolling before lunch.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.combinations.fixed_expression",
+          "spans": [
+            {
+              "original": { "start": 18, "end": 23, "text": "stone" },
+              "corrected": { "start": 18, "end": 22, "text": "ball" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-049",
+      "language": "en",
+      "originalText": "Leave your notes in the seperate folder.",
+      "correctedText": "Leave your notes in the separate folder.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.spelling",
+          "spans": [
+            {
+              "original": { "start": 24, "end": 32, "text": "seperate" },
+              "corrected": { "start": 24, "end": 32, "text": "separate" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-050",
+      "language": "en",
+      "originalText": "That key will definately open the back door.",
+      "correctedText": "That key will definitely open the back door.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.spelling",
+          "spans": [
+            {
+              "original": { "start": 14, "end": 24, "text": "definately" },
+              "corrected": { "start": 14, "end": 24, "text": "definitely" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-051",
+      "language": "en",
+      "originalText": "We need a new prrinter by Friday.",
+      "correctedText": "We need a new printer by Friday.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.spelling",
+          "spans": [
+            {
+              "original": { "start": 14, "end": 22, "text": "prrinter" },
+              "corrected": { "start": 14, "end": 21, "text": "printer" }
+            }
+          ],
+          "note": "A repeated letter by itself does not establish a typing mechanism under the v1 criteria."
+        }
+      ]
+    },
+    {
+      "id": "en-052",
+      "language": "en",
+      "originalText": "I left the box on hte porch.",
+      "correctedText": "I left the box on the porch.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.transposition",
+          "spans": [
+            {
+              "original": { "start": 18, "end": 21, "text": "hte" },
+              "corrected": { "start": 18, "end": 21, "text": "the" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-053",
+      "language": "en",
+      "originalText": "The gril held the kite while Sam untangled the string.",
+      "correctedText": "The girl held the kite while Sam untangled the string.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.transposition",
+          "spans": [
+            {
+              "original": { "start": 4, "end": 8, "text": "gril" },
+              "corrected": { "start": 4, "end": 8, "text": "girl" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-054",
+      "language": "en",
+      "originalText": "They waited alot longer this time.",
+      "correctedText": "They waited a lot longer this time.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.boundaries.spacing",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 16, "text": "alot" },
+              "corrected": { "start": 12, "end": 17, "text": "a lot" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-055",
+      "language": "en",
+      "originalText": "Noone had moved the ladder.",
+      "correctedText": "No one had moved the ladder.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.boundaries.spacing",
+          "spans": [
+            {
+              "original": { "start": 2, "end": 2, "text": "" },
+              "corrected": { "start": 2, "end": 3, "text": " " }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-056",
+      "language": "en",
+      "originalText": "They printed a twenty one on her jersey.",
+      "correctedText": "They printed a twenty-one on her jersey.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.boundaries.hyphen",
+          "spans": [
+            {
+              "original": { "start": 15, "end": 25, "text": "twenty one" },
+              "corrected": { "start": 15, "end": 25, "text": "twenty-one" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-057",
+      "language": "en",
+      "originalText": "The courier brought twenty two empty jars.",
+      "correctedText": "The courier brought twenty-two empty jars.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.boundaries.hyphen",
+          "spans": [
+            {
+              "original": { "start": 20, "end": 30, "text": "twenty two" },
+              "corrected": { "start": 20, "end": 30, "text": "twenty-two" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-058",
+      "language": "en",
+      "originalText": "Meet me here on tuesday.",
+      "correctedText": "Meet me here on Tuesday.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.case.capitalization",
+          "spans": [
+            {
+              "original": { "start": 16, "end": 23, "text": "tuesday" },
+              "corrected": { "start": 16, "end": 23, "text": "Tuesday" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-059",
+      "language": "en",
+      "originalText": "We practice welsh after work.",
+      "correctedText": "We practice Welsh after work.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.case.capitalization",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 17, "text": "welsh" },
+              "corrected": { "start": 12, "end": 17, "text": "Welsh" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-060",
+      "language": "en",
+      "originalText": "I dont have the key.",
+      "correctedText": "I don't have the key.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.apostrophes.contraction",
+          "spans": [
+            {
+              "original": { "start": 2, "end": 6, "text": "dont" },
+              "corrected": { "start": 2, "end": 7, "text": "don't" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-061",
+      "language": "en",
+      "originalText": "We did'nt hear the alarm.",
+      "correctedText": "We didn't hear the alarm.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.apostrophes.contraction",
+          "spans": [
+            {
+              "original": { "start": 3, "end": 9, "text": "did'nt" },
+              "corrected": { "start": 3, "end": 9, "text": "didn't" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-062",
+      "language": "en",
+      "originalText": "Danas cup is by the sink.",
+      "correctedText": "Dana's cup is by the sink.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.apostrophes.possessive",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 5, "text": "Danas" },
+              "corrected": { "start": 0, "end": 6, "text": "Dana's" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-063",
+      "language": "en",
+      "originalText": "The two players's lockers were painted blue.",
+      "correctedText": "The two players' lockers were painted blue.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.apostrophes.possessive",
+          "spans": [
+            {
+              "original": { "start": 8, "end": 17, "text": "players's" },
+              "corrected": { "start": 8, "end": 16, "text": "players'" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-064",
+      "language": "en",
+      "originalText": "The bus left, we took a taxi.",
+      "correctedText": "The bus left; we took a taxi.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.sentence_boundary",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 13, "text": "," },
+              "corrected": { "start": 12, "end": 13, "text": ";" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-065",
+      "language": "en",
+      "originalText": "The well was dry the pond had frozen.",
+      "correctedText": "The well was dry; the pond had frozen.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.sentence_boundary",
+          "spans": [
+            {
+              "original": { "start": 16, "end": 16, "text": "" },
+              "corrected": { "start": 16, "end": 17, "text": ";" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-066",
+      "language": "en",
+      "originalText": "I know, that she booked the last seat.",
+      "correctedText": "I know that she booked the last seat.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.clause_comma",
+          "spans": [
+            {
+              "original": { "start": 6, "end": 7, "text": "," },
+              "corrected": { "start": 6, "end": 6, "text": "" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-067",
+      "language": "en",
+      "originalText": "When I opened the trunk someone else's suitcase was inside.",
+      "correctedText": "When I opened the trunk, someone else's suitcase was inside.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.clause_comma",
+          "spans": [
+            {
+              "original": { "start": 23, "end": 23, "text": "" },
+              "corrected": { "start": 23, "end": 24, "text": "," }
+            }
+          ]
+        }
+      ],
+      "reviewNote": "Confirm the preferred delimiter after the long introductory clause."
+    },
+    {
+      "id": "en-068",
+      "language": "en",
+      "originalText": "The crate contained nails screws and washers.",
+      "correctedText": "The crate contained nails, screws and washers.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.list",
+          "spans": [
+            {
+              "original": { "start": 25, "end": 25, "text": "" },
+              "corrected": { "start": 25, "end": 26, "text": "," }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-069",
+      "language": "en",
+      "originalText": "Nell my only sister owns a canoe.",
+      "correctedText": "Nell, my only sister, owns a canoe.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.parenthetical",
+          "spans": [
+            {
+              "original": { "start": 4, "end": 4, "text": "" },
+              "corrected": { "start": 4, "end": 5, "text": "," }
+            },
+            {
+              "original": { "start": 19, "end": 19, "text": "" },
+              "corrected": { "start": 20, "end": 21, "text": "," }
+            }
+          ],
+          "note": "Two commas enclose one nonrestrictive appositive."
+        }
+      ]
+    },
+    {
+      "id": "en-070",
+      "language": "en",
+      "originalText": "Let's eat Grandma!",
+      "correctedText": "Let's eat, Grandma!",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.parenthetical",
+          "spans": [
+            {
+              "original": { "start": 9, "end": 9, "text": "" },
+              "corrected": { "start": 9, "end": 10, "text": "," }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-071",
+      "language": "en",
+      "originalText": "Where did you put the keys.",
+      "correctedText": "Where did you put the keys?",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.marks.terminal",
+          "spans": [
+            {
+              "original": { "start": 26, "end": 27, "text": "." },
+              "corrected": { "start": 26, "end": 27, "text": "?" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-072",
+      "language": "en",
+      "originalText": "Luis wrote, “The shop is closed.",
+      "correctedText": "Luis wrote, “The shop is closed.”",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.marks.quotation",
+          "spans": [
+            {
+              "original": { "start": 32, "end": 32, "text": "" },
+              "corrected": { "start": 32, "end": 33, "text": "”" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-073",
+      "language": "en",
+      "originalText": "Dara brought: bread and cheese.",
+      "correctedText": "Dara brought bread and cheese.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.marks.colon_semicolon",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 13, "text": ":" },
+              "corrected": { "start": 12, "end": 12, "text": "" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-074",
+      "language": "en",
+      "originalText": "The parcel was too heavy for me to lift it.",
+      "correctedText": "The parcel was too heavy for me to lift.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.other",
+          "spans": [
+            {
+              "original": { "start": 39, "end": 42, "text": " it" },
+              "corrected": { "start": 39, "end": 39, "text": "" }
+            }
+          ],
+          "note": "The redundant object is inside a degree clause. The bank has no specific rule for this construction."
+        }
+      ]
+    },
+    {
+      "id": "en-075",
+      "language": "en",
+      "originalText": "Please read p., 12 before class.",
+      "correctedText": "Please read p. 12 before class.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.other",
+          "spans": [
+            {
+              "original": { "start": 14, "end": 15, "text": "," },
+              "corrected": { "start": 14, "end": 14, "text": "" }
+            }
+          ],
+          "note": "The comma breaks a page reference. Neither punctuation topic describes the inline reference."
+        }
+      ]
+    },
+    {
+      "id": "en-076",
+      "language": "en",
+      "originalText": "last summer Jo visits Lyon. She got home in August.",
+      "correctedText": "Last summer Jo visited Lyon. She got home in August.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.case.capitalization",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 4, "text": "last" },
+              "corrected": { "start": 0, "end": 4, "text": "Last" }
+            }
+          ]
+        },
+        {
+          "ruleId": "grammar.verbs.tense_aspect",
+          "spans": [
+            {
+              "original": { "start": 15, "end": 21, "text": "visits" },
+              "corrected": { "start": 15, "end": 22, "text": "visited" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-077",
+      "language": "en",
+      "originalText": "I found spare key on the porch",
+      "correctedText": "I found a spare key on the porch.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.determiners.article",
+          "spans": [
+            {
+              "original": { "start": 8, "end": 8, "text": "" },
+              "corrected": { "start": 8, "end": 10, "text": "a " }
+            }
+          ]
+        },
+        {
+          "ruleId": "punctuation.marks.terminal",
+          "spans": [
+            {
+              "original": { "start": 30, "end": 30, "text": "" },
+              "corrected": { "start": 32, "end": 33, "text": "." }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-078",
+      "language": "en",
+      "originalText": "The shed are locked, but the hall are open.",
+      "correctedText": "The shed is locked, but the hall is open.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.agreement",
+          "spans": [
+            {
+              "original": { "start": 9, "end": 12, "text": "are" },
+              "corrected": { "start": 9, "end": 11, "text": "is" }
+            }
+          ],
+          "note": "The shed and hall have separate finite verbs, so this is a distinct occurrence."
+        },
+        {
+          "ruleId": "grammar.verbs.agreement",
+          "spans": [
+            {
+              "original": { "start": 34, "end": 37, "text": "are" },
+              "corrected": { "start": 33, "end": 35, "text": "is" }
+            }
+          ],
+          "note": "Anchor this occurrence separately despite identical error and replacement strings."
+        }
+      ]
+    },
+    {
+      "id": "en-079",
+      "language": "en",
+      "originalText": "The boiler is more louder and rattles, but the technician claim it is safe.",
+      "correctedText": "The boiler is louder and rattles, but the technician claims it is safe.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.comparison",
+          "spans": [
+            {
+              "original": { "start": 14, "end": 25, "text": "more louder" },
+              "corrected": { "start": 14, "end": 20, "text": "louder" }
+            }
+          ]
+        },
+        {
+          "ruleId": "grammar.verbs.agreement",
+          "spans": [
+            {
+              "original": { "start": 58, "end": 63, "text": "claim" },
+              "corrected": { "start": 53, "end": 59, "text": "claims" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-080",
+      "language": "en",
+      "originalText": "Lea's laptop which she baught in Rome has stopped charging. She owns only one laptop.",
+      "correctedText": "Lea's laptop, which she bought in Rome, has stopped charging. She owns only one laptop.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.parenthetical",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 12, "text": "" },
+              "corrected": { "start": 12, "end": 13, "text": "," }
+            },
+            {
+              "original": { "start": 37, "end": 37, "text": "" },
+              "corrected": { "start": 38, "end": 39, "text": "," }
+            }
+          ],
+          "note": "One nonessential relative clause needs two delimiters. The spelling error inside it is separate."
+        },
+        {
+          "ruleId": "orthography.word.spelling",
+          "spans": [
+            {
+              "original": { "start": 23, "end": 29, "text": "baught" },
+              "corrected": { "start": 24, "end": 30, "text": "bought" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-081",
+      "language": "en",
+      "originalText": "I am working here since May.",
+      "correctedText": "I have been working here since May.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.tense_aspect",
+          "spans": [
+            {
+              "original": { "start": 2, "end": 4, "text": "am" },
+              "corrected": { "start": 2, "end": 11, "text": "have been" }
+            }
+          ],
+          "note": "The ongoing interval starts in the past. The auxiliary construction is changed as part of tense/aspect selection."
+        }
+      ]
+    },
+    {
+      "id": "en-082",
+      "language": "en",
+      "originalText": "I dont know whose keys those is.",
+      "correctedText": "I don't know whose keys those are.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.apostrophes.contraction",
+          "spans": [
+            {
+              "original": { "start": 2, "end": 6, "text": "dont" },
+              "corrected": { "start": 2, "end": 7, "text": "don't" }
+            }
+          ]
+        },
+        {
+          "ruleId": "grammar.verbs.agreement",
+          "spans": [
+            {
+              "original": { "start": 29, "end": 31, "text": "is" },
+              "corrected": { "start": 30, "end": 33, "text": "are" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-083",
+      "language": "en",
+      "originalText": "We discussed about the roof leak.",
+      "correctedText": "We discussed the roof leak.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.combinations.selected_preposition",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 18, "text": " about" },
+              "corrected": { "start": 12, "end": 12, "text": "" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-084",
+      "language": "en",
+      "originalText": "She asked me what did I want before she ordered.",
+      "correctedText": "She asked me what I wanted before she ordered.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.word_order",
+          "spans": [
+            {
+              "original": { "start": 13, "end": 28, "text": "what did I want" },
+              "corrected": { "start": 13, "end": 26, "text": "what I wanted" }
+            }
+          ],
+          "note": "Embedded question repair requires removing do support and moving tense to the lexical verb. One contiguous anchor covers the dependency."
+        }
+      ]
+    },
+    {
+      "id": "en-085",
+      "language": "en",
+      "originalText": "I found the ticket 🎟️ on hte table, but it were torn.",
+      "correctedText": "I found the ticket 🎟️ on the table, but it was torn.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.transposition",
+          "spans": [
+            {
+              "original": { "start": 26, "end": 29, "text": "hte" },
+              "corrected": { "start": 26, "end": 29, "text": "the" }
+            }
+          ]
+        },
+        {
+          "ruleId": "grammar.verbs.agreement",
+          "spans": [
+            {
+              "original": { "start": 44, "end": 48, "text": "were" },
+              "corrected": { "start": 44, "end": 47, "text": "was" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-086",
+      "language": "en",
+      "originalText": "We signed in at Café Étoile and left our bags with the porter. At noon, I went back to the desk to report that my room key were missing. The porter checked the drawer next to the till, where guests sometimes leave keys by accident.\r\nWhile he was looking, I went through the receipts from the morning and called the bookshop across the square. The bookseller said nobody had handed in a key, but she offered to ask the other staff after lunch. The porter and I agreed that I would come back to the desk before dinner if I still needed help. In the end I found it in a coat pocket, so the hotel didn't charged me for a replacement.",
+      "correctedText": "We signed in at Café Étoile and left our bags with the porter. At noon, I went back to the desk to report that my room key was missing. The porter checked the drawer next to the till, where guests sometimes leave keys by accident.\r\nWhile he was looking, I went through the receipts from the morning and called the bookshop across the square. The bookseller said nobody had handed in a key, but she offered to ask the other staff after lunch. The porter and I agreed that I would come back to the desk before dinner if I still needed help. In the end I found it in a coat pocket, so the hotel didn't charge me for a replacement.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.agreement",
+          "spans": [
+            {
+              "original": { "start": 124, "end": 128, "text": "were" },
+              "corrected": { "start": 124, "end": 127, "text": "was" }
+            }
+          ]
+        },
+        {
+          "ruleId": "grammar.verbs.auxiliary",
+          "spans": [
+            {
+              "original": { "start": 601, "end": 608, "text": "charged" },
+              "corrected": { "start": 600, "end": 606, "text": "charge" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-087",
+      "language": "en",
+      "originalText": "I packed pens, tape and glue.",
+      "correctedText": "I packed pens, tape and glue.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-088",
+      "language": "en",
+      "originalText": "The colour of the door matches the curtains.",
+      "correctedText": "The colour of the door matches the curtains.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-089",
+      "language": "en",
+      "originalText": "We left after the match.\r\nThe ground was still wet.",
+      "correctedText": "We left after the match.\r\nThe ground was still wet.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-090",
+      "language": "en",
+      "originalText": "Thanks, Maya 🙂",
+      "correctedText": "Thanks, Maya 🙂",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-091",
+      "language": "en",
+      "originalText": "The kids have already eaten.",
+      "correctedText": "The kids have already eaten.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-092",
+      "language": "en",
+      "originalText": "The team are wearing their new shirts.",
+      "correctedText": "The team are wearing their new shirts.",
+      "expectedMistakes": [],
+      "reviewNote": "British collective-noun agreement is valid. Confirm reviewers preserve the regional reading."
+    },
+    {
+      "id": "en-093",
+      "language": "en",
+      "originalText": "For Asha, only the front door was open.\nThe side door stayed locked all afternoon.",
+      "correctedText": "For Asha, only the front door was open.\nThe side door stayed locked all afternoon.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-094",
+      "language": "en",
+      "originalText": "A folder named “Q4” appears on the desktop.",
+      "correctedText": "A folder named “Q4” appears on the desktop.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-095",
+      "language": "en",
+      "originalText": "Close the gate, please.",
+      "correctedText": "Close the gate, please.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-096",
+      "language": "en",
+      "originalText": "Two sheep stood in the rain.",
+      "correctedText": "Two sheep stood in the rain.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-097",
+      "language": "en",
+      "originalText": "We waited five minutes. Five minutes was enough.",
+      "correctedText": "We waited five minutes. Five minutes was enough.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-098",
+      "language": "en",
+      "originalText": "I'll send the café's address tomorrow.",
+      "correctedText": "I'll send the café's address tomorrow.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-099",
+      "language": "en",
+      "originalText": "He shouted, “Stop!” and waved from the ferry.",
+      "correctedText": "He shouted, “Stop!” and waved from the ferry.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "en-100",
+      "language": "en",
+      "originalText": "No parking beyond this point.",
+      "correctedText": "No parking beyond this point.",
+      "expectedMistakes": []
+    }
+  ],
+  "batches": [
+    [
+      "en-001",
+      "en-003",
+      "en-008",
+      "en-090"
+    ],
+    [
+      "en-023",
+      "en-076",
+      "en-078",
+      "en-087"
+    ],
+    [
+      "en-064",
+      "en-072",
+      "en-080",
+      "en-086"
+    ],
+    [
+      "en-100",
+      "en-039",
+      "en-092",
+      "en-055"
+    ]
+  ]
+}

@@ -1,7 +1,8 @@
 # Phase 1 — English and Russian mistake taxonomies
 
 **Project:** Gramika Personal Mistake Analysis (Insights)  
-**Status:** Approved phase scope; implementation not started.  
+**Status:** Implemented. The benchmark annotations await human linguistic review before the later quality gate.
+
 **Repository location:** `docs/personal-mistake-analysis/01-taxonomy.md`  
 **Prerequisite:** Read [specification.md](specification.md), particularly §§2, 6, 14–16, and the repository's `AGENTS.md`.
 
@@ -62,8 +63,8 @@ Follow existing TypeScript style. Suggested layout:
 ```text
 apps/server/src/insights/taxonomy/
 ├── types.ts
-├── en.ts
-├── ru.ts
+├── en.v1.json
+├── ru.v1.json
 └── index.ts
 apps/server/benchmark-fixtures/analysis/
 ├── en.json
@@ -91,13 +92,13 @@ Review fixtures for grammatical correctness and deterministic expected classific
 
 ## 7. Verification and acceptance criteria
 
-- [ ] Independent EN and RU taxonomies exist with the approved hierarchy, stable IDs, versions, appropriate fallback IDs and no arbitrary classifier-generated labels.
-- [ ] Registry tests cover valid/invalid language, version and ID, parent resolution, fallback semantics, deterministic ordering and uniqueness.
-- [ ] Written overlap/precedence rules and grouping examples make the primary classification reproducible in both languages.
-- [ ] Approximately 100 annotated examples per language pass structural and anchor validation; coverage, annotation provenance and outstanding human-review needs are documented.
-- [ ] A compact prompt-ready representation is available; its size is measured locally or estimated explicitly without live provider calls.
-- [ ] No changes to unrelated features or live API usage. Relevant server tests, lint and TypeScript build pass or failures are reported accurately.
+- [x] Independent EN and RU taxonomies exist with the approved hierarchy, stable IDs, versions, appropriate fallback IDs and no arbitrary classifier-generated labels.
+- [x] Registry tests cover valid/invalid language, version and ID, parent resolution, fallback semantics, deterministic ordering and uniqueness.
+- [x] Written overlap/precedence rules and grouping examples make the primary classification reproducible in both languages.
+- [x] 100 annotated examples per language pass structural and anchor validation. Coverage, annotation provenance and outstanding human-review needs are documented.
+- [x] The compact classifier representation is available and its size was measured locally.
+- [x] The focused tests, server lint, and TypeScript build pass. Two unrelated full-suite failures are recorded in the handoff. No live provider calls were made.
 
 ## 8. Handoff to Phase 2
 
-Provide taxonomy versions, registry API, fixture format and paths, precedence guidelines, source references/licensing, coverage report, unresolved ambiguities, and test results. Identify the exact artifact versions that the benchmark should use. Human review of taxonomy quality and gold labels precedes relying on live benchmark results. Do not start Phase 2 or run a live benchmark as part of this task unless separately authorized; live OpenRouter execution is always human-only.
+The [taxonomy guide and benchmark handoff](taxonomy-guide.md) describes the exact registry and fixture versions, rules for classification and grouping, sources, coverage, verification and human-review priorities. Human review of taxonomy quality and fixture labels precedes relying on live benchmark results. Live OpenRouter execution is always human-only.

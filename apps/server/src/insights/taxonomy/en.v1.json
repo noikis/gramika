@@ -1,0 +1,517 @@
+{
+  "language": "en",
+  "version": 1,
+  "categories": [
+    {
+      "id": "grammar",
+      "label": "Grammar",
+      "labelKey": "insights.taxonomy.en.grammar",
+      "topics": [
+        {
+          "id": "grammar.determiners",
+          "label": "Articles and determiners",
+          "labelKey": "insights.taxonomy.en.grammar.determiners",
+          "rules": [
+            {
+              "id": "grammar.determiners.article",
+              "label": "Article use",
+              "labelKey": "insights.taxonomy.en.grammar.determiners.article",
+              "description": "Missing, extra or wrong a/an/the, including a vs an.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.determiners.determiner",
+              "label": "Determiner choice",
+              "labelKey": "insights.taxonomy.en.grammar.determiners.determiner",
+              "description": "Wrong non-article determiner or quantifier for a noun used in its proper count or mass sense.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.determiners.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.grammar.determiners.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.nouns",
+          "label": "Noun forms",
+          "labelKey": "insights.taxonomy.en.grammar.nouns",
+          "rules": [
+            {
+              "id": "grammar.nouns.number",
+              "label": "Noun number",
+              "labelKey": "insights.taxonomy.en.grammar.nouns.number",
+              "description": "Wrong singular/plural choice or malformed plural on a count noun.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.nouns.countability",
+              "label": "Countability",
+              "labelKey": "insights.taxonomy.en.grammar.nouns.countability",
+              "description": "A mass noun is made countable, or the reverse, in the intended sense.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.nouns.possessive",
+              "label": "Noun possession",
+              "labelKey": "insights.taxonomy.en.grammar.nouns.possessive",
+              "description": "Missing or wrong possessive construction with a noun.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.nouns.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.grammar.nouns.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.pronouns",
+          "label": "Pronouns",
+          "labelKey": "insights.taxonomy.en.grammar.pronouns",
+          "rules": [
+            {
+              "id": "grammar.pronouns.case",
+              "label": "Pronoun case and form",
+              "labelKey": "insights.taxonomy.en.grammar.pronouns.case",
+              "description": "Wrong subject, object or possessive form of the same pronoun.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.pronouns.choice",
+              "label": "Pronoun choice",
+              "labelKey": "insights.taxonomy.en.grammar.pronouns.choice",
+              "description": "Wrong pronoun, including reflexive or number mismatch with its referent.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.pronouns.presence",
+              "label": "Missing or extra subject pronoun",
+              "labelKey": "insights.taxonomy.en.grammar.pronouns.presence",
+              "description": "Required subject or dummy pronoun absent, or a redundant subject pronoun in a simple clause.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.pronouns.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.grammar.pronouns.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.verbs",
+          "label": "Verb forms and constructions",
+          "labelKey": "insights.taxonomy.en.grammar.verbs",
+          "rules": [
+            {
+              "id": "grammar.verbs.agreement",
+              "label": "Subject–verb agreement",
+              "labelKey": "insights.taxonomy.en.grammar.verbs.agreement",
+              "description": "Finite verb or auxiliary mismatches the subject in person or number.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.verbs.tense_aspect",
+              "label": "Tense and aspect",
+              "labelKey": "insights.taxonomy.en.grammar.verbs.tense_aspect",
+              "description": "Wrong time or aspect construction for the context.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.verbs.auxiliary",
+              "label": "Auxiliary construction",
+              "labelKey": "insights.taxonomy.en.grammar.verbs.auxiliary",
+              "description": "Missing/extra auxiliary, wrong auxiliary function, or wrong base form after do or a modal.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.verbs.participle",
+              "label": "Participle form",
+              "labelKey": "insights.taxonomy.en.grammar.verbs.participle",
+              "description": "Wrong participle in an otherwise appropriate perfect, progressive or passive construction.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.verbs.nonfinite",
+              "label": "Infinitives and gerunds",
+              "labelKey": "insights.taxonomy.en.grammar.verbs.nonfinite",
+              "description": "Wrong infinitive, bare verb or gerund in a complement or purpose construction.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.verbs.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.grammar.verbs.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.prepositions",
+          "label": "Grammatical prepositions",
+          "labelKey": "insights.taxonomy.en.grammar.prepositions",
+          "rules": [
+            {
+              "id": "grammar.prepositions.relation",
+              "label": "Preposition use",
+              "labelKey": "insights.taxonomy.en.grammar.prepositions.relation",
+              "description": "Wrong, missing or extra preposition expressing a productive relation such as time or place.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.prepositions.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.grammar.prepositions.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.syntax",
+          "label": "Sentence and clause structure",
+          "labelKey": "insights.taxonomy.en.grammar.syntax",
+          "rules": [
+            {
+              "id": "grammar.syntax.word_order",
+              "label": "Word order",
+              "labelKey": "insights.taxonomy.en.grammar.syntax.word_order",
+              "description": "Violation of required order, including inversion or misplaced syntactic elements.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.syntax.relative",
+              "label": "Relative clauses",
+              "labelKey": "insights.taxonomy.en.grammar.syntax.relative",
+              "description": "Wrong, missing or redundant relative marker or resumptive element.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.syntax.connector",
+              "label": "Clause connectors",
+              "labelKey": "insights.taxonomy.en.grammar.syntax.connector",
+              "description": "Wrong, missing or redundant grammatical clause linker.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.syntax.comparison",
+              "label": "Comparison forms",
+              "labelKey": "insights.taxonomy.en.grammar.syntax.comparison",
+              "description": "Malformed comparative or superlative, including double marking.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.syntax.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.grammar.syntax.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        }
+      ],
+      "fallback": {
+        "id": "grammar.other",
+        "label": "Unspecified",
+        "labelKey": "insights.taxonomy.en.grammar.other",
+        "description": "The category is clear, but no topic can be assigned.",
+        "kind": "category-fallback"
+      }
+    },
+    {
+      "id": "lexical",
+      "label": "Lexical usage",
+      "labelKey": "insights.taxonomy.en.lexical",
+      "topics": [
+        {
+          "id": "lexical.choice",
+          "label": "Word choice",
+          "labelKey": "insights.taxonomy.en.lexical.choice",
+          "rules": [
+            {
+              "id": "lexical.choice.meaning",
+              "label": "Wrong word",
+              "labelKey": "insights.taxonomy.en.lexical.choice.meaning",
+              "description": "A different lexeme is needed for the intended meaning.",
+              "kind": "specific"
+            },
+            {
+              "id": "lexical.choice.derivation",
+              "label": "Word-family choice",
+              "labelKey": "insights.taxonomy.en.lexical.choice.derivation",
+              "description": "Wrong derived lexeme or part of speech from the same word family.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "lexical.choice.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.lexical.choice.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "lexical.combinations",
+          "label": "Collocations and fixed expressions",
+          "labelKey": "insights.taxonomy.en.lexical.combinations",
+          "rules": [
+            {
+              "id": "lexical.combinations.selected_preposition",
+              "label": "Lexically selected preposition",
+              "labelKey": "insights.taxonomy.en.lexical.combinations.selected_preposition",
+              "description": "A particular word conventionally selects a different preposition or none.",
+              "kind": "specific"
+            },
+            {
+              "id": "lexical.combinations.collocation",
+              "label": "Collocation",
+              "labelKey": "insights.taxonomy.en.lexical.combinations.collocation",
+              "description": "Nonidiomatic conventional word pairing with otherwise valid words.",
+              "kind": "specific"
+            },
+            {
+              "id": "lexical.combinations.fixed_expression",
+              "label": "Fixed expression",
+              "labelKey": "insights.taxonomy.en.lexical.combinations.fixed_expression",
+              "description": "Malformed idiom or fixed multiword expression.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "lexical.combinations.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.lexical.combinations.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        }
+      ],
+      "fallback": {
+        "id": "lexical.other",
+        "label": "Unspecified",
+        "labelKey": "insights.taxonomy.en.lexical.other",
+        "description": "The category is clear, but no topic can be assigned.",
+        "kind": "category-fallback"
+      }
+    },
+    {
+      "id": "orthography",
+      "label": "Orthography",
+      "labelKey": "insights.taxonomy.en.orthography",
+      "topics": [
+        {
+          "id": "orthography.word",
+          "label": "Word spelling",
+          "labelKey": "insights.taxonomy.en.orthography.word",
+          "rules": [
+            {
+              "id": "orthography.word.spelling",
+              "label": "Spelling",
+              "labelKey": "insights.taxonomy.en.orthography.word.spelling",
+              "description": "Wrong written form of the same word without stronger evidence of a text-entry artifact.",
+              "kind": "specific"
+            },
+            {
+              "id": "orthography.word.transposition",
+              "label": "Letter transposition",
+              "labelKey": "insights.taxonomy.en.orthography.word.transposition",
+              "description": "Adjacent letters are reversed in a nonword and reversing them restores the intended word.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "orthography.word.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.orthography.word.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "orthography.boundaries",
+          "label": "Word boundaries",
+          "labelKey": "insights.taxonomy.en.orthography.boundaries",
+          "rules": [
+            {
+              "id": "orthography.boundaries.spacing",
+              "label": "Word spacing",
+              "labelKey": "insights.taxonomy.en.orthography.boundaries.spacing",
+              "description": "Words are incorrectly joined or a word is split.",
+              "kind": "specific"
+            },
+            {
+              "id": "orthography.boundaries.hyphen",
+              "label": "Hyphenation",
+              "labelKey": "insights.taxonomy.en.orthography.boundaries.hyphen",
+              "description": "Missing or extra required word-level hyphen.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "orthography.boundaries.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.orthography.boundaries.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "orthography.case",
+          "label": "Capitalization",
+          "labelKey": "insights.taxonomy.en.orthography.case",
+          "rules": [
+            {
+              "id": "orthography.case.capitalization",
+              "label": "Capitalization",
+              "labelKey": "insights.taxonomy.en.orthography.case.capitalization",
+              "description": "Uppercase or lowercase required by a spelling convention.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "orthography.case.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.orthography.case.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "orthography.apostrophes",
+          "label": "Apostrophes within words",
+          "labelKey": "insights.taxonomy.en.orthography.apostrophes",
+          "rules": [
+            {
+              "id": "orthography.apostrophes.contraction",
+              "label": "Contraction apostrophe",
+              "labelKey": "insights.taxonomy.en.orthography.apostrophes.contraction",
+              "description": "Missing, extra or misplaced apostrophe in a recognizable contraction.",
+              "kind": "specific"
+            },
+            {
+              "id": "orthography.apostrophes.possessive",
+              "label": "Possessive apostrophe",
+              "labelKey": "insights.taxonomy.en.orthography.apostrophes.possessive",
+              "description": "Apostrophe-only repair to an otherwise expressed noun possessive.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "orthography.apostrophes.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.orthography.apostrophes.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        }
+      ],
+      "fallback": {
+        "id": "orthography.other",
+        "label": "Unspecified",
+        "labelKey": "insights.taxonomy.en.orthography.other",
+        "description": "The category is clear, but no topic can be assigned.",
+        "kind": "category-fallback"
+      }
+    },
+    {
+      "id": "punctuation",
+      "label": "Punctuation",
+      "labelKey": "insights.taxonomy.en.punctuation",
+      "topics": [
+        {
+          "id": "punctuation.structure",
+          "label": "Sentence structure punctuation",
+          "labelKey": "insights.taxonomy.en.punctuation.structure",
+          "rules": [
+            {
+              "id": "punctuation.structure.sentence_boundary",
+              "label": "Sentence boundaries",
+              "labelKey": "insights.taxonomy.en.punctuation.structure.sentence_boundary",
+              "description": "Missing or wrong separation of independent sentences, including comma splices.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.structure.clause_comma",
+              "label": "Clause commas",
+              "labelKey": "insights.taxonomy.en.punctuation.structure.clause_comma",
+              "description": "Required or forbidden comma at a clause boundary.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.structure.list",
+              "label": "List punctuation",
+              "labelKey": "insights.taxonomy.en.punctuation.structure.list",
+              "description": "Required separators between list elements.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.structure.parenthetical",
+              "label": "Parentheticals and direct address",
+              "labelKey": "insights.taxonomy.en.punctuation.structure.parenthetical",
+              "description": "Delimit a nonessential element or direct address.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "punctuation.structure.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.punctuation.structure.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "punctuation.marks",
+          "label": "Sentence marks and quotations",
+          "labelKey": "insights.taxonomy.en.punctuation.marks",
+          "rules": [
+            {
+              "id": "punctuation.marks.terminal",
+              "label": "Sentence-final marks",
+              "labelKey": "insights.taxonomy.en.punctuation.marks.terminal",
+              "description": "Missing or wrong mark at an otherwise clear sentence end.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.marks.quotation",
+              "label": "Quotation punctuation",
+              "labelKey": "insights.taxonomy.en.punctuation.marks.quotation",
+              "description": "Required quotation delimiters or punctuation of directly quoted speech.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.marks.colon_semicolon",
+              "label": "Colons and semicolons",
+              "labelKey": "insights.taxonomy.en.punctuation.marks.colon_semicolon",
+              "description": "Required or invalid colon/semicolon within a sentence other than a sentence-boundary repair.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "punctuation.marks.other",
+            "label": "Unspecified",
+            "labelKey": "insights.taxonomy.en.punctuation.marks.other",
+            "description": "The topic is clear, but no specific rule can be assigned.",
+            "kind": "topic-fallback"
+          }
+        }
+      ],
+      "fallback": {
+        "id": "punctuation.other",
+        "label": "Unspecified",
+        "labelKey": "insights.taxonomy.en.punctuation.other",
+        "description": "The category is clear, but no topic can be assigned.",
+        "kind": "category-fallback"
+      }
+    }
+  ]
+}

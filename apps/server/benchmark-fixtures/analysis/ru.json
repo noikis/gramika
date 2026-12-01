@@ -1,0 +1,1693 @@
+{
+  "fixtureVersion": 2,
+  "language": "ru",
+  "taxonomyVersion": 1,
+  "provenance": "synthetic-agent-authored",
+  "fixtures": [
+    {
+      "id": "ru-001",
+      "language": "ru",
+      "originalText": "Мы любуемся заката с крыши.",
+      "correctedText": "Мы любуемся закатом с крыши.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.case.head_government",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 18, "text": "заката" },
+              "corrected": { "start": 12, "end": 19, "text": "закатом" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-002",
+      "language": "ru",
+      "originalText": "Она гордится своих учеников.",
+      "correctedText": "Она гордится своими учениками.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.case.head_government",
+          "spans": [
+            {
+              "original": { "start": 13, "end": 27, "text": "своих учеников" },
+              "corrected": { "start": 13, "end": 29, "text": "своими учениками" }
+            }
+          ],
+          "note": "Глагол требует творительного падежа у всей именной группы."
+        }
+      ]
+    },
+    {
+      "id": "ru-003",
+      "language": "ru",
+      "originalText": "Сын похож с отцом.",
+      "correctedText": "Сын похож на отца.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.case.head_government",
+          "spans": [
+            {
+              "original": { "start": 4, "end": 17, "text": "похож с отцом" },
+              "corrected": { "start": 4, "end": 17, "text": "похож на отца" }
+            }
+          ],
+          "note": "Прилагательное требует конструкции с «на» и винительным падежом."
+        }
+      ]
+    },
+    {
+      "id": "ru-004",
+      "language": "ru",
+      "originalText": "Мы любуемся закатом с кырши.",
+      "correctedText": "Мы любуемся закатом с крыши.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.transposition",
+          "spans": [
+            {
+              "original": { "start": 22, "end": 27, "text": "кырши" },
+              "corrected": { "start": 22, "end": 27, "text": "крыши" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-005",
+      "language": "ru",
+      "originalText": "К станцию ведёт узкая тропа.",
+      "correctedText": "К станции ведёт узкая тропа.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.case.preposition_case",
+          "spans": [
+            {
+              "original": { "start": 2, "end": 9, "text": "станцию" },
+              "corrected": { "start": 2, "end": 9, "text": "станции" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-006",
+      "language": "ru",
+      "originalText": "Я познакомился с новая соседка вечером.",
+      "correctedText": "Я познакомился с новой соседкой вечером.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.case.preposition_case",
+          "spans": [
+            {
+              "original": { "start": 17, "end": 22, "text": "новая" },
+              "corrected": { "start": 17, "end": 22, "text": "новой" }
+            },
+            {
+              "original": { "start": 23, "end": 30, "text": "соседка" },
+              "corrected": { "start": 23, "end": 31, "text": "соседкой" }
+            }
+          ],
+          "note": "Исходное определение уже согласовано с существительным. Предлог «с» в значении совместности задаёт творительный падеж обоим словам."
+        }
+      ]
+    },
+    {
+      "id": "ru-007",
+      "language": "ru",
+      "originalText": "Кошку уснула на диване.",
+      "correctedText": "Кошка уснула на диване.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.case.syntactic_case",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 5, "text": "Кошку" },
+              "corrected": { "start": 0, "end": 5, "text": "Кошка" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-008",
+      "language": "ru",
+      "originalText": "Телефона снова зазвонил.",
+      "correctedText": "Телефон снова зазвонил.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.case.syntactic_case",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 8, "text": "Телефона" },
+              "corrected": { "start": 0, "end": 7, "text": "Телефон" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-009",
+      "language": "ru",
+      "originalText": "На этих стулах никто не сидел.",
+      "correctedText": "На этих стульях никто не сидел.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.case.inflection",
+          "spans": [
+            {
+              "original": { "start": 8, "end": 14, "text": "стулах" },
+              "corrected": { "start": 8, "end": 15, "text": "стульях" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-010",
+      "language": "ru",
+      "originalText": "Она гуляла с дочерьюми по набережной.",
+      "correctedText": "Она гуляла с дочерьми по набережной.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.case.inflection",
+          "spans": [
+            {
+              "original": { "start": 13, "end": 22, "text": "дочерьюми" },
+              "corrected": { "start": 13, "end": 21, "text": "дочерьми" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-011",
+      "language": "ru",
+      "originalText": "На полке стояла синий чашка.",
+      "correctedText": "На полке стояла синяя чашка.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.agreement.modifier",
+          "spans": [
+            {
+              "original": { "start": 16, "end": 21, "text": "синий" },
+              "corrected": { "start": 16, "end": 21, "text": "синяя" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-012",
+      "language": "ru",
+      "originalText": "На стенах были фотографии старый города.",
+      "correctedText": "На стенах были фотографии старого города.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.agreement.modifier",
+          "spans": [
+            {
+              "original": { "start": 26, "end": 32, "text": "старый" },
+              "corrected": { "start": 26, "end": 33, "text": "старого" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-013",
+      "language": "ru",
+      "originalText": "Эта окна выходят во двор.",
+      "correctedText": "Эти окна выходят во двор.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.agreement.modifier",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 3, "text": "Эта" },
+              "corrected": { "start": 0, "end": 3, "text": "Эти" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-014",
+      "language": "ru",
+      "originalText": "Снег растаяли утром.",
+      "correctedText": "Снег растаял утром.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.agreement.predicate",
+          "spans": [
+            {
+              "original": { "start": 5, "end": 13, "text": "растаяли" },
+              "corrected": { "start": 5, "end": 12, "text": "растаял" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-015",
+      "language": "ru",
+      "originalText": "Книга упал за шкаф.",
+      "correctedText": "Книга упала за шкаф.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.agreement.predicate",
+          "spans": [
+            {
+              "original": { "start": 6, "end": 10, "text": "упал" },
+              "corrected": { "start": 6, "end": 11, "text": "упала" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-016",
+      "language": "ru",
+      "originalText": "Я читаешь перед сном.",
+      "correctedText": "Я читаю перед сном.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.agreement.predicate",
+          "spans": [
+            {
+              "original": { "start": 2, "end": 9, "text": "читаешь" },
+              "corrected": { "start": 2, "end": 7, "text": "читаю" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-017",
+      "language": "ru",
+      "originalText": "У двери лежал один туфель.",
+      "correctedText": "У двери лежала одна туфля.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.nominals.noun_gender",
+          "spans": [
+            {
+              "original": { "start": 8, "end": 13, "text": "лежал" },
+              "corrected": { "start": 8, "end": 14, "text": "лежала" }
+            },
+            {
+              "original": { "start": 14, "end": 18, "text": "один" },
+              "corrected": { "start": 15, "end": 19, "text": "одна" }
+            },
+            {
+              "original": { "start": 19, "end": 25, "text": "туфель" },
+              "corrected": { "start": 20, "end": 25, "text": "туфля" }
+            }
+          ],
+          "note": "Ненормативный выбор мужского рода выражен в форме существительного и в двух зависимых формах."
+        }
+      ],
+      "reviewNote": "Проверьте парадигму существительного и объединение зависимых изменений."
+    },
+    {
+      "id": "ru-018",
+      "language": "ru",
+      "originalText": "Я купил новую ножницу для бумаги.",
+      "correctedText": "Я купил новые ножницы для бумаги.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.nominals.noun_number",
+          "spans": [
+            {
+              "original": { "start": 8, "end": 21, "text": "новую ножницу" },
+              "corrected": { "start": 8, "end": 21, "text": "новые ножницы" }
+            }
+          ],
+          "note": "Название инструмента требует множественного числа. Изменение определения следует из той же правки."
+        }
+      ]
+    },
+    {
+      "id": "ru-019",
+      "language": "ru",
+      "originalText": "Этот шкаф более выше того, что в спальне.",
+      "correctedText": "Этот шкаф выше того, что в спальне.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.nominals.adjective",
+          "spans": [
+            {
+              "original": { "start": 10, "end": 20, "text": "более выше" },
+              "corrected": { "start": 10, "end": 14, "text": "выше" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-020",
+      "language": "ru",
+      "originalText": "Обе тропы были одинаковой длины, но одна оказалась гораздо узкая другой.",
+      "correctedText": "Обе тропы были одинаковой длины, но одна оказалась гораздо уже другой.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.nominals.adjective",
+          "spans": [
+            {
+              "original": { "start": 59, "end": 64, "text": "узкая" },
+              "corrected": { "start": 59, "end": 62, "text": "уже" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-021",
+      "language": "ru",
+      "originalText": "Я случайно облила меня кипятком.",
+      "correctedText": "Я случайно облила себя кипятком.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.nominals.pronoun",
+          "spans": [
+            {
+              "original": { "start": 18, "end": 22, "text": "меня" },
+              "corrected": { "start": 18, "end": 22, "text": "себя" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-022",
+      "language": "ru",
+      "originalText": "Вчера в полночь поезд прибудет на станцию. Все уже спали.",
+      "correctedText": "Вчера в полночь поезд прибыл на станцию. Все уже спали.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.tense",
+          "spans": [
+            {
+              "original": { "start": 22, "end": 30, "text": "прибудет" },
+              "corrected": { "start": 22, "end": 28, "text": "прибыл" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-023",
+      "language": "ru",
+      "originalText": "Я уже начал написать письмо, но мне помешали.",
+      "correctedText": "Я уже начал писать письмо, но мне помешали.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.aspect",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 20, "text": "написать" },
+              "corrected": { "start": 12, "end": 18, "text": "писать" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-024",
+      "language": "ru",
+      "originalText": "Я два часа прочитала книгу, но так и не закончила её.",
+      "correctedText": "Я два часа читала книгу, но так и не закончила её.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.aspect",
+          "spans": [
+            {
+              "original": { "start": 11, "end": 20, "text": "прочитала" },
+              "corrected": { "start": 11, "end": 17, "text": "читала" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-025",
+      "language": "ru",
+      "originalText": "На вокзал сейчас ехает последний автобус.",
+      "correctedText": "На вокзал сейчас едет последний автобус.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.conjugation",
+          "spans": [
+            {
+              "original": { "start": 17, "end": 22, "text": "ехает" },
+              "corrected": { "start": 17, "end": 21, "text": "едет" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-026",
+      "language": "ru",
+      "originalText": "Дети бежат к выходу.",
+      "correctedText": "Дети бегут к выходу.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.conjugation",
+          "spans": [
+            {
+              "original": { "start": 5, "end": 10, "text": "бежат" },
+              "corrected": { "start": 5, "end": 10, "text": "бегут" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-027",
+      "language": "ru",
+      "originalText": "Она хочет читает каждый день.",
+      "correctedText": "Она хочет читать каждый день.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.infinitive",
+          "spans": [
+            {
+              "original": { "start": 10, "end": 16, "text": "читает" },
+              "corrected": { "start": 10, "end": 16, "text": "читать" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-028",
+      "language": "ru",
+      "originalText": "По вечерам Дима читать вслух.",
+      "correctedText": "По вечерам Дима читает вслух.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.infinitive",
+          "spans": [
+            {
+              "original": { "start": 16, "end": 22, "text": "читать" },
+              "corrected": { "start": 16, "end": 22, "text": "читает" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-029",
+      "language": "ru",
+      "originalText": "Младший брат уже одевает сам. Сегодня он застегнул куртку без моей помощи.",
+      "correctedText": "Младший брат уже одевается сам. Сегодня он застегнул куртку без моей помощи.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.reflexivity",
+          "spans": [
+            {
+              "original": { "start": 17, "end": 24, "text": "одевает" },
+              "corrected": { "start": 17, "end": 26, "text": "одевается" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-030",
+      "language": "ru",
+      "originalText": "Если бы у меня был ключ, я открыл дверь, но ключа у меня нет.",
+      "correctedText": "Если бы у меня был ключ, я бы открыл дверь, но ключа у меня нет.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.verbs.mood",
+          "spans": [
+            {
+              "original": { "start": 27, "end": 27, "text": "" },
+              "corrected": { "start": 27, "end": 30, "text": "бы " }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-031",
+      "language": "ru",
+      "originalText": "Сейчас я хожу от остановки к дому. Уже вижу дом впереди.",
+      "correctedText": "Сейчас я иду от остановки к дому. Уже вижу дом впереди.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.motion.directionality",
+          "spans": [
+            {
+              "original": { "start": 9, "end": 13, "text": "хожу" },
+              "corrected": { "start": 9, "end": 12, "text": "иду" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-032",
+      "language": "ru",
+      "originalText": "Мы с детства ехали на велосипедах. Это было нашим любимым занятием.",
+      "correctedText": "Мы с детства ездили на велосипедах. Это было нашим любимым занятием.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.motion.directionality",
+          "spans": [
+            {
+              "original": { "start": 13, "end": 18, "text": "ехали" },
+              "corrected": { "start": 13, "end": 19, "text": "ездили" }
+            }
+          ],
+          "note": "«С детства» и «любимым занятием» задают привычное занятие без конкретного направления."
+        }
+      ]
+    },
+    {
+      "id": "ru-033",
+      "language": "ru",
+      "originalText": "Он вышел в пустую кабину лифта и нажал кнопку внутри.",
+      "correctedText": "Он вошёл в пустую кабину лифта и нажал кнопку внутри.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.motion.path_prefix",
+          "spans": [
+            {
+              "original": { "start": 3, "end": 8, "text": "вышел" },
+              "corrected": { "start": 3, "end": 8, "text": "вошёл" }
+            }
+          ],
+          "note": "Предлог и дальнейшее действие указывают на вход, а не на выход."
+        }
+      ]
+    },
+    {
+      "id": "ru-034",
+      "language": "ru",
+      "originalText": "Старый дуб, рос за домом.",
+      "correctedText": "Старый дуб рос за домом.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.other",
+          "spans": [
+            {
+              "original": { "start": 10, "end": 11, "text": "," },
+              "corrected": { "start": 10, "end": 10, "text": "" }
+            }
+          ],
+          "note": "Подлежащее и сказуемое разделены лишней запятой. Специального правила для этой позиции в теме нет."
+        }
+      ]
+    },
+    {
+      "id": "ru-035",
+      "language": "ru",
+      "originalText": "На экскурсию мы отправились с двести участниками.",
+      "correctedText": "На экскурсию мы отправились с двумястами участниками.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.numerals.declension",
+          "spans": [
+            {
+              "original": { "start": 30, "end": 36, "text": "двести" },
+              "corrected": { "start": 30, "end": 40, "text": "двумястами" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-036",
+      "language": "ru",
+      "originalText": "К пятидесятим страницам текста добавили приложение.",
+      "correctedText": "К пятидесяти страницам текста добавили приложение.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.numerals.declension",
+          "spans": [
+            {
+              "original": { "start": 2, "end": 13, "text": "пятидесятим" },
+              "corrected": { "start": 2, "end": 12, "text": "пятидесяти" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-037",
+      "language": "ru",
+      "originalText": "У нас осталось три билетов.",
+      "correctedText": "У нас осталось три билета.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.numerals.noun_form",
+          "spans": [
+            {
+              "original": { "start": 19, "end": 26, "text": "билетов" },
+              "corrected": { "start": 19, "end": 25, "text": "билета" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-038",
+      "language": "ru",
+      "originalText": "В коробке лежало пять карандаша.",
+      "correctedText": "В коробке лежало пять карандашей.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.numerals.noun_form",
+          "spans": [
+            {
+              "original": { "start": 22, "end": 31, "text": "карандаша" },
+              "corrected": { "start": 22, "end": 32, "text": "карандашей" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-039",
+      "language": "ru",
+      "originalText": "Положи лист в поверхность стекла и прижми ладонью.",
+      "correctedText": "Положи лист на поверхность стекла и прижми ладонью.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.preposition",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 13, "text": "в" },
+              "corrected": { "start": 12, "end": 14, "text": "на" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-040",
+      "language": "ru",
+      "originalText": "Дальше мы шли в обочине, чтобы нас не задели машины.",
+      "correctedText": "Дальше мы шли по обочине, чтобы нас не задели машины.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.preposition",
+          "spans": [
+            {
+              "original": { "start": 14, "end": 15, "text": "в" },
+              "corrected": { "start": 14, "end": 16, "text": "по" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-041",
+      "language": "ru",
+      "originalText": "Несмотря на шёл дождь, дети остались во дворе.",
+      "correctedText": "Хотя шёл дождь, дети остались во дворе.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.connector",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 11, "text": "Несмотря на" },
+              "corrected": { "start": 0, "end": 4, "text": "Хотя" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-042",
+      "language": "ru",
+      "originalText": "Мне объяснили, что что вход с другой стороны.",
+      "correctedText": "Мне объяснили, что вход с другой стороны.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.connector",
+          "spans": [
+            {
+              "original": { "start": 18, "end": 22, "text": " что" },
+              "corrected": { "start": 18, "end": 18, "text": "" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-043",
+      "language": "ru",
+      "originalText": "Ли ты оставил дверь открытой?",
+      "correctedText": "Ты ли оставил дверь открытой?",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.word_order",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 5, "text": "Ли ты" },
+              "corrected": { "start": 0, "end": 5, "text": "Ты ли" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-044",
+      "language": "ru",
+      "originalText": "Выходя из подъезда, у меня выпали ключи.",
+      "correctedText": "Когда я выходил из подъезда, у меня выпали ключи.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.syntax.verbal_adverb",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 6, "text": "Выходя" },
+              "corrected": { "start": 0, "end": 15, "text": "Когда я выходил" }
+            }
+          ],
+          "note": "Замена оборота придаточным восстанавливает явно указанного исполнителя."
+        }
+      ]
+    },
+    {
+      "id": "ru-045",
+      "language": "ru",
+      "originalText": "На ночь мы представили им свою квартиру, а сами уехали к друзьям.",
+      "correctedText": "На ночь мы предоставили им свою квартиру, а сами уехали к друзьям.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.choice.meaning",
+          "spans": [
+            {
+              "original": { "start": 11, "end": 22, "text": "представили" },
+              "corrected": { "start": 11, "end": 23, "text": "предоставили" }
+            }
+          ],
+          "note": "По контексту квартиру дали им на ночь, что и передаёт глагол «предоставили»."
+        }
+      ]
+    },
+    {
+      "id": "ru-046",
+      "language": "ru",
+      "originalText": "Перед выходом он одел куртку и взял ключи.",
+      "correctedText": "Перед выходом он надел куртку и взял ключи.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.choice.meaning",
+          "spans": [
+            {
+              "original": { "start": 17, "end": 21, "text": "одел" },
+              "corrected": { "start": 17, "end": 22, "text": "надел" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-047",
+      "language": "ru",
+      "originalText": "В кабинете было тепло из-за обогревальника.",
+      "correctedText": "В кабинете было тепло из-за обогревателя.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.choice.derivation",
+          "spans": [
+            {
+              "original": { "start": 28, "end": 42, "text": "обогревальника" },
+              "corrected": { "start": 28, "end": 40, "text": "обогревателя" }
+            }
+          ],
+          "note": "Основа и значение прозрачны, но выбрана ненормативная модель образования названия прибора."
+        }
+      ],
+      "reviewNote": "Confirm this invented form is best treated as derivation over generic spelling."
+    },
+    {
+      "id": "ru-048",
+      "language": "ru",
+      "originalText": "К письму приложили скан 📎 и фотографии с места. После обеда я перечитал заявление и обнаружил, что в списке городов нет казани. Я позвонил в приёмную и попросил сверить приложения с описью.\nСекретарь нашла наше письмо и попросила немного подождать. Пока она проверяла папку, я позвонил коллеге и уточнил, у кого остались подлинники. Коллега обещал заглянуть в архив после совещания и принести папку ко мне в кабинет. Через несколько минут секретарь сказала что последнее приложение уже получила по почте. Оригиналы она попросила принести к закрытию, когда в приёмной станет тише.",
+      "correctedText": "К письму приложили скан 📎 и фотографии с места. После обеда я перечитал заявление и обнаружил, что в списке городов нет Казани. Я позвонил в приёмную и попросил сверить приложения с описью.\nСекретарь нашла наше письмо и попросила немного подождать. Пока она проверяла папку, я позвонил коллеге и уточнил, у кого остались подлинники. Коллега обещал заглянуть в архив после совещания и принести папку ко мне в кабинет. Через несколько минут секретарь сказала, что последнее приложение уже получила по почте. Оригиналы она попросила принести к закрытию, когда в приёмной станет тише.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.case.capitalization",
+          "spans": [
+            {
+              "original": { "start": 121, "end": 127, "text": "казани" },
+              "corrected": { "start": 121, "end": 127, "text": "Казани" }
+            }
+          ]
+        },
+        {
+          "ruleId": "punctuation.structure.complex",
+          "spans": [
+            {
+              "original": { "start": 457, "end": 457, "text": "" },
+              "corrected": { "start": 457, "end": 458, "text": "," }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-049",
+      "language": "ru",
+      "originalText": "Она приняла победу в решающей партии. Судьи поздравил её сразу после матча.",
+      "correctedText": "Она одержала победу в решающей партии. Судьи поздравили её сразу после матча.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.combinations.collocation",
+          "spans": [
+            {
+              "original": { "start": 4, "end": 11, "text": "приняла" },
+              "corrected": { "start": 4, "end": 12, "text": "одержала" }
+            }
+          ]
+        },
+        {
+          "ruleId": "grammar.agreement.predicate",
+          "spans": [
+            {
+              "original": { "start": 44, "end": 53, "text": "поздравил" },
+              "corrected": { "start": 45, "end": 55, "text": "поздравили" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-050",
+      "language": "ru",
+      "originalText": "Фонд сделал семье финансовую помощь.",
+      "correctedText": "Фонд оказал семье финансовую помощь.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.combinations.collocation",
+          "spans": [
+            {
+              "original": { "start": 5, "end": 11, "text": "сделал" },
+              "corrected": { "start": 5, "end": 11, "text": "оказал" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-051",
+      "language": "ru",
+      "originalText": "Он знал этот двор как свои шесть пальцев.",
+      "correctedText": "Он знал этот двор как свои пять пальцев.",
+      "expectedMistakes": [
+        {
+          "ruleId": "lexical.combinations.fixed_expression",
+          "spans": [
+            {
+              "original": { "start": 27, "end": 32, "text": "шесть" },
+              "corrected": { "start": 27, "end": 31, "text": "пять" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-052",
+      "language": "ru",
+      "originalText": "См. §, 5 перед заполнением анкеты.",
+      "correctedText": "См. § 5 перед заполнением анкеты.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.other",
+          "spans": [
+            {
+              "original": { "start": 5, "end": 6, "text": "," },
+              "corrected": { "start": 5, "end": 5, "text": "" }
+            }
+          ],
+          "note": "Лишняя запятая внутри ссылки. Ни одна тема пунктуации не описывает разрыв такого обозначения."
+        }
+      ]
+    },
+    {
+      "id": "ru-053",
+      "language": "ru",
+      "originalText": "В ящике лежали карондаш и линейка.",
+      "correctedText": "В ящике лежали карандаш и линейка.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.spelling",
+          "spans": [
+            {
+              "original": { "start": 15, "end": 23, "text": "карондаш" },
+              "corrected": { "start": 15, "end": 23, "text": "карандаш" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-054",
+      "language": "ru",
+      "originalText": "Она поставила чяйник на плиту.",
+      "correctedText": "Она поставила чайник на плиту.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.spelling",
+          "spans": [
+            {
+              "original": { "start": 14, "end": 20, "text": "чяйник" },
+              "corrected": { "start": 14, "end": 20, "text": "чайник" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-055",
+      "language": "ru",
+      "originalText": "Почтальон безшумно прикрыл дверь.",
+      "correctedText": "Почтальон бесшумно прикрыл дверь.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.spelling",
+          "spans": [
+            {
+              "original": { "start": 10, "end": 18, "text": "безшумно" },
+              "corrected": { "start": 10, "end": 18, "text": "бесшумно" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-056",
+      "language": "ru",
+      "originalText": "К обеду подали запечёную рыбу, а на десерт принесут пирог. Это было вчера.",
+      "correctedText": "К обеду подали запечённую рыбу, а на десерт принесли пирог. Это было вчера.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.double_n",
+          "spans": [
+            {
+              "original": { "start": 15, "end": 24, "text": "запечёную" },
+              "corrected": { "start": 15, "end": 25, "text": "запечённую" }
+            }
+          ]
+        },
+        {
+          "ruleId": "grammar.verbs.tense",
+          "spans": [
+            {
+              "original": { "start": 43, "end": 51, "text": "принесут" },
+              "corrected": { "start": 44, "end": 52, "text": "принесли" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-057",
+      "language": "ru",
+      "originalText": "На столе лежала кожанная сумка.",
+      "correctedText": "На столе лежала кожаная сумка.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.double_n",
+          "spans": [
+            {
+              "original": { "start": 16, "end": 24, "text": "кожанная" },
+              "corrected": { "start": 16, "end": 23, "text": "кожаная" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-058",
+      "language": "ru",
+      "originalText": "Мы услышали шум в подьезде.",
+      "correctedText": "Мы услышали шум в подъезде.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.sign",
+          "spans": [
+            {
+              "original": { "start": 18, "end": 26, "text": "подьезде" },
+              "corrected": { "start": 18, "end": 26, "text": "подъезде" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-059",
+      "language": "ru",
+      "originalText": "Порывы ветра и вюга мешали видеть дорогу.",
+      "correctedText": "Порывы ветра и вьюга мешали видеть дорогу.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.sign",
+          "spans": [
+            {
+              "original": { "start": 15, "end": 19, "text": "вюга" },
+              "corrected": { "start": 15, "end": 20, "text": "вьюга" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-060",
+      "language": "ru",
+      "originalText": "На атбло появилось время отправления.",
+      "correctedText": "На табло появилось время отправления.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.transposition",
+          "spans": [
+            {
+              "original": { "start": 3, "end": 8, "text": "атбло" },
+              "corrected": { "start": 3, "end": 8, "text": "табло" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-061",
+      "language": "ru",
+      "originalText": "Суп варится в большой катсрюле.",
+      "correctedText": "Суп варится в большой кастрюле.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.transposition",
+          "spans": [
+            {
+              "original": { "start": 22, "end": 30, "text": "катсрюле" },
+              "corrected": { "start": 22, "end": 30, "text": "кастрюле" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-062",
+      "language": "ru",
+      "originalText": "В комнате стоял старый cтол.",
+      "correctedText": "В комнате стоял старый стол.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.word.mixed_script",
+          "spans": [
+            {
+              "original": { "start": 23, "end": 27, "text": "cтол" },
+              "corrected": { "start": 23, "end": 27, "text": "стол" }
+            }
+          ],
+          "note": "Исходная первая буква латинская U+0063, исправленная кириллическая U+0441."
+        }
+      ]
+    },
+    {
+      "id": "ru-063",
+      "language": "ru",
+      "originalText": "Он успел во время сдать отчёт.",
+      "correctedText": "Он успел вовремя сдать отчёт.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.boundaries.spacing",
+          "spans": [
+            {
+              "original": { "start": 9, "end": 17, "text": "во время" },
+              "corrected": { "start": 9, "end": 16, "text": "вовремя" }
+            }
+          ],
+          "note": "«Вовремя» означает «в срок». У раздельного «во время» здесь нет зависимого существительного."
+        }
+      ]
+    },
+    {
+      "id": "ru-064",
+      "language": "ru",
+      "originalText": "Он подтянул лямку рюкзака находу, не останавливаясь.",
+      "correctedText": "Он подтянул лямку рюкзака на ходу, не останавливаясь.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.boundaries.spacing",
+          "spans": [
+            {
+              "original": { "start": 26, "end": 32, "text": "находу" },
+              "corrected": { "start": 26, "end": 33, "text": "на ходу" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-065",
+      "language": "ru",
+      "originalText": "Кто то оставил у ворот зонт.",
+      "correctedText": "Кто-то оставил у ворот зонт.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.boundaries.hyphen",
+          "spans": [
+            {
+              "original": { "start": 0, "end": 6, "text": "Кто то" },
+              "corrected": { "start": 0, "end": 6, "text": "Кто-то" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-066",
+      "language": "ru",
+      "originalText": "Письмо были отправлено утром. Заявление были отправлено вечером.",
+      "correctedText": "Письмо было отправлено утром. Заявление было отправлено вечером.",
+      "expectedMistakes": [
+        {
+          "ruleId": "grammar.agreement.predicate",
+          "spans": [
+            {
+              "original": { "start": 7, "end": 11, "text": "были" },
+              "corrected": { "start": 7, "end": 11, "text": "было" }
+            }
+          ],
+          "note": "Согласование с «письмо»."
+        },
+        {
+          "ruleId": "grammar.agreement.predicate",
+          "spans": [
+            {
+              "original": { "start": 40, "end": 44, "text": "были" },
+              "corrected": { "start": 40, "end": 44, "text": "было" }
+            }
+          ],
+          "note": "Согласование с «заявление», отдельное вхождение того же фрагмента."
+        }
+      ]
+    },
+    {
+      "id": "ru-067",
+      "language": "ru",
+      "originalText": "Я не взял не одной монеты.",
+      "correctedText": "Я не взял ни одной монеты.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.negation.particle",
+          "spans": [
+            {
+              "original": { "start": 10, "end": 12, "text": "не" },
+              "corrected": { "start": 10, "end": 12, "text": "ни" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-068",
+      "language": "ru",
+      "originalText": "Куда не посмотри, всюду снег.",
+      "correctedText": "Куда ни посмотри, всюду снег.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.negation.particle",
+          "spans": [
+            {
+              "original": { "start": 5, "end": 7, "text": "не" },
+              "corrected": { "start": 5, "end": 7, "text": "ни" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-069",
+      "language": "ru",
+      "originalText": "Она незаметила объявление.",
+      "correctedText": "Она не заметила объявление.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.negation.spacing",
+          "spans": [
+            {
+              "original": { "start": 4, "end": 14, "text": "незаметила" },
+              "corrected": { "start": 4, "end": 15, "text": "не заметила" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-070",
+      "language": "ru",
+      "originalText": "Дома ни чего не изменилось.",
+      "correctedText": "Дома ничего не изменилось.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.negation.spacing",
+          "spans": [
+            {
+              "original": { "start": 5, "end": 12, "text": "ни чего" },
+              "corrected": { "start": 5, "end": 11, "text": "ничего" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-071",
+      "language": "ru",
+      "originalText": "Он не хочет учится по вечерам.",
+      "correctedText": "Он не хочет учиться по вечерам.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.verb_endings.tsya",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 18, "text": "учится" },
+              "corrected": { "start": 12, "end": 19, "text": "учиться" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-072",
+      "language": "ru",
+      "originalText": "В общем чате они здороваються даже ночью.",
+      "correctedText": "В общем чате они здороваются даже ночью.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.verb_endings.tsya",
+          "spans": [
+            {
+              "original": { "start": 17, "end": 29, "text": "здороваються" },
+              "corrected": { "start": 17, "end": 28, "text": "здороваются" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-073",
+      "language": "ru",
+      "originalText": "Эти дети часто дышут ртом.",
+      "correctedText": "Эти дети часто дышат ртом.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.verb_endings.ending",
+          "spans": [
+            {
+              "original": { "start": 15, "end": 20, "text": "дышут" },
+              "corrected": { "start": 15, "end": 20, "text": "дышат" }
+            }
+          ],
+          "note": "Подлежащее задаёт третье лицо множественного числа. У «дышать» (II спряжение) в этой форме пишется «-ат». Исправляется только гласная безударного окончания."
+        }
+      ]
+    },
+    {
+      "id": "ru-074",
+      "language": "ru",
+      "originalText": "Письмо отправили в казань.",
+      "correctedText": "Письмо отправили в Казань.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.case.capitalization",
+          "spans": [
+            {
+              "original": { "start": 19, "end": 25, "text": "казань" },
+              "corrected": { "start": 19, "end": 25, "text": "Казань" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-075",
+      "language": "ru",
+      "originalText": "Я учу Русский язык уже два года.",
+      "correctedText": "Я учу русский язык уже два года.",
+      "expectedMistakes": [
+        {
+          "ruleId": "orthography.case.capitalization",
+          "spans": [
+            {
+              "original": { "start": 6, "end": 13, "text": "Русский" },
+              "corrected": { "start": 6, "end": 13, "text": "русский" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-076",
+      "language": "ru",
+      "originalText": "Я понял что забыл пароль.",
+      "correctedText": "Я понял, что забыл пароль.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.complex",
+          "spans": [
+            {
+              "original": { "start": 7, "end": 7, "text": "" },
+              "corrected": { "start": 7, "end": 8, "text": "," }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-077",
+      "language": "ru",
+      "originalText": "Уже рассвело но фонари ещё горели.",
+      "correctedText": "Уже рассвело, но фонари ещё горели.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.complex",
+          "spans": [
+            {
+              "original": { "start": 12, "end": 12, "text": "" },
+              "corrected": { "start": 12, "end": 13, "text": "," }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-078",
+      "language": "ru",
+      "originalText": "В ящик положили нитки пуговицы и молнии.",
+      "correctedText": "В ящик положили нитки, пуговицы и молнии.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.homogeneous",
+          "spans": [
+            {
+              "original": { "start": 21, "end": 21, "text": "" },
+              "corrected": { "start": 21, "end": 22, "text": "," }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-079",
+      "language": "ru",
+      "originalText": "Она купила молоко, и хлеб.",
+      "correctedText": "Она купила молоко и хлеб.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.homogeneous",
+          "spans": [
+            {
+              "original": { "start": 17, "end": 18, "text": "," },
+              "corrected": { "start": 17, "end": 17, "text": "" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-080",
+      "language": "ru",
+      "originalText": "Лида не отрвая глаз от дороги слушала радио.",
+      "correctedText": "Лида, не отрывая глаз от дороги, слушала радио.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.detached",
+          "spans": [
+            {
+              "original": { "start": 4, "end": 4, "text": "" },
+              "corrected": { "start": 4, "end": 5, "text": "," }
+            },
+            {
+              "original": { "start": 29, "end": 29, "text": "" },
+              "corrected": { "start": 31, "end": 32, "text": "," }
+            }
+          ],
+          "note": "Одна пара запятых выделяет один деепричастный оборот. Буквенная ошибка внутри оборота независима."
+        },
+        {
+          "ruleId": "orthography.word.spelling",
+          "spans": [
+            {
+              "original": { "start": 8, "end": 14, "text": "отрвая" },
+              "corrected": { "start": 9, "end": 16, "text": "отрывая" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-081",
+      "language": "ru",
+      "originalText": "Книга вероятно осталась на столе.",
+      "correctedText": "Книга, вероятно, осталась на столе.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.introductory",
+          "spans": [
+            {
+              "original": { "start": 5, "end": 5, "text": "" },
+              "corrected": { "start": 5, "end": 6, "text": "," }
+            },
+            {
+              "original": { "start": 14, "end": 14, "text": "" },
+              "corrected": { "start": 15, "end": 16, "text": "," }
+            }
+          ],
+          "note": "Обе запятые обособляют одно вводное слово."
+        }
+      ]
+    },
+    {
+      "id": "ru-082",
+      "language": "ru",
+      "originalText": "Миша закрой окно.",
+      "correctedText": "Миша, закрой окно.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.address",
+          "spans": [
+            {
+              "original": { "start": 4, "end": 4, "text": "" },
+              "corrected": { "start": 4, "end": 5, "text": "," }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-083",
+      "language": "ru",
+      "originalText": "Трижды три, девять.",
+      "correctedText": "Трижды три — девять.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.structure.predicate_dash",
+          "spans": [
+            {
+              "original": { "start": 10, "end": 11, "text": "," },
+              "corrected": { "start": 10, "end": 12, "text": " —" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-084",
+      "language": "ru",
+      "originalText": "Свет погас мы зажгли свечу.",
+      "correctedText": "Свет погас. Мы зажгли свечу.",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.marks.sentence_boundary",
+          "spans": [
+            {
+              "original": { "start": 10, "end": 10, "text": "" },
+              "corrected": { "start": 10, "end": 11, "text": "." }
+            },
+            {
+              "original": { "start": 11, "end": 13, "text": "мы" },
+              "corrected": { "start": 12, "end": 14, "text": "Мы" }
+            }
+          ],
+          "note": "Прописная буква следует из выбранной границы предложений."
+        }
+      ],
+      "reviewNote": "Возможна также правка со знаком внутри бессоюзного предложения. Проверьте согласованность аннотации с выбранным исправлением."
+    },
+    {
+      "id": "ru-085",
+      "language": "ru",
+      "originalText": "Куда пропал автобус.",
+      "correctedText": "Куда пропал автобус?",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.marks.terminal",
+          "spans": [
+            {
+              "original": { "start": 19, "end": 20, "text": "." },
+              "corrected": { "start": 19, "end": 20, "text": "?" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-086",
+      "language": "ru",
+      "originalText": "Дежурный повернулся ко мне и спросил Кто дал вам ключ?",
+      "correctedText": "Дежурный повернулся ко мне и спросил: «Кто дал вам ключ?»",
+      "expectedMistakes": [
+        {
+          "ruleId": "punctuation.marks.direct_speech",
+          "spans": [
+            {
+              "original": { "start": 36, "end": 37, "text": " " },
+              "corrected": { "start": 36, "end": 39, "text": ": «" }
+            },
+            {
+              "original": { "start": 53, "end": 54, "text": "?" },
+              "corrected": { "start": 55, "end": 57, "text": "?»" }
+            }
+          ],
+          "note": "Двоеточие и парные кавычки оформляют одну реплику. Вопросительный знак сохраняется внутри кавычек."
+        }
+      ]
+    },
+    {
+      "id": "ru-087",
+      "language": "ru",
+      "originalText": "Сегодня холодно, но к вечеру обещают солнце.",
+      "correctedText": "Сегодня холодно, но к вечеру обещают солнце.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-088",
+      "language": "ru",
+      "originalText": "На полке стояли чашки, стаканы и блюдца.",
+      "correctedText": "На полке стояли чашки, стаканы и блюдца.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-089",
+      "language": "ru",
+      "originalText": "Все ученики уже сдали работы.",
+      "correctedText": "Все ученики уже сдали работы.",
+      "expectedMistakes": [],
+      "reviewNote": "Е в «все» имеет собственное значение; не добавлять Ё."
+    },
+    {
+      "id": "ru-090",
+      "language": "ru",
+      "originalText": "Петр принёс берёзовые ветки.",
+      "correctedText": "Петр принёс берёзовые ветки.",
+      "expectedMistakes": [],
+      "reviewNote": "Написание «Петр» с Е допустимо в обычном тексте, если предпочтение носителя неизвестно."
+    },
+    {
+      "id": "ru-091",
+      "language": "ru",
+      "originalText": "Кафе открыто с восьми утра.",
+      "correctedText": "Кафе открыто с восьми утра.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-092",
+      "language": "ru",
+      "originalText": "Свежий ветер дул с реки.\r\nВода уже пошла на убыль.",
+      "correctedText": "Свежий ветер дул с реки.\r\nВода уже пошла на убыль.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-093",
+      "language": "ru",
+      "originalText": "Увидимся вечером, Лена 🙂",
+      "correctedText": "Увидимся вечером, Лена 🙂",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-094",
+      "language": "ru",
+      "originalText": "Сделано вручную.",
+      "correctedText": "Сделано вручную.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-095",
+      "language": "ru",
+      "originalText": "Светало и понемногу теплело.",
+      "correctedText": "Светало и понемногу теплело.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-096",
+      "language": "ru",
+      "originalText": "Она сказала: «Скоро вернусь».",
+      "correctedText": "Она сказала: «Скоро вернусь».",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-097",
+      "language": "ru",
+      "originalText": "Он встал и, надев пальто, вышел.",
+      "correctedText": "Он встал и, надев пальто, вышел.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-098",
+      "language": "ru",
+      "originalText": "Мы встретились в половине седьмого.",
+      "correctedText": "Мы встретились в половине седьмого.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-099",
+      "language": "ru",
+      "originalText": "Ключи? На полке.",
+      "correctedText": "Ключи? На полке.",
+      "expectedMistakes": []
+    },
+    {
+      "id": "ru-100",
+      "language": "ru",
+      "originalText": "На доске было написано «45».",
+      "correctedText": "На доске было написано «45».",
+      "expectedMistakes": []
+    }
+  ],
+  "batches": [
+    [
+      "ru-001",
+      "ru-004",
+      "ru-031",
+      "ru-093"
+    ],
+    [
+      "ru-006",
+      "ru-048",
+      "ru-066",
+      "ru-085"
+    ],
+    [
+      "ru-062",
+      "ru-071",
+      "ru-081",
+      "ru-098"
+    ],
+    [
+      "ru-002",
+      "ru-017",
+      "ru-090",
+      "ru-052"
+    ]
+  ]
+}
