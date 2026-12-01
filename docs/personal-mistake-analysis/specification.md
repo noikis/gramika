@@ -1,6 +1,7 @@
 # Gramika — Personal Mistake Analysis (Insights)
 
-**Status:** Product and architecture planning approved; implementation not started.  
+**Status:** Product and architecture planning approved. Phase 1 is implemented.
+
 **Scope:** MVP, Russian and English.  
 **Target repository location:** `docs/personal-mistake-analysis/specification.md`.
 
@@ -407,4 +408,4 @@ The MVP is ready for release review when:
 
 ---
 
-Planning is complete. This specification authorizes implementation planning, not live API usage, deployment, or repository modifications. No taxonomy, paid benchmark or implementation has been executed as part of this document.
+Implementation status and verification are recorded in the phase documents. See the [Phase 1 handoff](taxonomy-guide.md) for registry and fixture details. The live benchmark remains human-operated under §14.

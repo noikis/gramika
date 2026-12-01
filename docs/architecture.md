@@ -113,6 +113,10 @@ Correction history is not included as context in new correction requests.
 
 The manual model benchmark is a separate, human-operated workflow. See `docs/benchmark.md`.
 
+## Personal Mistake Analysis
+
+The Phase 1 taxonomy registry lives in `apps/server/src/insights/taxonomy/`. It defines separate, versioned English and Russian mistake hierarchies, stable terminal IDs, and a compact classifier export. The taxonomy is a standalone module awaiting analysis engine integration. The [taxonomy guide](personal-mistake-analysis/taxonomy-guide.md) documents classification precedence, versioning, and the synthetic benchmark fixtures.
+
 ## Text Comparison
 
 The text-diff implementation is a separate shared package:

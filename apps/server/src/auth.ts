@@ -4,14 +4,15 @@ import { fromNodeHeaders } from 'better-auth/node'
 import type { FastifyInstance } from 'fastify'
 import type { SqliteDatabase } from './database/sqlite-database'
 
-export function createAuth(database: SqliteDatabase, environment: Record<string, string | undefined>) {
+export function createAuth(
+  database: SqliteDatabase,
+  environment: Record<string, string | undefined>,
+) {
   const baseURL = environment.BETTER_AUTH_URL?.trim()
   if (!baseURL) throw new Error('BETTER_AUTH_URL is required when authentication is enabled')
-  const trustedOrigins = [
-    baseURL,
-    environment.WEB_ORIGIN?.trim(),
-  ]
-    .filter((value): value is string => Boolean(value))
+  const trustedOrigins = [baseURL, environment.WEB_ORIGIN?.trim()].filter(
+    (value): value is string => Boolean(value),
+  )
 
   return betterAuth({
     database: drizzleAdapter(database.drizzle, { provider: 'sqlite' }),
@@ -19,6 +20,7 @@ export function createAuth(database: SqliteDatabase, environment: Record<string,
     secret: environment.BETTER_AUTH_SECRET,
     trustedOrigins,
     session: {
+      // TODO:  No MAGIC_NUMBERS, but this is a reasonable default for now. 30 days.
       expiresIn: 60 * 60 * 24 * 30,
       updateAge: 60 * 60 * 24,
     },

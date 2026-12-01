@@ -1,0 +1,629 @@
+{
+  "language": "ru",
+  "version": 1,
+  "categories": [
+    {
+      "id": "grammar",
+      "label": "Грамматика",
+      "labelKey": "insights.taxonomy.ru.grammar",
+      "topics": [
+        {
+          "id": "grammar.case",
+          "label": "Падеж и управление",
+          "labelKey": "insights.taxonomy.ru.grammar.case",
+          "rules": [
+            {
+              "id": "grammar.case.head_government",
+              "label": "Управление при слове",
+              "labelKey": "insights.taxonomy.ru.grammar.case.head_government",
+              "description": "Главное слово требует другой падежной или предложной конструкции.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.case.preposition_case",
+              "label": "Падеж после предлога",
+              "labelKey": "insights.taxonomy.ru.grammar.case.preposition_case",
+              "description": "Тот же предлог в данном значении требует другого падежа.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.case.syntactic_case",
+              "label": "Падеж по роли в предложении",
+              "labelKey": "insights.taxonomy.ru.grammar.case.syntactic_case",
+              "description": "Синтаксическая роль требует другого падежа, например именительного у подлежащего.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.case.inflection",
+              "label": "Образование падежной формы",
+              "labelKey": "insights.taxonomy.ru.grammar.case.inflection",
+              "description": "Падеж выбран верно, но форма склонения ненормативна.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.case.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.grammar.case.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.agreement",
+          "label": "Согласование",
+          "labelKey": "insights.taxonomy.ru.grammar.agreement",
+          "rules": [
+            {
+              "id": "grammar.agreement.modifier",
+              "label": "Согласование определения",
+              "labelKey": "insights.taxonomy.ru.grammar.agreement.modifier",
+              "description": "Местоимение, прилагательное или причастие не согласовано с определяемым словом.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.agreement.predicate",
+              "label": "Согласование сказуемого",
+              "labelKey": "insights.taxonomy.ru.grammar.agreement.predicate",
+              "description": "Сказуемое не согласовано с подлежащим по роду, числу или лицу.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.agreement.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.grammar.agreement.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.nominals",
+          "label": "Именные формы",
+          "labelKey": "insights.taxonomy.ru.grammar.nominals",
+          "rules": [
+            {
+              "id": "grammar.nominals.noun_gender",
+              "label": "Род существительного",
+              "labelKey": "insights.taxonomy.ru.grammar.nominals.noun_gender",
+              "description": "Неверно выбран род самого существительного.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.nominals.noun_number",
+              "label": "Число существительного",
+              "labelKey": "insights.taxonomy.ru.grammar.nominals.noun_number",
+              "description": "Неверно выбрано число самого существительного.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.nominals.adjective",
+              "label": "Форма прилагательного",
+              "labelKey": "insights.taxonomy.ru.grammar.nominals.adjective",
+              "description": "Неверная краткая, полная или сравнительная форма вне согласования.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.nominals.pronoun",
+              "label": "Употребление местоимения",
+              "labelKey": "insights.taxonomy.ru.grammar.nominals.pronoun",
+              "description": "Неверное местоимение или особая местоименная форма, в том числе себя и свой.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.nominals.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.grammar.nominals.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.verbs",
+          "label": "Формы и употребление глагола",
+          "labelKey": "insights.taxonomy.ru.grammar.verbs",
+          "rules": [
+            {
+              "id": "grammar.verbs.tense",
+              "label": "Время глагола",
+              "labelKey": "insights.taxonomy.ru.grammar.verbs.tense",
+              "description": "Контекст требует другого времени действия.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.verbs.aspect",
+              "label": "Вид глагола",
+              "labelKey": "insights.taxonomy.ru.grammar.verbs.aspect",
+              "description": "Неверный совершенный или несовершенный вид.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.verbs.conjugation",
+              "label": "Образование личной формы",
+              "labelKey": "insights.taxonomy.ru.grammar.verbs.conjugation",
+              "description": "Неверно образована личная форма, например выбрана ненормативная основа.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.verbs.infinitive",
+              "label": "Инфинитив и личная форма",
+              "labelKey": "insights.taxonomy.ru.grammar.verbs.infinitive",
+              "description": "Конструкция требует инфинитива вместо личной формы или наоборот.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.verbs.reflexivity",
+              "label": "Возвратность глагола",
+              "labelKey": "insights.taxonomy.ru.grammar.verbs.reflexivity",
+              "description": "Аргументная структура требует добавить или убрать -ся/-сь.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.verbs.mood",
+              "label": "Наклонение",
+              "labelKey": "insights.taxonomy.ru.grammar.verbs.mood",
+              "description": "Неверно образована повелительная или условная конструкция.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.verbs.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.grammar.verbs.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.motion",
+          "label": "Глаголы движения",
+          "labelKey": "insights.taxonomy.ru.grammar.motion",
+          "rules": [
+            {
+              "id": "grammar.motion.directionality",
+              "label": "Направленность движения",
+              "labelKey": "insights.taxonomy.ru.grammar.motion.directionality",
+              "description": "Неверный выбор пары типа идти/ходить при разовом или обычном движении.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.motion.path_prefix",
+              "label": "Приставка движения",
+              "labelKey": "insights.taxonomy.ru.grammar.motion.path_prefix",
+              "description": "Пространственная приставка не передаёт нужную траекторию.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.motion.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.grammar.motion.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.numerals",
+          "label": "Числительные",
+          "labelKey": "insights.taxonomy.ru.grammar.numerals",
+          "rules": [
+            {
+              "id": "grammar.numerals.declension",
+              "label": "Склонение числительного",
+              "labelKey": "insights.taxonomy.ru.grammar.numerals.declension",
+              "description": "Ненормативная форма самого числительного в данном падеже.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.numerals.noun_form",
+              "label": "Форма существительного при числительном",
+              "labelKey": "insights.taxonomy.ru.grammar.numerals.noun_form",
+              "description": "После числительного требуется другое число или падеж существительного.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.numerals.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.grammar.numerals.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "grammar.syntax",
+          "label": "Синтаксические конструкции",
+          "labelKey": "insights.taxonomy.ru.grammar.syntax",
+          "rules": [
+            {
+              "id": "grammar.syntax.preposition",
+              "label": "Употребление предлога",
+              "labelKey": "insights.taxonomy.ru.grammar.syntax.preposition",
+              "description": "Неверный или пропущенный предлог выражает общее пространственное, временное или иное отношение.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.syntax.connector",
+              "label": "Союзы и союзные слова",
+              "labelKey": "insights.taxonomy.ru.grammar.syntax.connector",
+              "description": "Неверный, лишний или пропущенный грамматический связующий элемент.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.syntax.word_order",
+              "label": "Порядок слов",
+              "labelKey": "insights.taxonomy.ru.grammar.syntax.word_order",
+              "description": "Порядок нарушает грамматическую конструкцию или позицию служебного слова.",
+              "kind": "specific"
+            },
+            {
+              "id": "grammar.syntax.verbal_adverb",
+              "label": "Деепричастный оборот",
+              "labelKey": "insights.taxonomy.ru.grammar.syntax.verbal_adverb",
+              "description": "У деепричастия и сказуемого разные исполнители.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "grammar.syntax.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.grammar.syntax.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        }
+      ],
+      "fallback": {
+        "id": "grammar.other",
+        "label": "Без уточнения",
+        "labelKey": "insights.taxonomy.ru.grammar.other",
+        "description": "Понятна категория, но нельзя указать тему.",
+        "kind": "category-fallback"
+      }
+    },
+    {
+      "id": "lexical",
+      "label": "Словоупотребление",
+      "labelKey": "insights.taxonomy.ru.lexical",
+      "topics": [
+        {
+          "id": "lexical.choice",
+          "label": "Выбор слова",
+          "labelKey": "insights.taxonomy.ru.lexical.choice",
+          "rules": [
+            {
+              "id": "lexical.choice.meaning",
+              "label": "Неверное слово",
+              "labelKey": "insights.taxonomy.ru.lexical.choice.meaning",
+              "description": "По смыслу требуется другая лексема, в том числе при смешении паронимов.",
+              "kind": "specific"
+            },
+            {
+              "id": "lexical.choice.derivation",
+              "label": "Словообразование",
+              "labelKey": "insights.taxonomy.ru.lexical.choice.derivation",
+              "description": "Ненормативная производная или неверная лексема из того же словообразовательного гнезда.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "lexical.choice.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.lexical.choice.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "lexical.combinations",
+          "label": "Сочетаемость и устойчивые выражения",
+          "labelKey": "insights.taxonomy.ru.lexical.combinations",
+          "rules": [
+            {
+              "id": "lexical.combinations.collocation",
+              "label": "Лексическая сочетаемость",
+              "labelKey": "insights.taxonomy.ru.lexical.combinations.collocation",
+              "description": "Слова нарушают привычную лексическую сочетаемость.",
+              "kind": "specific"
+            },
+            {
+              "id": "lexical.combinations.fixed_expression",
+              "label": "Устойчивое выражение",
+              "labelKey": "insights.taxonomy.ru.lexical.combinations.fixed_expression",
+              "description": "Нарушен состав устойчивого выражения или фразеологизма.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "lexical.combinations.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.lexical.combinations.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        }
+      ],
+      "fallback": {
+        "id": "lexical.other",
+        "label": "Без уточнения",
+        "labelKey": "insights.taxonomy.ru.lexical.other",
+        "description": "Понятна категория, но нельзя указать тему.",
+        "kind": "category-fallback"
+      }
+    },
+    {
+      "id": "orthography",
+      "label": "Орфография",
+      "labelKey": "insights.taxonomy.ru.orthography",
+      "topics": [
+        {
+          "id": "orthography.word",
+          "label": "Написание слова",
+          "labelKey": "insights.taxonomy.ru.orthography.word",
+          "rules": [
+            {
+              "id": "orthography.word.spelling",
+              "label": "Буквенное написание",
+              "labelKey": "insights.taxonomy.ru.orthography.word.spelling",
+              "description": "Неверная буква в том же слове, включая гласные, согласные и аффиксы.",
+              "kind": "specific"
+            },
+            {
+              "id": "orthography.word.double_n",
+              "label": "Н и НН",
+              "labelKey": "insights.taxonomy.ru.orthography.word.double_n",
+              "description": "Требуется одна или две Н в суффиксе либо производной форме.",
+              "kind": "specific"
+            },
+            {
+              "id": "orthography.word.sign",
+              "label": "Мягкий и твёрдый знаки",
+              "labelKey": "insights.taxonomy.ru.orthography.word.sign",
+              "description": "Неверно употреблён Ь или Ъ вне -тся/-ться.",
+              "kind": "specific"
+            },
+            {
+              "id": "orthography.word.transposition",
+              "label": "Перестановка букв",
+              "labelKey": "insights.taxonomy.ru.orthography.word.transposition",
+              "description": "Одна перестановка соседних букв восстанавливает нужное слово из несловарной формы.",
+              "kind": "specific"
+            },
+            {
+              "id": "orthography.word.mixed_script",
+              "label": "Смешение алфавитов",
+              "labelKey": "insights.taxonomy.ru.orthography.word.mixed_script",
+              "description": "Буква другого алфавита стоит вместо кириллической внутри русского слова.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "orthography.word.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.orthography.word.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "orthography.boundaries",
+          "label": "Границы слова",
+          "labelKey": "insights.taxonomy.ru.orthography.boundaries",
+          "rules": [
+            {
+              "id": "orthography.boundaries.spacing",
+              "label": "Слитное и раздельное написание",
+              "labelKey": "insights.taxonomy.ru.orthography.boundaries.spacing",
+              "description": "Требуется другое деление на слова вне орфографии НЕ/НИ.",
+              "kind": "specific"
+            },
+            {
+              "id": "orthography.boundaries.hyphen",
+              "label": "Дефисное написание",
+              "labelKey": "insights.taxonomy.ru.orthography.boundaries.hyphen",
+              "description": "Дефис требуется или недопустим внутри слова либо сочетания.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "orthography.boundaries.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.orthography.boundaries.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "orthography.negation",
+          "label": "Написание НЕ и НИ",
+          "labelKey": "insights.taxonomy.ru.orthography.negation",
+          "rules": [
+            {
+              "id": "orthography.negation.particle",
+              "label": "Выбор НЕ или НИ",
+              "labelKey": "insights.taxonomy.ru.orthography.negation.particle",
+              "description": "Ошибка выбора НЕ или НИ при сохранении смысла конструкции.",
+              "kind": "specific"
+            },
+            {
+              "id": "orthography.negation.spacing",
+              "label": "Слитное и раздельное написание НЕ/НИ",
+              "labelKey": "insights.taxonomy.ru.orthography.negation.spacing",
+              "description": "Выбрана нужная частица или приставка, но неверна граница.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "orthography.negation.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.orthography.negation.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "orthography.verb_endings",
+          "label": "Написание глагольной формы",
+          "labelKey": "insights.taxonomy.ru.orthography.verb_endings",
+          "rules": [
+            {
+              "id": "orthography.verb_endings.tsya",
+              "label": "-тся и -ться",
+              "labelKey": "insights.taxonomy.ru.orthography.verb_endings.tsya",
+              "description": "Написание -тся/-ться при однозначно заданной синтаксисом форме.",
+              "kind": "specific"
+            },
+            {
+              "id": "orthography.verb_endings.ending",
+              "label": "Гласная в глагольном окончании",
+              "labelKey": "insights.taxonomy.ru.orthography.verb_endings.ending",
+              "description": "Неверная гласная окончания при однозначно заданной и узнаваемой личной форме.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "orthography.verb_endings.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.orthography.verb_endings.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "orthography.case",
+          "label": "Прописные и строчные буквы",
+          "labelKey": "insights.taxonomy.ru.orthography.case",
+          "rules": [
+            {
+              "id": "orthography.case.capitalization",
+              "label": "Прописная или строчная",
+              "labelKey": "insights.taxonomy.ru.orthography.case.capitalization",
+              "description": "Регистр буквы нарушает орфографическую норму.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "orthography.case.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.orthography.case.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        }
+      ],
+      "fallback": {
+        "id": "orthography.other",
+        "label": "Без уточнения",
+        "labelKey": "insights.taxonomy.ru.orthography.other",
+        "description": "Понятна категория, но нельзя указать тему.",
+        "kind": "category-fallback"
+      }
+    },
+    {
+      "id": "punctuation",
+      "label": "Пунктуация",
+      "labelKey": "insights.taxonomy.ru.punctuation",
+      "topics": [
+        {
+          "id": "punctuation.structure",
+          "label": "Знаки в предложении",
+          "labelKey": "insights.taxonomy.ru.punctuation.structure",
+          "rules": [
+            {
+              "id": "punctuation.structure.complex",
+              "label": "Части сложного предложения",
+              "labelKey": "insights.taxonomy.ru.punctuation.structure.complex",
+              "description": "Знак разделяет предикативные части сложного предложения.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.structure.homogeneous",
+              "label": "Однородные члены",
+              "labelKey": "insights.taxonomy.ru.punctuation.structure.homogeneous",
+              "description": "Знак при однородных членах, включая перечисление и обобщающее слово.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.structure.detached",
+              "label": "Обособленные члены",
+              "labelKey": "insights.taxonomy.ru.punctuation.structure.detached",
+              "description": "Знаки обособления определения, обстоятельства, приложения или уточнения.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.structure.introductory",
+              "label": "Вводные конструкции",
+              "labelKey": "insights.taxonomy.ru.punctuation.structure.introductory",
+              "description": "Знаки при вводном слове или сочетании со значением вводности.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.structure.address",
+              "label": "Обращения",
+              "labelKey": "insights.taxonomy.ru.punctuation.structure.address",
+              "description": "Знаки выделения обращения.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.structure.predicate_dash",
+              "label": "Тире между подлежащим и сказуемым",
+              "labelKey": "insights.taxonomy.ru.punctuation.structure.predicate_dash",
+              "description": "Обязательное либо грамматически недопустимое тире между главными членами.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "punctuation.structure.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.punctuation.structure.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        },
+        {
+          "id": "punctuation.marks",
+          "label": "Границы высказываний и прямая речь",
+          "labelKey": "insights.taxonomy.ru.punctuation.marks",
+          "rules": [
+            {
+              "id": "punctuation.marks.sentence_boundary",
+              "label": "Границы предложений",
+              "labelKey": "insights.taxonomy.ru.punctuation.marks.sentence_boundary",
+              "description": "Неверно оформлена граница двух самостоятельных высказываний.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.marks.terminal",
+              "label": "Знак конца предложения",
+              "labelKey": "insights.taxonomy.ru.punctuation.marks.terminal",
+              "description": "Неверный или отсутствующий конечный знак при ясной границе.",
+              "kind": "specific"
+            },
+            {
+              "id": "punctuation.marks.direct_speech",
+              "label": "Прямая речь и цитаты",
+              "labelKey": "insights.taxonomy.ru.punctuation.marks.direct_speech",
+              "description": "Знаки и кавычки при прямой речи или прямом цитировании.",
+              "kind": "specific"
+            }
+          ],
+          "fallback": {
+            "id": "punctuation.marks.other",
+            "label": "Без уточнения",
+            "labelKey": "insights.taxonomy.ru.punctuation.marks.other",
+            "description": "Понятна тема, но нельзя указать конкретное правило.",
+            "kind": "topic-fallback"
+          }
+        }
+      ],
+      "fallback": {
+        "id": "punctuation.other",
+        "label": "Без уточнения",
+        "labelKey": "insights.taxonomy.ru.punctuation.other",
+        "description": "Понятна категория, но нельзя указать тему.",
+        "kind": "category-fallback"
+      }
+    }
+  ]
+}
