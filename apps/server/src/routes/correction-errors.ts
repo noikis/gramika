@@ -14,6 +14,7 @@ const statusCodes: Record<ErrorCode, HttpStatus> = {
   [ErrorCode.enum.INVALID_RESPONSE]: HTTP_STATUS.BAD_GATEWAY,
   [ErrorCode.enum.REASONING_NOT_DISABLED]: HTTP_STATUS.BAD_GATEWAY,
   [ErrorCode.enum.TIMEOUT]: HTTP_STATUS.GATEWAY_TIMEOUT,
+  [ErrorCode.enum.RATE_LIMITED]: HTTP_STATUS.TOO_MANY_REQUESTS,
 }
 
 export function createCorrectionStorageFailureLogger(request: FastifyRequest) {

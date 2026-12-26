@@ -130,6 +130,7 @@ export const EXPLANATION_ERROR_MESSAGES: Record<ErrorCode, string> = {
   INVALID_RESPONSE: "The model did not return a complete explanation.",
   REASONING_NOT_DISABLED: "The model did not respect the reasoning setting.",
   TIMEOUT: "Explanation timed out. You can try again.",
+  RATE_LIMITED: "Too many requests. Please try again later.",
 };
 
 export const ExplanationAttempt = z.strictObject({

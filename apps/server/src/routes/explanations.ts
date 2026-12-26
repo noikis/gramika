@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   ExplanationFailure,
   ExplanationMetrics,
@@ -12,6 +12,7 @@ import { CorrectionError } from '../correction'
 import type { createExplanationService } from '../explanation'
 import { HTTP_STATUS } from '../http-status'
 import '../fastify-types'
+import { rateLimitHook, type createRateLimiter } from '../rate-limit'
 
 const MAX_EXPLANATION_BODY_BYTES = 64 * 1024
 const statuses = {
@@ -23,11 +24,19 @@ const statuses = {
   INVALID_RESPONSE: HTTP_STATUS.BAD_GATEWAY,
   REASONING_NOT_DISABLED: HTTP_STATUS.BAD_GATEWAY,
   TIMEOUT: HTTP_STATUS.GATEWAY_TIMEOUT,
+  RATE_LIMITED: HTTP_STATUS.TOO_MANY_REQUESTS,
+}
+
+function sendExplanationFailure(reply: FastifyReply, code: ErrorCode) {
+  return reply
+    .code(statuses[code])
+    .send(ExplanationFailure.parse({ error: { code, message: EXPLANATION_ERROR_MESSAGES[code] } }))
 }
 
 export async function explanationRoutes(
   app: FastifyInstance,
   service: ReturnType<typeof createExplanationService>,
+  take: ReturnType<typeof createRateLimiter>,
 ) {
   app.register(async (api) => {
     api.setErrorHandler((error, _request, reply) => {
@@ -44,11 +53,7 @@ export async function explanationRoutes(
               ? ErrorCode.enum.INVALID_INPUT
               : null
       if (!code) throw error
-      return reply.code(statuses[code]).send(
-        ExplanationFailure.parse({
-          error: { code, message: EXPLANATION_ERROR_MESSAGES[code] },
-        }),
-      )
+      return sendExplanationFailure(reply, code)
     })
     api.post('/api/explanations/metrics', async (request) =>
       ExplanationMetrics.parse(service.metrics(request.body, request.authUserId)),
@@ -56,7 +61,15 @@ export async function explanationRoutes(
     for (const isLookup of [true, false]) {
       api.post(
         isLookup ? '/api/explanations/lookup' : '/api/explanations',
-        { bodyLimit: MAX_EXPLANATION_BODY_BYTES },
+        {
+          bodyLimit: MAX_EXPLANATION_BODY_BYTES,
+          // Lookups only read saved explanations, so they cost nothing.
+          onRequest: isLookup
+            ? []
+            : rateLimitHook(take, (reply) =>
+                sendExplanationFailure(reply, ErrorCode.enum.RATE_LIMITED),
+              ),
+        },
         async (request) => {
           const parsed = ExplanationRequest.safeParse(request.body)
           if (!parsed.success) throw new CorrectionError(ErrorCode.enum.INVALID_INPUT)

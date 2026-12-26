@@ -22,6 +22,7 @@ import {
 import { dictionaryRoutes } from './routes/dictionary'
 import { createAuth, registerAuthRoutes } from './auth'
 import { readEnvironment } from './config'
+import { AI_RATE_LIMITS, createRateLimiter } from './rate-limit'
 
 export interface AppOptions extends FastifyServerOptions, RootOptions {
   correction?: AppResourcesOptions
@@ -75,7 +76,8 @@ const app: FastifyPluginAsync<AppOptions> = async (fastify, opts): Promise<void>
 
   fastify.register(rootRoutes, { frontendRoot: opts.frontendRoot })
   await healthRoutes(fastify, database, config.available)
-  await correctionRoutes(fastify, correct)
+  const takeAiRequest = createRateLimiter(AI_RATE_LIMITS)
+  await correctionRoutes(fastify, correct, takeAiRequest)
   await dictionaryRoutes(
     fastify,
     createDictionaryService({
@@ -102,6 +104,7 @@ const app: FastifyPluginAsync<AppOptions> = async (fastify, opts): Promise<void>
       isAvailable: config.available,
       timeoutMs: opts.correction?.timeoutMs,
     }),
+    takeAiRequest,
   )
   await historyRoutes(fastify, database?.history ?? null)
   await insightsRoutes(fastify, sqliteDatabase, analysisProcessing, clock)

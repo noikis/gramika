@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { ErrorCode, CorrectionInput, CorrectionSuccess } from '@gramota/contracts'
 import { AttemptError, type createCorrectionService } from '../correction'
 import { includeAnalysisApproval } from './analysis-approval-response'
+import { rateLimitHook, type createRateLimiter } from '../rate-limit'
 import {
   createCorrectionStorageFailureLogger,
   sendCorrectionFailure,
@@ -13,13 +14,19 @@ const MAX_CORRECTION_BODY_BYTES = 128 * 1024
 export async function correctionRoutes(
   app: FastifyInstance,
   correct: ReturnType<typeof createCorrectionService>,
+  take: ReturnType<typeof createRateLimiter>,
 ) {
   app.register(async (api) => {
     setCorrectionErrorHandler(api)
 
     api.post(
       '/api/corrections',
-      { bodyLimit: MAX_CORRECTION_BODY_BYTES },
+      {
+        bodyLimit: MAX_CORRECTION_BODY_BYTES,
+        onRequest: rateLimitHook(take, (reply) =>
+          sendCorrectionFailure(reply, ErrorCode.enum.RATE_LIMITED),
+        ),
+      },
       async (request, reply) => {
         const parsed = CorrectionInput.safeParse(request.body)
 

@@ -14,6 +14,7 @@ import { SqliteDatabase } from '../src/database'
 import { createExplanationService } from '../src/explanation'
 import { explanationPrompts } from '../src/explanation/prompts'
 import { correctionRoutes } from '../src/routes/corrections'
+import { createRateLimiter } from '../src/rate-limit'
 import { historyRoutes } from '../src/routes/history'
 
 const original = "She don't like coffee."
@@ -45,7 +46,8 @@ test('correction routes isolate cached results and validate language and ownersh
   app.addHook('onRequest', async (request) => {
     request.authUserId = request.headers['x-test-user'] === 'other' ? 'other' : 'author'
   })
-  await correctionRoutes(app, correct)
+  // No rules: this test repeats requests to check cache isolation, not limits.
+  await correctionRoutes(app, correct, createRateLimiter([]))
   await historyRoutes(app, database.history)
   t.after(async () => {
     await app.close()

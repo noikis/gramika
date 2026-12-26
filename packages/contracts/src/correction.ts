@@ -66,6 +66,7 @@ export const ErrorCode = z.enum([
   "INVALID_RESPONSE",
   "REASONING_NOT_DISABLED",
   "TIMEOUT",
+  "RATE_LIMITED",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
@@ -88,4 +89,5 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.enum.REASONING_NOT_DISABLED]:
     "The model did not respect the reasoning setting.",
   [ErrorCode.enum.TIMEOUT]: "Correction timed out. You can try again.",
+  [ErrorCode.enum.RATE_LIMITED]: "Too many requests. Please try again later.",
 };

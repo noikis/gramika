@@ -101,6 +101,8 @@ OpenRouter is accessed exclusively through the backend.
 
 Correction requests are validated using shared contracts. The correction service handles provider communication, result validation, persistence, and error handling.
 
+Corrections and new explanations share a per-user request allowance, defined in `apps/server/src/rate-limit/`. Counts are held in memory and reset when the server restarts, which is enough for a single family-sized deployment.
+
 Model identifiers and the application default are defined in:
 
 `packages/contracts/src/models.ts`
