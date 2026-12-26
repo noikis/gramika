@@ -1,10 +1,12 @@
 import { betterAuth } from 'better-auth'
+import { APIError } from 'better-auth/api'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { fromNodeHeaders } from 'better-auth/node'
 import type { FastifyInstance } from 'fastify'
 import { INSIGHTS_ERROR_MESSAGES, InsightsFailure } from '@gramota/contracts'
 import { HTTP_STATUS } from './http-status'
 import type { SqliteDatabase } from './database/sqlite-database'
+import './fastify-types'
 
 export function createAuth(
   database: SqliteDatabase,
@@ -14,6 +16,12 @@ export function createAuth(
   if (!baseURL) throw new Error('BETTER_AUTH_URL is required when authentication is enabled')
   const trustedOrigins = [baseURL, environment.WEB_ORIGIN?.trim()].filter(
     (value): value is string => Boolean(value),
+  )
+  const allowedEmails = new Set(
+    (environment.ALLOWED_EMAILS ?? '')
+      .split(',')
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean),
   )
 
   return betterAuth({
@@ -31,6 +39,21 @@ export function createAuth(
       requireEmailVerification: false,
     },
     user: { deleteUser: { enabled: true } },
+    databaseHooks: {
+      user: {
+        create: {
+          // Runs for email and Google sign-up alike. Existing accounts are not affected.
+          before: async (user) => {
+            if (allowedEmails.size && !allowedEmails.has(user.email.toLowerCase()))
+              throw new APIError('FORBIDDEN', {
+                // Google sign-up only redirects with the error when a code is present.
+                code: 'SIGNUP_NOT_ALLOWED',
+                message: 'Sign-up is not open for this email address.',
+              })
+          },
+        },
+      },
+    },
     socialProviders: {
       google: {
         clientId: environment.GOOGLE_CLIENT_ID || '',

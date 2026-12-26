@@ -23,6 +23,7 @@ and keys must never enter the frontend bundle, image layers, Git or logs.
 | `BETTER_AUTH_URL` | Canonical public auth origin, for example `https://gramika.noikis.ru`. |
 | `WEB_ORIGIN` | Browser origin trusted for auth, usually the same production origin. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth web-client credentials. |
+| `ALLOWED_EMAILS` | Comma-separated emails that may create an account, by email or Google. Empty leaves sign-up open. Existing accounts keep access. |
 
 ## Local development
 
