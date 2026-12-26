@@ -67,16 +67,14 @@ export function registerAuthRoutes(
     return { user: session.user, session: session.session }
   })
   fastify.addHook('onRequest', async (request, reply) => {
-    if (
-      request.url.startsWith('/api/auth/') ||
-      request.url === '/api/me' ||
-      request.url === '/api/health'
-    )
-      return
+    // Match on the resolved route: request.url is still percent-encoded, so /%61pi/... would
+    // skip a prefix check and yet reach the /api/ handler.
+    const route = request.routeOptions.url ?? ''
+    if (route.startsWith('/api/auth/') || route === '/api/me' || route === '/api/health') return
     const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) })
     request.authUserId = session?.user.id
-    if (request.url.startsWith('/api/') && !request.authUserId) {
-      if (request.url.startsWith('/api/insights/'))
+    if (route.startsWith('/api/') && !request.authUserId) {
+      if (route.startsWith('/api/insights/'))
         return reply
           .header('Cache-Control', 'private, no-store')
           .code(HTTP_STATUS.UNAUTHORIZED)
