@@ -37,7 +37,6 @@ test('packaged frontend serves HTML and assets alongside API without exposing ot
   for (const url of [
     '/api/missing',
     '/assets/missing.js',
-    '/history',
     '/.env',
     '/private.sqlite',
     '/%2e%2e/private.sqlite',
@@ -46,6 +45,11 @@ test('packaged frontend serves HTML and assets alongside API without exposing ot
     const response = await app.inject(url)
     assert.equal(response.statusCode, 404, url)
     assert.doesNotMatch(response.body, /synthetic-|<title>/)
+  }
+  for (const url of ['/history', '/dictionary', '/correction?from=install.app']) {
+    const page = await app.inject(url)
+    assert.equal(page.statusCode, 200, url)
+    assert.match(page.body, /<title>Gramota<\/title>/)
   }
   assert.equal((await app.inject('/health')).statusCode, 503)
   assert.equal((await app.inject('/api/history')).statusCode, 200)

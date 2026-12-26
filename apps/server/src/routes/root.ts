@@ -26,7 +26,9 @@ const root: FastifyPluginAsync<RootOptions> = async (fastify, options): Promise<
   })
 
   fastify.get('/*', async (request, reply) => {
-    if (request.url.startsWith('/api/')) return reply.code(404).send({ error: 'Not found' })
+    // Only the app's own pages fall back to index.html: a missing asset or file must stay missing.
+    const path = request.url.split('?')[0]
+    if (/^\/(api|assets)\/|\.[^/]*$/u.test(path)) return reply.code(404).send({ error: 'Not found' })
     return reply.sendFile('index.html')
   })
 }

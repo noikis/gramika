@@ -25,7 +25,8 @@ export async function modelSettingsRoutes(
         if (!preferences) return sendCorrectionFailure(reply, ErrorCode.enum.STORAGE_ERROR)
 
         const selected = ModelId.safeParse(preferences.get(request.authUserId))
-        if (!selected.success && request.authUserId) preferences.set(DEFAULT_MODEL_ID, request.authUserId)
+        // Without sign-in there is no user ID, and this resets the shared preference.
+        if (!selected.success) preferences.set(DEFAULT_MODEL_ID, request.authUserId)
 
         return CorrectionConfig.parse({
           modelId: selected.success ? selected.data : DEFAULT_MODEL_ID,
