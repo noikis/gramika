@@ -3,9 +3,15 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "${GRAMOTA_PORT:-3000}:3000"
+      # Only this machine can use the published port; Nginx Proxy Manager uses the network below.
+      - "${GRAMOTA_BIND:-127.0.0.1}:${GRAMOTA_PORT:-3000}:3000"
     env_file:
       - .env
+    environment:
+      # A .env written for local development must not turn the container into a development server.
+      NODE_ENV: production
+      # Nginx Proxy Manager reports the client here. Set empty if clients use the port directly.
+      CLIENT_IP_HEADER: "${GRAMOTA_CLIENT_IP_HEADER-x-real-ip}"
     volumes:
       - gramota-data:/app/apps/server/data
     networks:

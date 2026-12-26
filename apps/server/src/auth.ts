@@ -8,6 +8,12 @@ import { HTTP_STATUS } from './http-status'
 import type { SqliteDatabase } from './database/sqlite-database'
 import './fastify-types'
 
+// Without a secret the server starts with no sign-in at all, which only local development may do.
+export function assertAuthConfigured(environment: Record<string, string | undefined>) {
+  if (environment.NODE_ENV === 'production' && !environment.BETTER_AUTH_SECRET)
+    throw new Error('BETTER_AUTH_SECRET is required in production')
+}
+
 export function createAuth(
   database: SqliteDatabase,
   environment: Record<string, string | undefined>,
@@ -67,9 +73,15 @@ export function registerAuthRoutes(
   fastify: FastifyInstance,
   auth: ReturnType<typeof createAuth>,
   baseURL: string,
+  // Set only when every request comes through a proxy that overwrites this header.
+  clientIpHeader?: string,
 ) {
   fastify.all('/api/auth/*', async (request, reply) => {
     const headers = fromNodeHeaders(request.headers)
+    // Better Auth limits sign-in attempts by X-Forwarded-For, which clients can write, so it is
+    // replaced with the connection's address or the one the proxy reports.
+    const proxied = clientIpHeader ? request.headers[clientIpHeader] : undefined
+    headers.set('x-forwarded-for', typeof proxied === 'string' ? proxied : request.ip)
     let body: string | undefined
     if (request.method !== 'GET' && request.method !== 'HEAD' && request.body !== undefined) {
       body = JSON.stringify(request.body)

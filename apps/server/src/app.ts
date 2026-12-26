@@ -20,7 +20,7 @@ import {
   type DictionaryServiceOptions,
 } from './dictionary'
 import { dictionaryRoutes } from './routes/dictionary'
-import { createAuth, registerAuthRoutes } from './auth'
+import { assertAuthConfigured, createAuth, registerAuthRoutes } from './auth'
 import { readEnvironment } from './config'
 import { AI_RATE_LIMITS, createRateLimiter } from './rate-limit'
 
@@ -36,13 +36,19 @@ const app: FastifyPluginAsync<AppOptions> = async (fastify, opts): Promise<void>
     createAppResources(fastify, opts.correction)
 
   const environment = readEnvironment()
+  assertAuthConfigured(environment)
   if (
     sqliteDatabase &&
     environment.BETTER_AUTH_SECRET &&
     process.env.NODE_ENV !== 'test' &&
     !process.env.NODE_TEST_CONTEXT
   )
-    registerAuthRoutes(fastify, createAuth(sqliteDatabase, environment), environment.BETTER_AUTH_URL!)
+    registerAuthRoutes(
+      fastify,
+      createAuth(sqliteDatabase, environment),
+      environment.BETTER_AUTH_URL!,
+      environment.CLIENT_IP_HEADER?.trim().toLowerCase(),
+    )
 
   fastify.setErrorHandler((_error, request, reply) => {
     const statusCode =
