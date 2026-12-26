@@ -70,7 +70,7 @@ import { IconButton } from '../ui/icon-button'
 
 ### Icon delivery
 
-Serve every icon from the frontend origin. The shared Icon component uses the Material Symbols Rounded font bundled by Vite from the installed package. The native select chevron ships as a local SVG asset. Brand, favicon and install icons live in the web public directory. Use local files or the shared icon map when adding glyphs.
+Serve every icon from the frontend origin. The shared Icon component uses a subset of the Material Symbols Rounded font in `apps/web/src/assets/`. After adding a name to `icon-names.ts`, rebuild it with `npm run icons -w apps/web`. The native select chevron ships as a local SVG asset. Brand, favicon and install icons live in the web public directory. Use local files or the shared icon map when adding glyphs.
 
 ### Buttons with icons
 

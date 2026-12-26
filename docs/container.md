@@ -13,8 +13,10 @@ and keys must never enter the frontend bundle, image layers, Git or logs.
 
 | Variable | Purpose |
 | --- | --- |
-| `NODE_ENV` | Use `development` locally. The Docker image sets `production`; Compose does not forward this variable from `.env`. |
+| `NODE_ENV` | Use `development` locally. The Docker image sets `production`; Compose sets it for the container, whatever `.env` says. |
 | `GRAMOTA_PORT` | Docker Compose host port, default 3000; serves both web and API. |
+| `GRAMOTA_BIND` | Host address for that port, default `127.0.0.1`. |
+| `GRAMOTA_CLIENT_IP_HEADER` | Header your reverse proxy sets to the client address, default `x-real-ip`; empty without a proxy. |
 | `OPENROUTER_API_KEY` | Server-only key required for correction. |
 | `OPENROUTER_PROXY_URL` | HTTP(S) proxy required in production; ignored in development. |
 | `DICTIONARY_BASE_URL` | Optional server-only HTTP(S) dictionary URL; defaults to `https://dictionary.noikis.ru`. Invalid URLs disable lookup with `DICTIONARY_FAILED`. Compose forwards it through the existing `.env` file. |
@@ -50,9 +52,15 @@ joins the existing external Docker network `nginx-proxy-manager_default`.
 That network must exist before Compose starts the service. In Nginx Proxy
 Manager, forward to scheme `http`, hostname `gramota`, port `3000`.
 
-Compose also publishes `${GRAMOTA_PORT:-3000}:3000` on all host interfaces,
-subject to the host firewall. The host port serves both the web interface and
+Compose also publishes `${GRAMOTA_PORT:-3000}:3000`, by default only on the host
+itself (`GRAMOTA_BIND=127.0.0.1`). The host port serves both the web interface and
 API; changing it does not change Nginx Proxy Manager's internal target port.
+Sign-in attempts are limited per client address, taken from the `X-Real-IP` header
+that Nginx Proxy Manager sets (`GRAMOTA_CLIENT_IP_HEADER`). To let other devices use
+the port directly, set `GRAMOTA_BIND=0.0.0.0` and leave
+`GRAMOTA_CLIENT_IP_HEADER` empty; otherwise a client could send that header itself
+and avoid the limit.
+Production refuses to start without `BETTER_AUTH_SECRET`.
 Authentication uses the Better Auth settings above. Email verification and SMTP
 password recovery remain deferred. Domain, TLS and access restrictions
 are deployment settings; browser clipboard use needs a suitable secure context
@@ -75,8 +83,8 @@ docker compose up -d --build
 Open `http://127.0.0.1:8080`. Omit `GRAMOTA_PORT` to use port 3000. Changing
 `GRAMOTA_PORT` and running `docker compose up -d` recreates the service with the
 new host port while retaining its named volume. The container always listens
-on port 3000. Other devices can use `http://<server-ip>:8080` if the host firewall
-allows access. Nginx Proxy Manager uses `http://gramota:3000` on the shared network.
+on port 3000. Other devices can use `http://<server-ip>:8080` only with
+`GRAMOTA_BIND=0.0.0.0`, as described above. Nginx Proxy Manager uses `http://gramota:3000` on the shared network.
 
 On a POSIX shell the equivalent is:
 
@@ -93,6 +101,17 @@ The image uses Node 24 LTS and production dependencies. Linux native modules are
 installed in the build stage, independently of the host's node_modules. The
 runtime runs as the non-root `node` user and includes Drizzle SQL and metadata.
 No compilation or benchmark runs during startup.
+
+## Reset a password
+
+The app sends no email. To give an account a new password, run this on the server:
+
+```sh
+docker compose exec gramota node dist/admin/reset-password.js relative@example.com
+```
+
+It prints a random password and signs that user out everywhere. Accounts that
+only use Google sign-in have no password to reset.
 
 ## Health, logs and storage
 
@@ -139,8 +158,27 @@ docker compose up -d
 
 These commands retain the volume. `docker compose down --volumes`, volume removal
 and volume-pruning commands can destroy saved history; do not use them for normal
-restarts. The volume is not a backup. The user deferred backup/restore on
-2026-10-20 because the current data is not important enough to require it.
+restarts. The volume is not a backup.
+
+## Back up and restore
+
+Make a backup while the app is running, then copy the backups off the volume:
+
+```sh
+docker compose exec gramota node dist/admin/backup.js
+docker compose cp gramota:/app/apps/server/data/backups ./backups
+```
+
+The app keeps the newest 14 in the volume and does not schedule them; run the two
+commands from the host's scheduler. Backups hold private texts and password hashes.
+
+To restore one that is still in the volume, replace the file name:
+
+```sh
+docker compose stop gramota
+docker compose run --rm --no-deps gramota sh -c 'rm -f data/gramota.sqlite-* && cp data/backups/gramota-DATE.sqlite data/gramota.sqlite'
+docker compose start gramota
+```
 
 ## Database migrations and existing history
 
@@ -155,8 +193,7 @@ model seed or run `drizzle-kit push` against saved history.
 An existing database with application tables needs one-time baseline registration
 outside the application in `__drizzle_migrations`; startup does not register it
 automatically or upgrade pre-baseline schemas. The existing local database was
-registered on 2026-10-19 without replacing its records; see the
-[completed migration record](../blueprint/history/fixes/2026-10-19-refactor-database-with-drizzle.md).
+registered on 2026-10-19 without replacing its records.
 Retain its configured path when using existing history. A fresh Docker volume
 does not import the native server's database automatically. No migration or
 verification should inspect private texts or reset user data.

@@ -83,7 +83,7 @@ Supported authentication methods:
 
 Sessions are managed by Better Auth. Protected API routes use authenticated user identity, and persisted user data must remain isolated between accounts.
 
-See `docs/auth-deployment.md` for deployment settings.
+See `docs/container.md` for deployment settings. `apps/server/src/admin/` holds the server-side password reset and database backup commands.
 
 ## Persistence
 
@@ -147,7 +147,7 @@ See `docs/dictionary-api.md` for the external API contract.
 
 Translation is handled by the backend through an HTTP service integration currently configured using `LIBRETRANSLATE_URL`.
 
-The frontend uses its existing translation API and hooks.
+The frontend uses its existing translation API and hooks. Its screens are hidden by `TRANSLATION_ENABLED` in `apps/web/src/lib/features.ts` while the translation server is shut down.
 
 Do not assume a different translation provider without an explicit implementation change.
 
@@ -186,7 +186,5 @@ The application supports containerized deployment.
 Consult:
 
 - `docs/container.md`
-- `docs/auth-deployment.md`
-- `docs/pwa.md`
 
 Do not deploy, change production configuration, or modify live databases without explicit approval.

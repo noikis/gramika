@@ -1,6 +1,8 @@
 # Gramika
 
-Gramika is a web application for writing assistance, with a focus on Russian grammar correction and language-learning tools.
+Gramika is a web application for writing assistance, with a focus on Russian grammar correction and language-learning tools. Version 1 is a personal app for family use.
+
+It corrects Russian and English text, explains changes, keeps a history and looks up Russian words. Translation is hidden while its server is shut down; `apps/web/src/lib/features.ts` turns it back on.
 
 ## Tech Stack
 
@@ -60,7 +62,6 @@ Automated testing must not make live paid AI requests. Model benchmarking is per
 - [Future plans](docs/plans/)
 - [Manual benchmarking](docs/benchmark.md)
 - [Deployment](docs/container.md)
-- [Authentication deployment](docs/auth-deployment.md)
 - [Dictionary API](docs/dictionary-api.md)
 
 AI coding-agent instructions are defined in [AGENTS.md](AGENTS.md).
