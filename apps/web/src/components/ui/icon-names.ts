@@ -32,6 +32,10 @@ export const materialNames = {
   swap: 'swap_horiz',
   pause: 'pause',
   play: 'play_arrow',
+  person: 'person',
+  logout: 'logout',
+  visibility: 'visibility',
+  visibilityOff: 'visibility_off',
 } as const
 
 export type IconName = keyof typeof materialNames

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Icon } from '../ui/icon'
 import { authClient } from '../../auth-client'
 import { useLocale } from '../../i18n/use-locale'
 import { Button } from '../ui/button'
@@ -25,13 +26,13 @@ export function UserMenu({ email }: { email?: string | null }) {
     }}>
       <Button asChild variant="ghost">
         <summary aria-label={t('account')} title={t('account')}>
-          <span className="material-symbols-rounded" aria-hidden="true">person</span>
+          <Icon name="person" />
         </summary>
       </Button>
       <div className="user-menu-panel">
         {email && <p className="user-menu-email">{email}</p>}
         <Button type="button" variant="ghost" onClick={() => void authClient.signOut()}>
-          <span className="material-symbols-rounded" aria-hidden="true">logout</span>
+          <Icon name="logout" />
           {t('signOut')}
         </Button>
       </div>

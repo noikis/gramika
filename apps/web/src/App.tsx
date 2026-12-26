@@ -23,6 +23,7 @@ import type { TranslationActionState } from './components/translation/Translatio
 import { TranslationPage } from './pages/TranslationPage'
 import { DictionaryPage } from './pages/DictionaryPage'
 import './styles/language-pages.css'
+import { TRANSLATION_ENABLED } from './lib/features'
 
 function App() {
   const session = authClient.useSession()
@@ -55,7 +56,9 @@ function AuthenticatedApp({ userId }: { userId: string }) {
     historyWrites > 0
 
   useEffect(() => {
-    if (window.location.pathname === '/') navigate('correction', true)
+    const { pathname } = window.location
+    if (pathname === '/' || (!TRANSLATION_ENABLED && pathname === '/translation'))
+      navigate('correction', true)
   }, [navigate])
 
   useEffect(() => {
@@ -133,9 +136,12 @@ function AuthenticatedApp({ userId }: { userId: string }) {
           </span>
         </span>
         <nav
-          aria-label={[t('correction'), t('translation'), t('dictionary'), t('history')].join(
-            ' / ',
-          )}
+          aria-label={[
+            t('correction'),
+            ...(TRANSLATION_ENABLED ? [t('translation')] : []),
+            t('dictionary'),
+            t('history'),
+          ].join(' / ')}
         >
           <Button
             type="button"
@@ -145,14 +151,16 @@ function AuthenticatedApp({ userId }: { userId: string }) {
           >
             <Icon name="correction" /> {t('correction')}
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            aria-current={route === 'translation' ? 'page' : undefined}
-            onClick={showTranslation}
-          >
-            <Icon name="translate" /> {t('translation')}
-          </Button>
+          {TRANSLATION_ENABLED && (
+            <Button
+              type="button"
+              variant="ghost"
+              aria-current={route === 'translation' ? 'page' : undefined}
+              onClick={showTranslation}
+            >
+              <Icon name="translate" /> {t('translation')}
+            </Button>
+          )}
           <Button
             type="button"
             variant="ghost"
@@ -226,15 +234,17 @@ function AuthenticatedApp({ userId }: { userId: string }) {
         )}
       </main>
       <nav className="mobile-bottom-nav" aria-label={t('mobileNavigation')}>
-        <Button
-          type="button"
-          variant="ghost"
-          aria-current={route === 'translation' ? 'page' : undefined}
-          onClick={showTranslation}
-        >
-          <Icon name="translate" />
-          <span>{t('translation')}</span>
-        </Button>
+        {TRANSLATION_ENABLED && (
+          <Button
+            type="button"
+            variant="ghost"
+            aria-current={route === 'translation' ? 'page' : undefined}
+            onClick={showTranslation}
+          >
+            <Icon name="translate" />
+            <span>{t('translation')}</span>
+          </Button>
+        )}
         <Button
           type="button"
           variant="ghost"

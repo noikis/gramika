@@ -137,7 +137,8 @@
   }
   .desktop-flow-workspace .desktop-result-toolbar .desktop-variant-heading {
     position: static;
-    flex: 1;
+    /* Wraps onto its own row instead of being squeezed beside the view and copy buttons. */
+    flex: 1 1 16rem;
     min-width: 0;
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: var(--space-1);

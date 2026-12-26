@@ -3,6 +3,7 @@ import type { TranslationScope, TranslationSource } from '@gramota/contracts'
 import { Button } from '../ui/button'
 import { Icon } from '../ui/icon'
 import { useLocale } from '../../i18n/use-locale'
+import { TRANSLATION_ENABLED } from '../../lib/features'
 
 export type TranslationActionState = {
   pending: boolean
@@ -31,6 +32,7 @@ export function TranslationAction({
 }) {
   const { t } = useLocale()
   const captured = useRef<string | null>(null)
+  if (!TRANSLATION_ENABLED) return null
   const text = getText()
   return (
     <Button

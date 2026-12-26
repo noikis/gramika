@@ -349,11 +349,6 @@
 .auth-switch .text-button {
   font-size: 14px;
 }
-.auth-forgot {
-  display: block;
-  margin: 4px auto 0;
-  font-size: 13px;
-}
 .auth-header-inner {
   min-height: 78px;
 }

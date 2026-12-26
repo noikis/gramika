@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import { THEMES, type Theme } from '../../lib/workspace-storage'
+import { TRANSLATION_ENABLED } from '../../lib/features'
 import { Button } from '../ui/button'
 import { Select } from '../ui/select'
 import { Icon } from '../ui/icon'
@@ -90,7 +91,7 @@ export function AppSettings({
     >
       <Button asChild variant="ghost">
         <summary className="profile-trigger" aria-label={t('account')} title={t('account')}>
-          <span className="material-symbols-rounded" aria-hidden="true">person</span>
+          <Icon name="person" />
         </summary>
       </Button>
       <div className="settings-panel">
@@ -110,18 +111,20 @@ export function AppSettings({
             ))}
           </Select>
         </label>
-        <label>
-          {t('translationTarget')}
-          <Select
-            value={translationTarget}
-            onChange={(event) => onTranslationTargetChange(event.target.value as TranslationTarget)}
-            disabled={isBusy}
-          >
-            <option value="en">{t('english')}</option>
-            <option value="fr">{t('french')}</option>
-            <option value="ru">{t('russian')}</option>
-          </Select>
-        </label>
+        {TRANSLATION_ENABLED && (
+          <label>
+            {t('translationTarget')}
+            <Select
+              value={translationTarget}
+              onChange={(event) => onTranslationTargetChange(event.target.value as TranslationTarget)}
+              disabled={isBusy}
+            >
+              <option value="en">{t('english')}</option>
+              <option value="fr">{t('french')}</option>
+              <option value="ru">{t('russian')}</option>
+            </Select>
+          </label>
+        )}
         <Button
           type="button"
           variant="ghost"
@@ -139,7 +142,7 @@ export function AppSettings({
           {t('clearDescription')}
         </p>
         <Button type="button" variant="ghost" onClick={onSignOut}>
-          <span className="material-symbols-rounded" aria-hidden="true">logout</span> {t('signOut')}
+          <Icon name="logout" /> {t('signOut')}
         </Button>
       </div>
     </details>

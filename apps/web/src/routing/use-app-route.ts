@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { TRANSLATION_ENABLED } from '../lib/features'
 
 export const APP_ROUTES = {
   correction: '/correction',
@@ -11,7 +12,7 @@ export type AppRoute = keyof typeof APP_ROUTES
 
 function routeFromPath(pathname: string): AppRoute {
   if (pathname === APP_ROUTES.history) return 'history'
-  if (pathname === APP_ROUTES.translation) return 'translation'
+  if (TRANSLATION_ENABLED && pathname === APP_ROUTES.translation) return 'translation'
   if (pathname === APP_ROUTES.dictionary) return 'dictionary'
   return 'correction'
 }

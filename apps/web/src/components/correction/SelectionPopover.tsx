@@ -5,6 +5,7 @@ import type { Correction } from './types'
 import type { MobileSelection } from './MobileResult'
 import { Icon } from '../ui/icon'
 import { useLocale } from '../../i18n/use-locale'
+import { TRANSLATION_ENABLED } from '../../lib/features'
 import '../../styles/selection-popover.css'
 
 const VIEWPORT_GUTTER = 12
@@ -111,18 +112,20 @@ export function SelectionPopover({
           <span>{t('dictionary')}</span>
         </button>
       )}
-      <button
-        type="button"
-        disabled={correction.translation.pending}
-        onClick={() => {
-          onDismiss()
-          const scope = selection.source ?? 'result'
-          correction.translation.translate(scope, sourceText, selection.text, correction.language)
-        }}
-      >
-        <Icon name="translate" />
-        <span>{t('translate')}</span>
-      </button>
+      {TRANSLATION_ENABLED && (
+        <button
+          type="button"
+          disabled={correction.translation.pending}
+          onClick={() => {
+            onDismiss()
+            const scope = selection.source ?? 'result'
+            correction.translation.translate(scope, sourceText, selection.text, correction.language)
+          }}
+        >
+          <Icon name="translate" />
+          <span>{t('translate')}</span>
+        </button>
+      )}
       {selection.group && (
         <button
           type="button"

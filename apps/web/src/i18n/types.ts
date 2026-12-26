@@ -55,24 +55,27 @@ export type InterfaceCatalog = {
   authSigninLead: string
   authSignup: string
   authSignupLead: string
-  authReset: string
-  authResetLead: string
   authGoogle: string
   authDivider: string
   authEmail: string
   authPassword: string
   authConfirmPassword: string
-  authForgot: string
   authShowPassword: string
   authHidePassword: string
   authSignin: string
   authCreateAccount: string
-  authBackToSignin: string
   authNewToGramika: string
   authAlreadyAccount: string
-  authPasswordRecoveryUnavailable: string
   authPasswordMismatch: string
   authServiceUnavailable: string
+  authInterfaceLanguage: string
+  authToggleTheme: string
+  authSignInFailed: string
+  authSignUpFailed: string
+  authWrongCredentials: string
+  authEmailTaken: string
+  authSignUpClosed: string
+  authTooManyAttempts: string
   authFootnote: string
   authSampleTitle: string
   authSampleChanges: string
